@@ -1,0 +1,16 @@
+{
+  "name": "@erosiq/content",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./item-bank": "./generated/item-bank.v2.1.ts",
+    "./item-types": "./src/item-types.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
