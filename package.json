@@ -1,0 +1,39 @@
+{
+  "name": "erosiq",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.11.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @erosiq/web dev",
+    "build": "pnpm --filter @erosiq/web build",
+    "codegen": "pnpm --filter @erosiq/codegen generate",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "lint": "eslint . && node tools/copy-lint/check.mjs",
+    "lint:copy": "node tools/copy-lint/check.mjs",
+    "test": "vitest run --project unit",
+    "test:db": "vitest run --project db",
+    "test:e2e": "pnpm --filter @erosiq/web test:e2e",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter @erosiq/web db:generate",
+    "db:migrate": "pnpm --filter @erosiq/web db:migrate",
+    "db:seed": "pnpm --filter @erosiq/web db:seed",
+    "db:reset": "pnpm --filter @erosiq/web db:reset",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "22.20.5",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.1",
+    "globals": "17.13.0",
+    "prettier": "3.9.10",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.71.2",
+    "vitest": "5.0.4"
+  }
+}

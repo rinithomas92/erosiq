@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.scratch/
+playwright-report/
+test-results/
+apps/web/e2e/screenshots/
+__pycache__/
+.vercel/
+.DS_Store

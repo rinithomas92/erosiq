@@ -1,0 +1,105 @@
+# ErosIQ — guide for Claude sessions
+
+## Product in one paragraph
+ErosIQ is a private compatibility assessment for two people who already know, have matched with, or
+are considering each other. It is **not** a dating app or marketplace: no discovery, chat, feed or location.
+Each person completes one reusable, versioned assessment privately. When both have finished a session, both
+see the same free **Compatibility Map**: one pair band, six dimension bands with confidence markers, a
+balance band, and a separate panel saying a consideration *exists* (never what it is). One verified payment
+by either person (₹299 per pair) unlocks a personalised, human-written report for each of them. ErosIQ
+describes alignment between stated profiles; it never predicts whether a relationship will work.
+
+## Docs (read-only, never copy into the repo)
+Path from repo root: `../important documents/`
+
+| Doc | Decides |
+| --- | --- |
+| `user flow, brd, prd.pdf` | Aligned BRD/PRD/user-flow summary. **Product behaviour source of truth.** (Full PRD v1.0 is not in the folder; the § and OD refs in other docs point to it.) |
+| `technical architecture - mvp.md` | Stack, monorepo, layer rules, 24-table data model, state machine, completion gate, API, RLS, Razorpay, testing, build order, locked product decisions |
+| `ErosIQ — Branding Specifics.pdf` | Every pixel: logo, tokens, type, 26 pages and routes, wireframes, UX principles, components |
+| `ErosIQ_Mathematical_Architecture_v4.md` | The scoring maths, implemented exactly |
+| `ErosIQ_reference_engine.py` | Python test oracle for the TS engine (copy in `tools/reference-engine/`) |
+| `ErosIQ_Questionnaire_v2.1_item_bank.csv` | Question source of truth (copy in `packages/content/`) |
+
+Full wireframe set (30 artboards incl. dark Map/Home/Question): https://claude.ai/artifact/CfB91S6BvnsuUkLws8zWbh (read-only reference).
+Conflict order: **PRD > architecture > branding** for behaviour; **branding wins for visuals**. Docs beat prompts.
+Ambiguities are resolved toward privacy + PRD and logged in `docs/decisions.md`.
+
+## Locked stack (pin exact versions; see package.json)
+pnpm workspaces · Next.js 16.4.x App Router (React 19, Server Actions, `proxy.ts`) · TypeScript 5.x strict ·
+Tailwind CSS 4 + shadcn/ui (Radix) · React Hook Form + Zod · TanStack Query · Serwist PWA ·
+Drizzle ORM + `pg` Pool on Neon Postgres 17 (Singapore; local Docker Postgres in dev) · Better Auth 1.7.x
+(Google, email OTP; phone OTP at launch) · Razorpay · Resend + React Email · Cloudflare R2 ·
+`@react-pdf/renderer` · `json-logic-js` · Vitest, fast-check, Playwright · Sentry · Vercel (`sin1`).
+Never add: Redis, queues, GraphQL, a separate scoring service, Supabase, any generative AI.
+
+## Layout
+```
+apps/web/            Next.js app: app/ (marketing)(auth)(app) admin api · server/{actions,domain,db,auth,payments,notify} · components/ · proxy.ts
+packages/engine/     v4 engine, pure TS, no I/O · test/golden/ from the Python oracle
+packages/content/    item bank CSV, scoring/v4.0.0.json, copy/ (human-written report text), rules
+tools/codegen/       CSV -> typed items + seed SQL      tools/reference-engine/  Python oracle + vector generator
+docs/decisions.md    every ambiguity we resolved, with doc refs
+```
+
+## Layer rules (enforced by ESLint import boundaries)
+1. `packages/engine` imports nothing from the app, DB or network. Plain objects in, plain objects out.
+2. `server/domain` is the only code that changes session, report or payment state (guarded `WHERE state = <expected>`).
+3. UI components never query the DB; they call Server Actions or read server-rendered data.
+4. Only `server/db` knows about tables.
+5. Content is data: questions, parameters, matrices, cut-points, copy and rules live in `packages/content`. Never hand-copy a question into a component; import generated item definitions.
+
+## Non-negotiable product rules
+- A partner's raw answers, priorities, boundaries, custom-question answers and section 17 answers never appear in
+  any payload sent to the other person. Enforced by RLS (`erosiq_app` role, `FORCE ROW LEVEL SECURITY`,
+  `set_config('erosiq.user_id', …, true)`) **and** a CI test over every action's return type.
+- Directional scores (A→B, B→A), Δ sign, weights and facet fits stay internal.
+- Bands only, never a percentage or number. Pair: Strong / Moderate / Some alignment (or a two-band range).
+  Balance: Balanced / Somewhat uneven / Notably uneven. Dimension below coverage floor: "not enough answers".
+- Non-negotiables sit outside the average. Free map shows only that a consideration exists for a dimension.
+  Hard conflict caps the pair band at "Some alignment".
+- Safety items 5.13 and 13.1, free text 16.1 and section 17 are never scored.
+- Only a signature-verified Razorpay webhook unlocks reports (unique `payment_entitlements.session_id`).
+  The browser callback only triggers a refresh. Duplicate payment → auto refund.
+- No AI/LLM in scoring or report text. All copy is human-written in `packages/content/copy`.
+- Banned in all copy (lint-enforced): "predicts", "guarantees", "diagnosis", "soulmate", "perfect match",
+  "match" as a verdict. Results describe; they never predict.
+- 18+ gate on DOB, server-side; under-18 data is not kept.
+- Results are reproducible: frozen snapshots + questionnaire `2.1` / scoring `4.0.0` / engine git SHA.
+  Immutable tables are protected by DB triggers.
+- Engine implements Math v4 exactly; never simplify to a weighted average. Parity with Python oracle to 1e-9.
+- Zod strict schema on every action input. Secrets never in git; `.env.example` documents every variable.
+
+## Design rules (Branding Specifics)
+- Tokens are copied verbatim from the doc's CSS (light + dark) into the Tailwind 4 theme. Never eyeball hexes.
+- Dark floor `#1C1219`; Deep Plum is never a background. Dark primary = Lifted Rose `#D998A9` with `#321C2C` label.
+- Theme follows the device; Settings has System / Light / Dark. Reports and PDFs are always light.
+- Fonts via next/font: Newsreader 400/500 (display, questions 28–32px), Source Sans 3 400/600/700 (UI; body 17px,
+  report 18px/1.6, labels 15px, min 14px), tabular numerals for scores. Widths: 1200 app, 680 question, 70ch report.
+- Header: horizontal lockup at 40px, swaps to the dark file in dark mode. Logo files in `apps/web/public/brand/`
+  are the approved SVGs; never redraw, recolour, stretch, shadow, outline or place the dark file on light.
+- One Plum primary button per view. Burgundy only on the Map upsell card and Unlock page; never on Plum.
+- Selected answer = Rose fill + 2px Plum border + check icon, always all three.
+- Consideration panel = Tint bg, Plum border, triangle icon. Error red `#A12C3A` only for fixable errors.
+- No red/green verdicts, no colour-only signals, no shadows (use surface steps), no confetti, no emoji in UI.
+- Rose `#C98295` is never text on Ivory.
+- Nav: Home · My assessment · Invite someone (primary) · Account. Nothing else.
+- Mobile-first: answer rows ≥56px, 48px pill buttons, visible 3px focus ring, no horizontal scroll at 360px.
+- Questions: one per screen, five stacked options (never a slider), keys 1–5 + Enter on desktop,
+  "Question n of N", autosave "Saved", Save & exit, sensitive notice before Intimacy & Affection.
+- Motion 200–300ms fades/slides, skeletons not spinners, all off under `prefers-reduced-motion`.
+- Every visibility-sensitive screen (profile, invite, sensitive notice, map, report) says who sees what in one sentence.
+- Only the 26 pages and routes in the branding doc. Don't invent pages.
+
+## Dev commands
+```
+pnpm install
+pnpm db:up            # local Postgres 17 in Docker
+pnpm db:migrate       # drizzle-kit migrations + RLS/trigger SQL
+pnpm codegen          # item bank CSV -> packages/content/generated + seed SQL
+pnpm dev              # apps/web on http://localhost:3000 (/design = dev-only design system page)
+pnpm typecheck && pnpm lint && pnpm test
+pnpm test:e2e         # Playwright
+pnpm golden           # regenerate golden vectors from the Python oracle (tools/reference-engine)
+```
+Every stub carries `TODO(doc §section)`. Small, focused commits.

@@ -1,0 +1,49 @@
+{
+  "name": "@erosiq/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx server/db/scripts/migrate.ts",
+    "db:seed": "tsx server/db/scripts/seed.ts",
+    "db:reset": "tsx server/db/scripts/reset.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@erosiq/content": "workspace:*",
+    "@erosiq/engine": "workspace:*",
+    "better-auth": "1.7.8",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "drizzle-orm": "0.45.4",
+    "lucide-react": "1.57.0",
+    "next": "16.4.1",
+    "next-themes": "0.4.6",
+    "pg": "8.23.1",
+    "qrcode.react": "4.2.0",
+    "radix-ui": "1.8.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "tailwind-merge": "3.7.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.64.1",
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "22.20.5",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "dotenv": "18.0.8",
+    "drizzle-kit": "0.31.11",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

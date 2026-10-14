@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+# Byte-identical copies of docs in ../important documents (never normalise)
+packages/content/item-bank.v2.1.csv -text
+tools/reference-engine/ErosIQ_reference_engine.py -text
