@@ -38,15 +38,21 @@ export function MarketingFooter() {
       <div className="mx-auto flex max-w-app flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <Logo height={32} />
         <nav aria-label="Footer" className="flex flex-wrap gap-x-2 gap-y-1 text-label font-semibold">
+          {/* Wireframe 01 footer. /privacy and /method are public pages from the Branding sitemap.
+              TODO(Branding sitemap "Privacy & terms /privacy"; Milestone 7): build them, and set the
+              contact address once the domain is bought. */}
           <Link href="/privacy" className="rounded-full px-3 py-2.5 hover:bg-tint">
-            Privacy &amp; terms
+            Privacy policy
+          </Link>
+          <Link href="/privacy#terms" className="rounded-full px-3 py-2.5 hover:bg-tint">
+            Terms
           </Link>
           <Link href="/method" className="rounded-full px-3 py-2.5 hover:bg-tint">
             Our method
           </Link>
-          <a href="#pricing" className="rounded-full px-3 py-2.5 hover:bg-tint">
-            Pricing &amp; FAQ
-          </a>
+          <Link href="/privacy#contact" className="rounded-full px-3 py-2.5 hover:bg-tint">
+            Contact
+          </Link>
         </nav>
       </div>
       <p className="mx-auto max-w-app px-4 pb-10 text-small text-muted sm:px-8">

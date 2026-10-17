@@ -223,7 +223,8 @@ function Panel({ mode }: { mode: 'light' | 'dark' }) {
 
         <Section title="Insight note · Skeleton">
           <InsightNote>Each connection is separate. Nobody you invite can see the others, or this list.</InsightNote>
-          <div className="flex flex-col gap-3" aria-label="Loading example">
+          <div className="flex flex-col gap-3" role="status">
+            <span className="sr-only">Loading example</span>
             <Skeleton className="h-6 w-2/3" />
             <Skeleton className="h-14 w-full" />
             <Skeleton className="h-14 w-full" />

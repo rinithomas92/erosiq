@@ -1,6 +1,5 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import { Segmented } from './segmented';
 
 type Opt = { code: string; label: string };
@@ -15,7 +14,9 @@ export function ImportanceControl(props: { rowLabel: string; options: readonly O
  * boundary. Labels come from the item bank, not the wireframe (docs/decisions.md D-005).
  */
 export function BoundaryLevels(props: { rowLabel: string; options: readonly Opt[]; value: string | undefined; onChange: (code: string) => void }) {
-  return <RatedRow {...props} wide />;
+  // The item bank's level labels are longer than wireframe 14's, so the control sits under the row
+  // label at full width instead of beside it (docs/decisions.md D-005).
+  return <RatedRow {...props} />;
 }
 
 function RatedRow({
@@ -23,18 +24,16 @@ function RatedRow({
   options,
   value,
   onChange,
-  wide,
 }: {
   rowLabel: string;
   options: readonly Opt[];
   value: string | undefined;
   onChange: (code: string) => void;
-  wide?: boolean;
 }) {
   return (
-    <div className={cn('flex flex-col gap-3 border-b border-line py-4 last:border-0', wide && 'lg:flex-row lg:items-center lg:justify-between lg:gap-6')}>
-      <p className={cn('font-semibold text-fg', wide && 'lg:w-56 lg:shrink-0')}>{rowLabel}</p>
-      <Segmented label={rowLabel} options={options} value={value} onChange={onChange} className={wide ? 'lg:max-w-[520px]' : undefined} />
+    <div className="flex flex-col gap-3 border-b border-line py-4 last:border-0">
+      <p className="font-semibold text-fg">{rowLabel}</p>
+      <Segmented label={rowLabel} options={options} value={value} onChange={onChange} />
     </div>
   );
 }

@@ -38,7 +38,7 @@ export function Segmented({
           key={o.code}
           value={o.code}
           className={cn(
-            'flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-ctl px-3 text-center text-small font-semibold leading-tight text-fg sm:min-h-11 sm:border-transparent sm:px-2',
+            'flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-ctl px-3 text-center text-small font-semibold leading-tight text-balance text-fg sm:min-h-11 sm:border-transparent sm:px-2',
             'transition-[background-color,border-color] duration-200 ease-out-soft hover:bg-tint',
             'data-[state=checked]:border-2 data-[state=checked]:border-sel-border data-[state=checked]:bg-sel data-[state=checked]:text-on-sel data-[state=checked]:hover:bg-sel',
           )}
