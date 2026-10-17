@@ -22,7 +22,10 @@
     "db:migrate": "pnpm --filter @erosiq/web db:migrate",
     "db:seed": "pnpm --filter @erosiq/web db:seed",
     "db:reset": "pnpm --filter @erosiq/web db:reset",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "golden": "node tools/reference-engine/run.mjs golden.py vectors",
+    "test:oracle": "node tools/reference-engine/run.mjs test_oracle.py",
+    "calibrate": "node tools/reference-engine/run.mjs golden.py calibrate"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

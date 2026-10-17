@@ -1,6 +1,6 @@
 # CI (technical architecture - mvp.md, "CI/CD pipeline").
-# TODO(technical architecture - mvp.md §CI/CD steps 2–4; Milestones 2 and 5): engine golden-vector parity
-# against tools/reference-engine, a Neon branch per PR, and Playwright against the Vercel preview.
+# TODO(technical architecture - mvp.md §CI/CD steps 3–4; Milestone 5): a Neon branch per PR and Playwright
+# against the Vercel preview.
 name: CI
 
 on:
@@ -35,6 +35,26 @@ jobs:
       - run: pnpm test
       - run: pnpm audit --prod --audit-level high
       - run: pnpm build
+
+  oracle:
+    name: Python oracle and golden vectors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Supplied reference engine is unmodified
+        run: echo "5d558b444256dc8112efb4cc17e8bd35991bea874f5987265865d8d1c09300cb  tools/reference-engine/ErosIQ_reference_engine.py" | sha256sum -c
+      - name: Oracle agrees with the reference on shared facets
+        run: node tools/reference-engine/run.mjs test_oracle.py
+      - name: Golden vectors match the oracle and scoring config
+        run: |
+          node tools/reference-engine/run.mjs golden.py vectors
+          git diff --exit-code -- packages/engine/test/golden
 
   db:
     name: Migrations, RLS and trigger tests
