@@ -56,9 +56,15 @@ describe.skipIf(!hasDb)('database security', () => {
     });
 
     it('rejects writing a row on someone else’s behalf', async () => {
+      // RLS WITH CHECK on its own (consents has no ownership trigger).
+      await expectPgError(
+        asUser(a.id, `insert into consents (user_id, kind, document_version, granted) values ($1, 'terms', 'v1', true)`, [b.id]),
+        '42501',
+      );
+      // On version-owned tables the ownership trigger runs first (BEFORE triggers precede RLS checks).
       await expectPgError(
         asUser(a.id, `insert into responses (assessment_version_id, user_id, item_id, value) values ($1, $2, '1.2', '"agree"')`, [b.versionId, b.id]),
-        '42501',
+        'EQ003',
       );
       // Own user_id but someone else's version: caught by the ownership trigger.
       await expectPgError(
