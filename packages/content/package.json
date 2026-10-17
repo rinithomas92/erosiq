@@ -5,12 +5,16 @@
   "exports": {
     ".": "./src/index.ts",
     "./item-bank": "./generated/item-bank.v2.1.ts",
-    "./item-types": "./src/item-types.ts"
+    "./item-types": "./src/item-types.ts",
+    "./scoring": "./src/scoring.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   }
 }
