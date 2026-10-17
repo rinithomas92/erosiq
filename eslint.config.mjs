@@ -44,11 +44,11 @@ const contentRule = {
 };
 
 const DB_ONLY = {
-  group: ['drizzle-orm', 'drizzle-orm/*', 'pg', '@/server/db/schema', '@/server/db/schema/*', '@/server/db/client'],
+  group: ['drizzle-orm', 'drizzle-orm/*', 'pg', '@/server/db/schema', '@/server/db/schema/*'],
   message: 'Layer rule 4: only server/db knows about tables. Call a typed function from @/server/db instead.',
 };
 const MUTATIONS = {
-  group: ['@/server/db/mutations', '@/server/db/mutations/*'],
+  group: ['@/server/db/mutations', '@/server/db/mutations/*', '@/server/db/system'],
   message: 'Layer rule 2: only server/domain changes session, report or payment state.',
 };
 const ENGINE = {
@@ -81,7 +81,19 @@ const uiRule = {
 const serverRule = {
   files: [`${WEB}/server/**/*.ts`, `${WEB}/app/api/**/*.ts`],
   ignores: [`${WEB}/server/db/**`, `${WEB}/server/domain/**`],
-  rules: { 'no-restricted-imports': ['error', { patterns: [DB_ONLY, MUTATIONS, ENGINE] }] },
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          DB_ONLY,
+          MUTATIONS,
+          ENGINE,
+          { group: ['@/server/db/client'], message: 'Actions and routes use typed functions from @/server/db or the domain, not the raw client.' },
+        ],
+      },
+    ],
+  },
 };
 const domainRule = {
   files: [`${WEB}/server/domain/**/*.ts`],
