@@ -92,6 +92,9 @@ docs/decisions.md    every ambiguity we resolved, with doc refs
 - Only the 26 pages and routes in the branding doc. Don't invent pages.
 
 ## Dev commands
+Env: copy `apps/web/.env.example` to `apps/web/.env` (local values work with Docker). Decisions: `docs/decisions.md`.
+Accounts: `docs/accounts-checklist.md`. DB roles: `erosiq_app` (requests, RLS), `erosiq_system` (domain only, via
+`withSystem`), `erosiq_auth` (Better Auth). Security SQL: `apps/web/server/db/migrations/0001_security.sql`.
 ```
 pnpm install
 pnpm db:up            # local Postgres 17 in Docker
