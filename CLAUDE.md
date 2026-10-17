@@ -103,6 +103,7 @@ pnpm codegen          # item bank CSV -> packages/content/generated + seed SQL
 pnpm dev              # apps/web on http://localhost:3000 (/design = dev-only design system page)
 pnpm typecheck && pnpm lint && pnpm test
 pnpm test:e2e         # Playwright
-pnpm golden           # regenerate golden vectors from the Python oracle (tools/reference-engine)
+pnpm golden           # regenerate golden vectors from the Python oracle (after any scoring change)
+pnpm test:oracle      # oracle == supplied reference on shared facets; pnpm calibrate for cut-points
 ```
 Every stub carries `TODO(doc §section)`. Small, focused commits.
