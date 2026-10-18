@@ -75,4 +75,35 @@ test('invite, accept, both finish, both see the map', async ({ browser }, info) 
   await expectNoAxeViolations(inviter, 'map');
   await inviter.goto('/home');
   await expect(inviter.getByText('Compatibility Map ready · reports locked')).toBeVisible();
+  await expect(inviter.getByText(/Your Compatibility Map with Jamie|Your Compatibility Map with .+ is ready/).first()).toBeVisible();
+
+  // Milestone 6: one unlock (beta-free locally, D-067) opens both reports; each reads only their own.
+  await inviter.goto(`${connection}/unlock`);
+  await expectNoAxeViolations(inviter, 'unlock');
+  await inviter.getByRole('button', { name: /^(Unlock both reports|Pay \(test mode\))$/ }).click();
+  await expect(inviter.getByRole('heading', { name: 'Reports unlocked for both of you' })).toBeVisible({ timeout: 30_000 });
+  for (const p of [inviter, invitee]) {
+    await p.goto(`${connection}/report`);
+    await expect(p.getByRole('heading', { name: 'Your perspective on this connection' })).toBeVisible({ timeout: 20_000 });
+    for (const h of ['Overall summary', 'Your perspective', 'Six dimensions', 'Where you align', 'Worth understanding', 'Your boundaries', 'The combined picture']) {
+      await expect(p.getByRole('heading', { name: h, exact: true })).toBeVisible();
+    }
+    await expect(p.locator('article').getByText(/\d\s?%/)).toHaveCount(0);
+    const pdf = await p.request.get(`/api/reports/${connection.split('/c/')[1]}/pdf`);
+    expect(pdf.status()).toBe(200);
+    expect(pdf.headers()['content-type']).toBe('application/pdf');
+    expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF');
+  }
+  await expectNoAxeViolations(invitee, 'report');
+
+  // Milestone 7: deleting an account ends the connection for both; the other person sees only that.
+  await invitee.goto('/settings');
+  await invitee.getByRole('button', { name: 'Delete account' }).click();
+  await invitee.getByLabel('Type DELETE to confirm').fill('DELETE');
+  await invitee.getByRole('button', { name: 'Delete my account' }).click();
+  await expect(invitee).toHaveURL(/\/$/);
+  await inviter.goto('/home');
+  await expect(inviter.getByText('A connection is no longer available.')).toBeVisible();
+  const gone = await inviter.goto(connection);
+  expect(gone?.status()).toBe(404);
 });

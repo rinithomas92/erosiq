@@ -74,6 +74,8 @@ jobs:
       DATABASE_URL: postgres://erosiq_app:erosiq_app_ci@localhost:5432/erosiq
       DATABASE_URL_SYSTEM: postgres://erosiq_system:erosiq_system_ci@localhost:5432/erosiq
       DATABASE_URL_AUTH: postgres://erosiq_auth:erosiq_auth_ci@localhost:5432/erosiq
+      FIELD_ENCRYPTION_KEY_V1: Y2ktb25seS1maWVsZC1rZXktMDEyMzQ1Njc4OWFiY2Q=
+      INVITE_COOKIE_SECRET: ci-only-invite-cookie-secret-0123456789
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -108,6 +110,13 @@ jobs:
       DATABASE_URL_SYSTEM: postgres://erosiq_system:erosiq_system_ci@localhost:5432/erosiq
       DATABASE_URL_AUTH: postgres://erosiq_auth:erosiq_auth_ci@localhost:5432/erosiq
       BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      # CI-only values (never used anywhere else): field encryption, invite cookie, cron and a local webhook secret.
+      FIELD_ENCRYPTION_KEY_V1: Y2ktb25seS1maWVsZC1rZXktMDEyMzQ1Njc4OWFiY2Q=
+      FIELD_ENCRYPTION_KEY_CURRENT: '1'
+      INVITE_COOKIE_SECRET: ci-only-invite-cookie-secret-0123456789
+      CRON_SECRET: ci-only-cron-secret-0123456789
+      RAZORPAY_WEBHOOK_SECRET: ci-only-webhook-secret
+      PAYMENTS_ENABLED: 'false'
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

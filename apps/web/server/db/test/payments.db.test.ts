@@ -2,7 +2,7 @@
 // two payments for one pair give one entitlement and one refund; each report is readable by its owner only.
 import { createHmac, randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { asSystem, asUser, cleanup, closePools, hasDb } from './helpers';
+import { asSystem, asUser, cleanup, closePools, hasDb, run } from './helpers';
 import { pairWithResult } from './flow';
 
 vi.mock('server-only', () => ({}));
@@ -37,14 +37,14 @@ describe.skipIf(!hasDb)('payments and reports', () => {
 
     // A forged webhook does nothing.
     const body = captured(oa.orderId, 'pay_a');
-    expect(await p.handleRazorpayWebhook(body, 'bad', 'evt_1')).toBe('bad-signature');
+    expect(await p.handleRazorpayWebhook(body, 'bad', `${run}-evt_1`)).toBe('bad-signature');
     expect((await asUser(a.id, `select 1 from payment_entitlements where session_id = $1`, [sessionId])).rowCount).toBe(0);
 
-    expect(await p.handleRazorpayWebhook(body, sign(body), 'evt_1')).toBe('unlocked');
-    expect(await p.handleRazorpayWebhook(body, sign(body), 'evt_1')).toBe('duplicate-event');
+    expect(await p.handleRazorpayWebhook(body, sign(body), `${run}-evt_1`)).toBe('unlocked');
+    expect(await p.handleRazorpayWebhook(body, sign(body), `${run}-evt_1`)).toBe('duplicate-event');
 
     const bodyB = captured(ob.orderId, 'pay_b');
-    expect(await p.handleRazorpayWebhook(bodyB, sign(bodyB), 'evt_2')).toBe('already-paid-refunded');
+    expect(await p.handleRazorpayWebhook(bodyB, sign(bodyB), `${run}-evt_2`)).toBe('already-paid-refunded');
     const orders = await asSystem<{ status: string }>(`select status from payment_orders where session_id = $1 order by created_at`, [sessionId]);
     expect(orders.rows.map((o) => o.status).sort()).toEqual(['paid', 'refunded']);
     expect((await asSystem(`select 1 from payment_entitlements where session_id = $1`, [sessionId])).rowCount).toBe(1);
@@ -67,7 +67,7 @@ describe.skipIf(!hasDb)('payments and reports', () => {
     if (oa.state !== 'order' || ob.state !== 'order') throw new Error('orders');
     const ba = captured(oa.orderId, 'pay_x');
     const bb = captured(ob.orderId, 'pay_y');
-    const out = await Promise.all([p.handleRazorpayWebhook(ba, sign(ba), 'evt_x'), p.handleRazorpayWebhook(bb, sign(bb), 'evt_y')]);
+    const out = await Promise.all([p.handleRazorpayWebhook(ba, sign(ba), `${run}-evt_x`), p.handleRazorpayWebhook(bb, sign(bb), `${run}-evt_y`)]);
     expect(out.sort()).toEqual(['already-paid-refunded', 'unlocked']);
     expect((await asSystem(`select 1 from payment_entitlements where session_id = $1`, [sessionId])).rowCount).toBe(1);
   });

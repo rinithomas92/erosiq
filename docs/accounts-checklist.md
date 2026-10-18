@@ -18,6 +18,9 @@ Never commit keys.
 | Milestone 6 | **Razorpay** (test mode first) | Account; API keys; a webhook to `/api/webhooks/razorpay` for `order.paid` and `payment.captured`. Live mode needs a registered business (KYC). | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID` |
 | Milestone 7 | **Sentry** (Developer plan) | A Next.js project with PII scrubbing on. | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` |
 | Milestone 7 | **UptimeRobot** (or similar) | A check on `/api/health` every 5 minutes. | — |
+| Milestone 7 | **Vercel Cron** | Nothing to create: `apps/web/vercel.json` schedules the jobs. Set `CRON_SECRET` in Vercel. | `CRON_SECRET` |
+| Milestone 7 | **Backups** | A second private R2 bucket for backups and an API token for it; an `age` key pair (keep the private key offline). | GitHub secrets: `DATABASE_URL_OWNER`, `BACKUP_AGE_RECIPIENT`, `BACKUP_R2_BUCKET`, `BACKUP_R2_ACCESS_KEY_ID`, `BACKUP_R2_SECRET_ACCESS_KEY`, `BACKUP_R2_ENDPOINT` |
+| Milestone 7 | **Admin access** | After your first sign-in, set your role: `update "user" set role = 'admin' where email = '<you>';` (owner connection). | — |
 | Before closed beta | **Domain** `erosiq.app` | Buy it; point it to Vercel; verify it in Resend. | `NEXT_PUBLIC_APP_URL`, `BETTER_AUTH_URL` |
 | Before public launch | **MSG91** + DLT registration | Business entity, DLT entity and sender ID, OTP template. | `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID`, `MSG91_SENDER_ID` |
 

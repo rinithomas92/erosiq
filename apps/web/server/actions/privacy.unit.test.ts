@@ -6,6 +6,16 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SaveProfileResult } from './profile';
 import type { SaveAnswersResult, StartAssessmentResult, SubmitAssessmentResult } from './assessment';
 import type { ArchiveCustomQuestionResult, SaveCustomQuestionResult } from './custom-questions';
+import type {
+  AcceptInviteResult,
+  CreateInviteResult,
+  InviteLinkResult,
+  RequestConnectionResult,
+  SaveSessionAnswersResult,
+  SimpleResult,
+} from './sessions';
+import type { CreatePaymentOrderResult, TestPaymentResult, UnlockStatusResult } from './payments';
+import type { AccountActionResult } from './account';
 
 /** Field names that must never appear in any action payload. */
 const FORBIDDEN = [
@@ -34,7 +44,34 @@ const ACTIONS: {
   submitAssessment: AssertClean<SubmitAssessmentResult>;
   saveCustomQuestion: AssertClean<SaveCustomQuestionResult>;
   archiveCustomQuestion: AssertClean<ArchiveCustomQuestionResult>;
-} = { saveProfile: true, saveAnswers: true, startAssessment: true, submitAssessment: true, saveCustomQuestion: true, archiveCustomQuestion: true };
+  createInvite: AssertClean<CreateInviteResult>;
+  getInviteLink: AssertClean<InviteLinkResult>;
+  requestConnection: AssertClean<RequestConnectionResult>;
+  acceptInvite: AssertClean<AcceptInviteResult>;
+  sessionSimple: AssertClean<SimpleResult>;
+  saveSessionAnswers: AssertClean<SaveSessionAnswersResult>;
+  createPaymentOrder: AssertClean<CreatePaymentOrderResult>;
+  getUnlockStatus: AssertClean<UnlockStatusResult>;
+  payWithTestMode: AssertClean<TestPaymentResult>;
+  account: AssertClean<AccountActionResult>;
+} = {
+  saveProfile: true,
+  saveAnswers: true,
+  startAssessment: true,
+  submitAssessment: true,
+  saveCustomQuestion: true,
+  archiveCustomQuestion: true,
+  createInvite: true,
+  getInviteLink: true,
+  requestConnection: true,
+  acceptInvite: true,
+  sessionSimple: true,
+  saveSessionAnswers: true,
+  createPaymentOrder: true,
+  getUnlockStatus: true,
+  payWithTestMode: true,
+  account: true,
+};
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/server/auth/session', () => ({ getCurrentUser: async () => null }));

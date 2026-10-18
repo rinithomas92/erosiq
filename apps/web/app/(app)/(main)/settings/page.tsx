@@ -5,6 +5,8 @@ import { INTENTION_OPTIONS } from '@erosiq/content';
 import { ErosIdChip } from '@/components/connection/eros-id-chip';
 import { Avatar } from '@/components/profile/avatar';
 import { SignOutButtons } from '@/components/settings/sign-out-buttons';
+import { DeleteAccount, ResearchToggle } from '@/components/settings/account-controls';
+import { settingsData } from '@/server/loaders/account';
 import { ThemeSwitch } from '@/components/theme/theme-switch';
 import { requireProfile } from '@/server/auth/session';
 
@@ -40,10 +42,9 @@ const edit = (
 );
 
 // 26 · Settings & privacy  /settings (Branding wireframe 26).
-// TODO(technical architecture §Privacy "DPDP Act duties"; Milestone 7): Download my data, Delete account,
-// research-use opt-in. TODO(Milestone 5): Connections → manage.
+// DPDP duties (architecture): download my data, delete account, research-use opt-in.
 export default async function SettingsPage() {
-  const { user, profile } = await requireProfile();
+  const [{ user, profile }, { research }] = await Promise.all([requireProfile(), settingsData()]);
   const intention = INTENTION_OPTIONS.find((o) => o.code === profile.relationshipIntention)?.label;
   return (
     <div className="mx-auto flex max-w-[760px] flex-col gap-8">
@@ -69,6 +70,21 @@ export default async function SettingsPage() {
           title="What people you invite can see"
           detail="Your first name, picture, and your shared results. Never your answers, priorities or other connections."
         />
+        <Row
+          title="Help improve ErosIQ (research use)"
+          detail="Optional. Lets us include your answers, without your name or contact details, in research that checks how well the assessment works. You can turn it off anytime."
+          action={<ResearchToggle initial={research} />}
+        />
+        <Row
+          title="Download my data"
+          detail="Everything ErosIQ holds about you, as a file."
+          action={
+            <a href="/api/me/export" download className="self-start rounded-full border-2 border-ctl px-4 py-2 text-label font-semibold hover:bg-tint">
+              Download
+            </a>
+          }
+        />
+        <Row title="Connections" detail="Open a connection from Home to cancel it before results, or see its map." action={<Link href="/home" className="self-start font-semibold underline">Home</Link>} />
       </Section>
 
       <Section id="appearance" title="Appearance">
@@ -80,6 +96,7 @@ export default async function SettingsPage() {
 
       <Section id="account" title="Account">
         <Row title="Sign out" action={<SignOutButtons />} />
+        <Row title="Delete account" detail="Permanently removes your account and everything in it." action={<DeleteAccount />} />
       </Section>
     </div>
   );

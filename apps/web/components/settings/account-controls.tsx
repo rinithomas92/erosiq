@@ -1,0 +1,87 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useId, useState, useTransition } from 'react';
+import { Button } from '@/components/ui/button';
+import { authClient } from '@/lib/auth-client';
+import { deleteAccount, setResearchConsent } from '@/server/actions/account';
+
+/** Research-use opt-in (architecture: DPDP "Research use of data needs a separate opt-in"). Off by default. */
+export function ResearchToggle({ initial }: { initial: boolean }) {
+  const [on, setOn] = useState(initial);
+  const [pending, start] = useTransition();
+  return (
+    <label className="flex items-center gap-3 font-semibold">
+      <input
+        type="checkbox"
+        className="size-5 accent-[var(--sel-border)]"
+        checked={on}
+        disabled={pending}
+        onChange={(e) => {
+          const v = e.target.checked;
+          setOn(v);
+          start(async () => {
+            const r = await setResearchConsent({ granted: v });
+            if (!r.ok) setOn(!v);
+          });
+        }}
+      />
+      {on ? 'On' : 'Off'}
+    </label>
+  );
+}
+
+/** Delete account (DPDP; product decision OD-20): says plainly what goes, for whom, and asks for DELETE. */
+export function DeleteAccount() {
+  const id = useId();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  if (!open)
+    return (
+      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
+        Delete account
+      </Button>
+    );
+  return (
+    <div className="flex w-full max-w-[460px] flex-col gap-3 rounded-panel bg-tint p-4">
+      <p className="text-label">
+        This permanently deletes your profile, assessment answers, your questions and notifications. Every connection you’re in ends, and its shared map and
+        reports are removed for the other person too — they’ll see only that the connection is no longer available. Payment records are kept for one year
+        without your details, as the law requires.
+      </p>
+      <label htmlFor={id} className="text-label font-semibold">
+        Type DELETE to confirm
+      </label>
+      <input id={id} value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" className="min-h-12 rounded-control border border-ctl bg-surface px-4 text-ink" />
+      {error && (
+        <p role="alert" className="text-label font-semibold text-err">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={pending || text !== 'DELETE'}
+          onClick={() =>
+            start(async () => {
+              const r = await deleteAccount({ confirm: text });
+              if (!r.ok) return setError('That didn’t work. Try again.');
+              await authClient.signOut().catch(() => {});
+              router.push('/');
+              router.refresh();
+            })
+          }
+        >
+          Delete my account
+        </Button>
+        <Button variant="quiet" size="sm" onClick={() => setOpen(false)}>
+          Keep my account
+        </Button>
+      </div>
+    </div>
+  );
+}

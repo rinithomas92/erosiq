@@ -1,0 +1,50 @@
+# Nightly encrypted backup (technical architecture - mvp.md, Operations "Backups"): pg_dump of the Neon
+# database, encrypted with age, uploaded to a private R2 bucket, kept 30 days. Does nothing until the
+# secrets below exist (docs/accounts-checklist.md). Restores are rehearsed monthly to a scratch Neon branch.
+name: backup
+
+on:
+  schedule:
+    - cron: '30 20 * * *' # 02:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    env:
+      DATABASE_URL_OWNER: ${{ secrets.DATABASE_URL_OWNER }}
+      AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+      R2_BUCKET: ${{ secrets.BACKUP_R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.BACKUP_R2_ENDPOINT }}
+    steps:
+      - name: Skip until configured
+        id: cfg
+        run: |
+          if [ -z "$DATABASE_URL_OWNER" ] || [ -z "$AGE_RECIPIENT" ] || [ -z "$R2_BUCKET" ]; then echo "configured=false" >> "$GITHUB_OUTPUT"; else echo "configured=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Install pg_dump 17 and age
+        if: steps.cfg.outputs.configured == 'true'
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y postgresql-common age
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+      - name: Dump, encrypt, upload
+        if: steps.cfg.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          f="erosiq-$(date -u +%Y%m%dT%H%M%SZ).dump.age"
+          /usr/lib/postgresql/17/bin/pg_dump --format=custom --no-owner "$DATABASE_URL_OWNER" | age -r "$AGE_RECIPIENT" > "$f"
+          aws s3 cp "$f" "s3://$R2_BUCKET/$f" --endpoint-url "$R2_ENDPOINT"
+      - name: Keep 30 days
+        if: steps.cfg.outputs.configured == 'true'
+        run: |
+          cutoff=$(date -u -d '30 days ago' +%Y%m%d)
+          aws s3 ls "s3://$R2_BUCKET/" --endpoint-url "$R2_ENDPOINT" | awk '{print $4}' | while read -r k; do
+            d=$(echo "$k" | sed -n 's/^erosiq-\([0-9]\{8\}\).*/\1/p')
+            if [ -n "$d" ] && [ "$d" -lt "$cutoff" ]; then aws s3 rm "s3://$R2_BUCKET/$k" --endpoint-url "$R2_ENDPOINT"; fi
+          done

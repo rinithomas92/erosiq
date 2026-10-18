@@ -9,13 +9,15 @@ import { getEditorState } from '@/server/loaders/assessment';
 import { listConnections, type ConnectionView } from '@/server/loaders/connections';
 import { ConnectionStatus, type ConnectionStatusKind } from '@/components/connection/connection-status';
 import { Avatar } from '@/components/profile/avatar';
+import { Updates } from '@/components/connection/updates';
+import { homeUpdates } from '@/server/loaders/account';
 import { isPartComplete, PARTS } from '@/lib/assessment/flow';
 
 export const metadata: Metadata = { title: 'Home' };
 
 // 17 · Home / Connections  /home (Branding wireframe 17), empty state until sessions exist.
 export default async function HomePage() {
-  const [{ profile }, s, connections] = await Promise.all([requireProfile(), getEditorState(), listConnections()]);
+  const [{ profile }, s, connections, updates] = await Promise.all([requireProfile(), getEditorState(), listConnections(), homeUpdates()]);
   const ctx = { answers: s.answers, intention: s.intention, branches: s.branches };
   const partsDone = PARTS.filter((p) => isPartComplete(p.slug, ctx)).length;
   const card = s.draft
@@ -62,6 +64,7 @@ export default async function HomePage() {
       </section>
 
       <aside className="flex min-w-0 flex-col gap-5">
+        <Updates items={updates} />
         <section aria-labelledby="my-assessment" className="flex flex-col gap-3 rounded-card border border-line bg-surface p-6">
           <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">My assessment</p>
           <h2 id="my-assessment" className="flex items-center gap-2 text-title font-semibold">
