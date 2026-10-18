@@ -17,6 +17,18 @@ import { e2eTestMode } from '@/server/test-mode';
 const OTP_SENDS_PER_HOUR = 5;
 const HOUR_MS = 60 * 60 * 1000;
 
+/** The request's Origin when it is this computer (any port), else nothing. Development only. */
+export function loopbackOrigin(request?: Request): string | null {
+  const origin = request?.headers.get('origin');
+  if (!origin) return null;
+  try {
+    const u = new URL(origin);
+    return u.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) ? u.origin : null;
+  } catch {
+    return null;
+  }
+}
+
 function build() {
   const google =
     process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
@@ -27,6 +39,9 @@ function build() {
     appName: 'ErosIQ',
     baseURL: process.env.BETTER_AUTH_URL,
     secret: process.env.BETTER_AUTH_SECRET,
+    // Production trusts BETTER_AUTH_URL only. Locally the app is also opened as 127.0.0.1 or on another port,
+    // and Better Auth would answer every signed-in POST from there (sign-out included) with 403 Invalid origin.
+    trustedOrigins: (request) => (process.env.NODE_ENV === 'production' ? [] : [loopbackOrigin(request)]),
     database: authAdapter(),
     socialProviders: google,
     user: {
