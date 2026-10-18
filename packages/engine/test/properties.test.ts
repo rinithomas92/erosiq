@@ -8,7 +8,7 @@ import { score } from '../src/output';
 import { DIMS, type EngineResult, type ParticipantProfile, type ScoringConfig } from '../src/types';
 import { makeProfile } from './arbitrary';
 
-const cfg = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../content/scoring/v4.0.1.json'), 'utf8')) as ScoringConfig;
+const cfg = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../content/scoring/v4.1.0.json'), 'utf8')) as ScoringConfig;
 const seeds = fc.tuple(fc.integer({ min: 1, max: 2 ** 31 - 1 }), fc.integer({ min: 1, max: 2 ** 31 - 1 }));
 const RUNS = { numRuns: 150 };
 const bandIndex = (b: string) => cfg.output.bands.indexOf(b);

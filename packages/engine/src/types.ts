@@ -42,7 +42,17 @@ export interface ParticipantProfile {
   /** This person's answers to the partner's custom questions, keyed by question id. */
   customAnswers: Readonly<Record<string, number | string>>;
   medianResponseMs: number | null;
+  /** Profile relationship intention code (Branding wireframe 03), frozen with the snapshot. Read only by branch
+   *  rules and boundary row g (scoring 4.1.0); never a scored facet and never shown to the partner. */
+  intention?: string | null;
 }
+
+export type BranchCondition =
+  | { all: BranchCondition[] }
+  | { any: BranchCondition[] }
+  | { item: string; in: string[] }
+  | { profile: 'intention'; in: string[] };
+export type BranchRule = { always: true } | { showWhen: BranchCondition } | { hideWhen: BranchCondition };
 
 type Pair = [number, number];
 export interface CatMatrix {
@@ -91,6 +101,8 @@ export interface ScoringConfig {
   facets: Record<string, { prior: 'pref' | 'cap'; anchored?: boolean; items: [string, '+' | 'R', 'A' | 'S'][] }>;
   agreementOrder: string[];
   attentionChecks: Record<string, number>;
+  /** Scoring 4.1.0+: display rules for scored branched items (D-048). Absent in 4.0.x. "$" keys are comments. */
+  branches?: Record<string, BranchRule | string>;
   matrices: {
     children: CatMatrix;
     support: { rowItem: string; colItem: string; rows: string[]; cols: string[]; m: number[][] };

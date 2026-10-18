@@ -69,7 +69,7 @@ describe('analyse (architecture contract)', () => {
 
   it('scores two complete snapshots end to end', () => {
     const res = analyse({ a, b, config: cfg, itemBank: bank });
-    expect(res.scoringVersion).toBe('4.0.1');
+    expect(res.scoringVersion).toBe('4.1.0');
     expect(res.pair).not.toBeNull();
     expect(cfg.output.bands).toContain(res.pair!.band.lower);
     for (const d of ['INT', 'PSY', 'AFF', 'VAL', 'CON', 'SPI'] as const) expect(res.dimensions[d].band).not.toBeNull();

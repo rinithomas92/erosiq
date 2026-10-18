@@ -22,6 +22,8 @@ export class Direction {
   readonly ba: Measured['ans'];
   readonly ea: Measured['est'];
   readonly eb: Measured['est'];
+  /** D-048: a branch not shown to either person makes its facet ineligible for the pair (not missing). */
+  readonly hidden: Set<string>;
 
   constructor(
     readonly p: Params,
@@ -32,6 +34,7 @@ export class Direction {
     this.ba = B.ans;
     this.ea = A.est;
     this.eb = B.est;
+    this.hidden = new Set([...A.hidden, ...B.hidden]);
   }
 
   add(dim: Component, facet: string, base: Base, s: number | null, c: number, se: number, rho: number | null, items: string[], modItem?: string, cat = 0, unsure = 0) {
@@ -245,7 +248,7 @@ export class Direction {
     this.simP('VAL', 'values_profile', 'core', '6.1', VALUE_ROWS, p.tau(this.imp('6.2')), '6.2');
     this.lev('VAL', 'money_handling', 'core', 'money_handling');
     this.cat('VAL', 'living', 'sec', M.living, '9.10');
-    this.cat('VAL', 'cohabiting', 'sec', M.cohabiting, '10.6');
+    if (!this.hidden.has('10.6')) this.cat('VAL', 'cohabiting', 'sec', M.cohabiting, '10.6');
     this.cat('VAL', 'career', 'sec', M.career, '6.6');
     const fits: number[] = [];
     for (const [mx, item] of [[M.roles, '6.7'], [M.household, '6.8']] as const) {
@@ -279,7 +282,9 @@ export class Direction {
     if (isNum(imp118) && imp118 >= o.beliefIdentityMinImportance) this.cat('SPI', 'belief_identity', 'sec', M.beliefIdentity, '11.6');
     const ua = aa['11.10'];
     const ub = ba['11.10'];
-    if (ua === 'within-my-tradition' && ub === 'within-my-tradition' && M.upbringing.withinWithinRequiresSameTradition) {
+    if (this.hidden.has('11.10')) {
+      // not shown to one of them: Upbringing is ineligible for this pair
+    } else if (ua === 'within-my-tradition' && ub === 'within-my-tradition' && M.upbringing.withinWithinRequiresSameTradition) {
       const ta: AnswerValue | undefined = aa['11.7'];
       const tb: AnswerValue | undefined = ba['11.7'];
       const same = ta === tb && ta != null && !['other', 'none', 'PNS'].includes(ta as string);

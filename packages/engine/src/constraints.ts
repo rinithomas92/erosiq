@@ -102,12 +102,19 @@ export function predicate(d: Direction, row: BoundaryRow): Pred {
     case 'f':
       return catState(ba['9.3'], ['yes']);
     case 'g': {
-      // TODO(docs/decisions.md D-006): the profile intention matrix is undefined; timeline evidence only.
+      // Timeline evidence (D-032), plus the intention matrix from scoring 4.1.0 (D-049): fit 0 = mismatch,
+      // 0.5 = Discuss. With the wireframe options no pair has fit 0, so row g is Discuss-only.
       const a = aa['10.3'];
       const b = ba['10.3'];
-      if (isNum(a) && isNum(b)) return Math.round(Math.abs(a - b) * 2) >= cons.timelineDiscussSteps ? ['DISCUSS', 0.5, 0] : ['CLEAR', 1, 0];
-      if ((a === 'WILD' || b === 'WILD') && a != null && b != null) return ['CLEAR', 1, 0];
-      return ['MISSING', null, 0];
+      let t: 'CLEAR' | 'DISCUSS' | 'MISSING' = 'MISSING';
+      if (isNum(a) && isNum(b)) t = Math.round(Math.abs(a - b) * 2) >= cons.timelineDiscussSteps ? 'DISCUSS' : 'CLEAR';
+      else if ((a === 'WILD' || b === 'WILD') && a != null && b != null) t = 'CLEAR';
+      const mx = p.cfg.matrices.intention;
+      const fit = mx ? catFit(mx, d.A.raw.intention ?? undefined, d.B.raw.intention ?? undefined) : null;
+      if (fit === 0) return ['MISMATCH', 0, 0];
+      if (fit === 0.5 || t === 'DISCUSS') return ['DISCUSS', 0.5, 0];
+      if (t === 'MISSING' && fit === null) return ['MISSING', null, 0];
+      return ['CLEAR', 1, 0];
     }
     case 'h': {
       const a = aa['10.1'];

@@ -15,6 +15,7 @@ export function analyse(input: { a: ParticipantSnapshot; b: ParticipantSnapshot;
 }
 
 export { score } from './output';
+export { branchShown, hiddenItems } from './branches';
 export { normalize, NEVER_SCORED, SAFETY_ITEMS } from './normalize';
 export type { ItemBank, ItemBankEntry, ParticipantSnapshot, StoredResponse } from './normalize';
 export * from './types';

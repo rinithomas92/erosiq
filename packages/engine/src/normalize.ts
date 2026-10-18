@@ -30,6 +30,8 @@ export interface ParticipantSnapshot {
   customQuestions: readonly CustomQuestion[];
   customAnswers: Readonly<Record<string, number | string>>;
   medianResponseMs: number | null;
+  /** The profile's relationship intention at snapshot time (branch rules and row g only). */
+  intention?: string | null;
 }
 
 const SEVERITY: Record<string, Severity> = {
@@ -92,5 +94,6 @@ export function normalize(snap: ParticipantSnapshot, bank: ItemBank, cfg: Scorin
     customQuestions: snap.customQuestions,
     customAnswers: snap.customAnswers,
     medianResponseMs: snap.medianResponseMs,
+    intention: snap.intention ?? null,
   };
 }

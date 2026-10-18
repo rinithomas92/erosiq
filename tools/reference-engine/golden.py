@@ -49,6 +49,7 @@ ROWS_61 = ["family", "career-achievement", "love-partnership", "freedom-independ
            "faith-spirituality", "adventure-experiences", "service-community", "stability"]
 ROWS_D3 = ["playful-banter-and-humour", "debating-ideas-and-opinions", "deep-personal-conversations", "sharing-interests"]
 NEEDS = ["calm", "reassure", "space", "direct", "account", "solution", "understood"]
+INTENTIONS = ["long-term", "exploring", "together-want-clarity", "not-sure"]
 
 
 def q(x, grid=GRID5):
@@ -105,8 +106,10 @@ def make_profile(rng, cfg, lat, acq_bias=0.0, careless=False, depth_p=0.6):
         ans[item] = rng.choice(GRID5)
     for k, v in lat.cat.items():
         ans[k] = v
+    # Skipped answers. Whether a branch was shown at all is decided by the config's branch rules (D-048):
+    # the engine ignores an answer to a branch that is not shown, so these profiles exercise both paths.
     if rng.random() < 0.4:
-        ans.pop("9.11", None)  # branch not shown
+        ans.pop("9.11", None)
     if rng.random() < 0.3:
         ans.pop("10.6", None)
     if rng.random() < 0.3:
@@ -175,6 +178,10 @@ def make_pair(seed, cfg, alpha):
     b = make_profile(rng, cfg, lb, acq_bias=0.25 if rng.random() < 0.05 else 0.0)
     add_custom(rng, a, b, "a")
     add_custom(rng, b, a, "b")
+    # Profile intention (scoring 4.1.0) from its own stream, so every earlier draw is unchanged.
+    irng = random.Random(seed * 31 + 7)
+    a["intention"] = irng.choices(INTENTIONS + [None], [0.45, 0.2, 0.2, 0.1, 0.05])[0]
+    b["intention"] = a["intention"] if irng.random() < alpha else irng.choices(INTENTIONS + [None], [0.45, 0.2, 0.2, 0.1, 0.05])[0]
     return a, b
 
 
@@ -187,6 +194,7 @@ def edge_cases(cfg):
     for p in (base_a, base_b):  # a clean slate: each edge case sets only the boundaries it tests
         p["boundaries"] = {row: dict(severity="DOESNT_MATTER", confirmed=False) for row in "abcdefghijklm"}
         p["customQuestions"], p["customAnswers"] = [], {}
+        p["intention"] = "long-term"
 
     def clone(p):
         return json.loads(json.dumps(p))
@@ -241,6 +249,30 @@ def edge_cases(cfg):
         b["answers"].pop(k, None)
     cases.append(("missing-branches-thin", a, b))
 
+    # D-048: child-free pair, so 11.10 is not shown and Upbringing is ineligible (the stale 11.10 answers are
+    # ignored); A has no fixed timeline and is exploring, so 10.6 is not shown either.
+    a, b = clone(base_a), clone(base_b)
+    for p in (a, b):
+        p["answers"]["9.1"], p["answers"]["9.2"] = "no", "definitely-no"
+        p["answers"]["11.10"] = "without-religion"
+    a["answers"]["10.3"], a["intention"] = "WILD", "exploring"
+    cases.append(("branch-not-shown", a, b))
+
+    # Same pair but both want children and skipped 11.10: shown but skipped stays missing.
+    a, b = clone(base_a), clone(base_b)
+    for p in (a, b):
+        p["answers"]["9.1"], p["answers"]["9.2"] = "no", "probably-yes"
+        p["answers"].pop("11.10", None)
+    cases.append(("branch-shown-skipped", a, b))
+
+    # D-049: row g. Intention fit 0.5 raises Discuss even when timelines agree; never a confirmed mismatch.
+    a, b = clone(base_a), clone(base_b)
+    a["intention"], b["intention"] = "long-term", "exploring"
+    a["answers"]["10.3"] = b["answers"]["10.3"] = 0.5
+    a["boundaries"]["g"] = dict(severity="NON_NEGOTIABLE", confirmed=True)
+    b["boundaries"]["g"] = dict(severity="VERY_IMPORTANT", confirmed=False)
+    cases.append(("intention-discuss", a, b))
+
     # Identical twins.
     cases.append(("identical", clone(base_a), clone(base_a)))
 
@@ -255,7 +287,7 @@ def edge_cases(cfg):
     cases.append(("custom-template-limit", a, b))
 
     # Nothing answered but priorities: no pair result.
-    empty = dict(answers={}, priorities={k: 0.5 for k in oracle.COMPONENTS}, boundaries={}, customQuestions=[], customAnswers={}, medianResponseMs=None)
+    empty = dict(answers={}, intention=None, priorities={k: 0.5 for k in oracle.COMPONENTS}, boundaries={}, customQuestions=[], customAnswers={}, medianResponseMs=None)
     cases.append(("empty", empty, clone(empty)))
     return cases
 

@@ -4,12 +4,13 @@ oracle for packages/engine (golden vectors, 1e-9 parity).
 It extends the supplied reference engine (ErosIQ_reference_engine.py, loaded unmodified for its psi and
 rank_weights primitives) with everything that file leaves out: coverage floors, the constraint layer,
 severity routing, custom questions, the guardrail, band display, balance, confidence and quality grades,
-and kappa = 1.25. Every parameter comes from packages/content/scoring/v4.0.0.json. Judgement calls the
+and kappa = 1.25. Every parameter comes from the live scoring file (LIVE_SCORING_FILE in packages/content/scoring/). Judgement calls the
 spec leaves open are marked "D-0xx" and listed in docs/decisions.md for product-owner review.
 
 Input profiles are *normalised*: ordered answers are numbers in [0, 1] (agreement raw, unreversed;
 orientation already applied), categorical answers are option codes, special codes are the strings
 NSP / WILD / UNSURE / PNS, multi-select answers are lists, and matrix rows are keyed "<item>.<row>".
+A profile may carry "intention" (the profile's relationship intention code, used by branch rules and row g).
 Pure standard library; no I/O except load_config.
 """
 import importlib.util
@@ -27,7 +28,7 @@ COMPONENTS = DIMS + ["PN"]  # 15.1 row order
 SPECIAL = ("NSP", "WILD", "UNSURE", "PNS")
 STATE_RANK = {"CLEAR": 0, "DISCUSS": 1, "SOFT": 2, "HARD": 3}
 SOLUTIONS_SUPPLY = "help-find-practical-solutions"
-LIVE_SCORING_FILE = "v4.0.1.json"
+LIVE_SCORING_FILE = "v4.1.0.json"
 
 
 def load_config(path=None):
@@ -162,11 +163,38 @@ def quality(ctx, prof, acq):
     return dict(grade=grade, acq=acq, attentionFailures=failures, longestRun=best, longString=long_string, fast=bool(fast))
 
 
-def profile(ctx, prof):
+def branch_shown(rule, ans, intention):
+    """Scoring 4.1.0 branch rules (config "branches"; D-048). A leaf is true only when the value is present
+    and listed, so showWhen hides on unknown and hideWhen shows on unknown."""
+    def cond(c):
+        if "all" in c:
+            return all(cond(x) for x in c["all"])
+        if "any" in c:
+            return any(cond(x) for x in c["any"])
+        v = intention if c.get("profile") == "intention" else ans.get(c["item"])
+        return isinstance(v, str) and v in c["in"]
+    if rule.get("always"):
+        return True
+    if "showWhen" in rule:
+        return cond(rule["showWhen"])
+    if "hideWhen" in rule:
+        return not cond(rule["hideWhen"])
+    raise ValueError(rule)
+
+
+def hidden_items(cfg, prof):
     ans = prof["answers"]
+    rules = {k: v for k, v in (cfg.get("branches") or {}).items() if not k.startswith("$")}
+    return {item for item, rule in rules.items() if not branch_shown(rule, ans, prof.get("intention"))}
+
+
+def profile(ctx, prof):
+    # D-048: an answer to a branch that is not shown (e.g. left over from before the trigger changed) is ignored.
+    hidden = hidden_items(ctx.cfg, prof)
+    ans = {k: v for k, v in prof["answers"].items() if k not in hidden}
     acq = acquiescence(ctx.cfg, ans)
     est = {k: estimate(ctx, ans, k, acq) for k in ctx.cfg["facets"]}
-    return dict(raw=prof, ans=ans, acq=acq, est=est, quality=quality(ctx, prof, acq))
+    return dict(raw=prof, ans=ans, acq=acq, est=est, quality=quality(ctx, prof, acq), hidden=hidden)
 
 
 # ---------------------------------------------------------------- Layer 2 helpers
@@ -209,6 +237,8 @@ class Direction:
         self.cfg, self.o = ctx.cfg, ctx.o
         self.aa, self.ba = A["ans"], B["ans"]
         self.ea, self.eb = A["est"], B["est"]
+        # D-048: a branch not shown to either person makes its facet ineligible for the pair (not missing).
+        self.hidden = A.get("hidden", set()) | B.get("hidden", set())
         self.rows = []
 
     # A record per eligible facet. s None = eligible but not scorable (missing), which lowers coverage.
@@ -414,7 +444,8 @@ class Direction:
                    tau_v, mod_item="6.2")
         self.lev("VAL", "money_handling", "core", "money_handling")
         self.cat("VAL", "living", "sec", "living", "9.10")
-        self.cat("VAL", "cohabiting", "sec", "cohabiting", "10.6")
+        if "10.6" not in self.hidden:
+            self.cat("VAL", "cohabiting", "sec", "cohabiting", "10.6")
         self.cat("VAL", "career", "sec", "career", "6.6")
         fits, uns = [], 0
         for mname, item in (("roles", "6.7"), ("household", "6.8")):
@@ -448,7 +479,9 @@ class Direction:
             self.cat("SPI", "belief_identity", "sec", "beliefIdentity", "11.6")
         ua, ub = aa.get("11.10"), ba.get("11.10")
         up = self.cfg["matrices"]["upbringing"]
-        if ua == "within-my-tradition" and ub == "within-my-tradition" and up.get("withinWithinRequiresSameTradition"):
+        if "11.10" in self.hidden:
+            pass
+        elif ua == "within-my-tradition" and ub == "within-my-tradition" and up.get("withinWithinRequiresSameTradition"):
             ta, tb = aa.get("11.7"), ba.get("11.7")
             same = ta == tb and ta not in (None, "other", "none", "PNS")
             self.add("SPI", "upbringing", "sec", 1.0 if same else 0.0, 1.0, 0.0, 1.0, ["11.10", "11.7"], cat=2)
@@ -552,13 +585,24 @@ def predicate(d, row):
     if row == "f":
         return cat_state(ba.get("9.3"), ("yes",))
     if row == "g":
-        # TODO(D-006): profile intention matrix is not defined yet; timeline evidence only.
+        # Timeline evidence (D-032), plus the intention matrix from scoring 4.1.0 (D-049): fit 0 = mismatch,
+        # 0.5 = Discuss. With the wireframe options no pair has fit 0, so row g is Discuss-only.
         a, b = aa.get("10.3"), ba.get("10.3")
         if num(a) and num(b):
-            return ("DISCUSS", 0.5, 0.0) if round(abs(a - b) * 2) >= cons["timelineDiscussSteps"] else ("CLEAR", 1.0, 0.0)
-        if "WILD" in (a, b) and a is not None and b is not None:
-            return ("CLEAR", 1.0, 0.0)
-        return ("MISSING", None, 0.0)
+            t = "DISCUSS" if round(abs(a - b) * 2) >= cons["timelineDiscussSteps"] else "CLEAR"
+        elif "WILD" in (a, b) and a is not None and b is not None:
+            t = "CLEAR"
+        else:
+            t = "MISSING"
+        mx = cfg["matrices"].get("intention")
+        fit = cat_fit(cfg, "intention", d.A["raw"].get("intention"), d.B["raw"].get("intention")) if mx else None
+        if fit == 0.0:
+            return ("MISMATCH", 0.0, 0.0)
+        if fit == 0.5 or t == "DISCUSS":
+            return ("DISCUSS", 0.5, 0.0)
+        if t == "MISSING" and fit is None:
+            return ("MISSING", None, 0.0)
+        return ("CLEAR", 1.0, 0.0)
     if row == "h":
         a, b = aa.get("10.1"), ba.get("10.1")
         if a is None or b is None or "PNS" in (a, b):

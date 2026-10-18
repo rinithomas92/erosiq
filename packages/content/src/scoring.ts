@@ -1,8 +1,9 @@
-// Scoring config: v4.0.0.json validated at build time (technical architecture - mvp.md,
+// Scoring configs (v4.x.y.json) validated at build time (technical architecture - mvp.md,
 // "Configuration and versions": "A Zod schema validates it at build time").
 import { z } from 'zod';
 import v400 from '../scoring/v4.0.0.json' with { type: 'json' };
 import v401 from '../scoring/v4.0.1.json' with { type: 'json' };
+import v410 from '../scoring/v4.1.0.json' with { type: 'json' };
 
 const unit = z.number().min(0).max(1);
 const pos = z.number().positive();
@@ -12,6 +13,21 @@ const matrix = z
   .refine((x) => x.m.length === x.codes.length && x.m.every((r) => r.length === x.codes.length), 'matrix must be square over its codes');
 const dims = ['INT', 'PSY', 'AFF', 'VAL', 'CON', 'SPI'] as const;
 const rows = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm'] as const;
+type Cond = { all: Cond[] } | { any: Cond[] } | { item: string; in: string[] } | { profile: 'intention'; in: string[] };
+const cond: z.ZodType<Cond> = z.lazy(() =>
+  z.union([
+    z.strictObject({ all: z.array(cond).min(1) }),
+    z.strictObject({ any: z.array(cond).min(1) }),
+    z.strictObject({ item: z.string(), in: z.array(z.string()).min(1) }),
+    z.strictObject({ profile: z.literal('intention'), in: z.array(z.string()).min(1) }),
+  ]),
+);
+/** D-048 branch rules; "$comment" keys are allowed. */
+const branchRule = z.union([
+  z.strictObject({ always: z.literal(true) }),
+  z.strictObject({ showWhen: cond }),
+  z.strictObject({ hideWhen: cond }),
+]);
 
 export const scoringConfigSchema = z
   .object({
@@ -54,6 +70,7 @@ export const scoringConfigSchema = z
     ),
     agreementOrder: z.array(z.string()),
     attentionChecks: z.record(z.string(), unit),
+    branches: z.record(z.string(), z.union([branchRule, z.string()])).optional(),
     matrices: z.object({
       children: matrix, exclusivity: matrix, career: matrix, roles: matrix, household: matrix, living: matrix,
       cohabiting: matrix, pets: matrix, beliefIdentity: matrix, upbringing: matrix, intention: matrix.nullable(),
@@ -66,10 +83,12 @@ export type ScoringConfigData = z.infer<typeof scoringConfigSchema>;
 
 /** Superseded: kept so results stamped 4.0.0 can be reproduced exactly. */
 export const SCORING_V4_0_0 = scoringConfigSchema.parse(v400);
-/** Live scoring version (D-033: calibrated pair cut-points; D-040: cap explanation). */
+/** Superseded (D-033: calibrated pair cut-points; D-040: cap explanation). */
 export const SCORING_V4_0_1 = scoringConfigSchema.parse(v401);
+/** Live scoring version (D-048: branches not shown are ineligible; D-049: row g intention matrix). */
+export const SCORING_V4_1_0 = scoringConfigSchema.parse(v410);
 
 /** Every scoring version by id. TODO(technical architecture §Configuration): admin approval and the
  *  scoring_versions row decide which version is live; until then it is LIVE_SCORING. */
-export const SCORING_VERSIONS = { '4.0.0': SCORING_V4_0_0, '4.0.1': SCORING_V4_0_1 } as const;
-export const LIVE_SCORING = SCORING_V4_0_1;
+export const SCORING_VERSIONS = { '4.0.0': SCORING_V4_0_0, '4.0.1': SCORING_V4_0_1, '4.1.0': SCORING_V4_1_0 } as const;
+export const LIVE_SCORING = SCORING_V4_1_0;

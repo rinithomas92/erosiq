@@ -1,4 +1,5 @@
 // Layer 1 (Math v4 §1): quality gates, acquiescence correction, Kelley shrinkage, coverage.
+import { hiddenItems } from './branches';
 import { clip, isNum, mean, type Params } from './operators';
 import type { Estimate, ParticipantProfile, Quality, ScoringConfig } from './types';
 
@@ -8,6 +9,8 @@ export interface Measured {
   acq: number;
   est: Record<string, Estimate | null>;
   quality: Quality;
+  /** Branched items not shown to this person (D-048). */
+  hidden: Set<string>;
 }
 
 /** ACQ = mean over facets keyed both ways of (mean raw + items + mean raw R items)/2 - 0.5. Agreement items only (D-023). */
@@ -74,9 +77,11 @@ export function quality(p: Params, prof: ParticipantProfile, acq: number): Quali
 }
 
 export function measure(p: Params, prof: ParticipantProfile): Measured {
-  const ans = prof.answers;
+  // D-048: an answer to a branch that is not shown (e.g. left over from before its trigger changed) is ignored.
+  const hidden = hiddenItems(p.cfg, prof.answers, prof.intention);
+  const ans = hidden.size ? Object.fromEntries(Object.entries(prof.answers).filter(([k]) => !hidden.has(k))) : prof.answers;
   const acq = acquiescence(p.cfg, ans);
   const est: Record<string, Estimate | null> = {};
   for (const k of Object.keys(p.cfg.facets)) est[k] = estimate(p, ans, k, acq);
-  return { raw: prof, ans, acq, est, quality: quality(p, prof, acq) };
+  return { raw: prof, ans, acq, est, quality: quality(p, prof, acq), hidden };
 }
