@@ -25,5 +25,12 @@ full-page screenshots at 390 and 1280px in both themes to `apps/web/e2e/screensh
 If `docker version` says it can't find `dockerDesktopLinuxEngine`, check
 `%LOCALAPPDATA%\Docker\log\host\com.docker.backend.exe.log` for
 `initializing Inference manager … remove …\Docker\run\dockerInference: The file cannot be accessed by the system`.
-That is a stale socket file left by an earlier crash. Quit Docker Desktop fully (tray icon > Quit), delete
-the three files in `%LOCALAPPDATA%\Docker\run\`, then start Docker Desktop again.
+That is a stale socket file left by an earlier crash. The workaround is to **rename, never delete**:
+
+1. Quit Docker Desktop fully (tray icon > Quit).
+2. In `%LOCALAPPDATA%\Docker\run\`, rename each stale file by adding `.old` (for example
+   `dockerInference` → `dockerInference.old`). Docker creates fresh ones on start; the renamed files can
+   be restored by removing `.old`.
+3. Start Docker Desktop again and check `docker version`.
+
+Updating Docker Desktop fixes the underlying bug; until then, rename the files each time it happens.
