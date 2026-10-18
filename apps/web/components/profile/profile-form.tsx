@@ -120,7 +120,7 @@ export function ProfileForm({ defaults, mode }: { defaults: ProfileDefaults; mod
 
         <section aria-labelledby={ids.avatars} className="flex flex-col gap-3">
           <h2 id={ids.avatars} className="text-title font-semibold">Profile picture</h2>
-          <p className="text-muted">Pick an illustration. You can change this later.</p>
+          <p className="text-muted">Pick a colour for your initials. You can change this later.</p>
           <div role="radiogroup" aria-labelledby={ids.avatars} className="flex flex-wrap gap-3">
             {AVATAR_KEYS.map((k, i) => {
               const on = v.avatarKey === k;
@@ -130,11 +130,11 @@ export function ProfileForm({ defaults, mode }: { defaults: ProfileDefaults; mod
                   type="button"
                   role="radio"
                   aria-checked={on}
-                  aria-label={`Illustration ${i + 1}`}
+                  aria-label={`Colour ${i + 1}`}
                   onClick={() => set('avatarKey', k)}
                   className={cn('relative grid size-16 place-items-center rounded-full border-2 transition-colors', on ? 'border-sel-border' : 'border-transparent hover:border-line')}
                 >
-                  <Avatar avatarKey={k} size={56} />
+                  <Avatar avatarKey={k} name={v.firstName} size={56} />
                   {on && (
                     <span aria-hidden className="absolute -right-0.5 -bottom-0.5 grid size-6 animate-pop place-items-center rounded-full bg-sel-border text-sel">
                       <Check className="size-4" strokeWidth={3} />

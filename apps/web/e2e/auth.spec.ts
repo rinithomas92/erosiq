@@ -50,7 +50,7 @@ async function fillProfile(page: Page, dob: [string, string, string]) {
   await page.getByLabel('Year').fill(dob[2]);
   await page.getByLabel('Gender').selectOption({ label: 'Non-binary' });
   await page.getByLabel('What are you hoping for?').selectOption({ label: 'Not sure yet' });
-  await page.getByRole('radio', { name: 'Illustration 3' }).click();
+  await page.getByRole('radio', { name: 'Colour 3' }).click();
   await page.getByRole('button', { name: 'Save and continue' }).click();
 }
 

@@ -54,7 +54,7 @@ export default async function SettingsPage() {
           title="Name & picture"
           detail={
             <span className="flex items-center gap-2">
-              <Avatar avatarKey={profile.avatarKey} size={28} /> {profile.firstName}
+              <Avatar avatarKey={profile.avatarKey} name={profile.firstName} size={28} /> {profile.firstName}
             </span>
           }
           action={edit}

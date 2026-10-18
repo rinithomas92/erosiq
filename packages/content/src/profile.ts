@@ -38,7 +38,7 @@ export const ORIENTATION_OPTIONS = [
   { code: 'prefer-not-to-say', label: 'Prefer not to say' },
 ] as const;
 
-/** Interim illustration set (D-042): no avatar artwork exists yet. Keys stored in profiles.avatar_key. */
+/** Stand-in avatar tiles (D-042): initials on a brand-palette colour until artwork exists. Keys stored in profiles.avatar_key. */
 export const AVATAR_KEYS = ['avatar-01', 'avatar-02', 'avatar-03', 'avatar-04', 'avatar-05'] as const;
 export type AvatarKey = (typeof AVATAR_KEYS)[number];
 
