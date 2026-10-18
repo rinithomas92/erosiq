@@ -6,14 +6,16 @@ import { ErosIdChip } from '@/components/connection/eros-id-chip';
 import { InviteEntry } from '@/components/connection/invite-entry';
 import { requireProfile } from '@/server/auth/session';
 import { getEditorState } from '@/server/loaders/assessment';
+import { listConnections, type ConnectionView } from '@/server/loaders/connections';
+import { ConnectionStatus, type ConnectionStatusKind } from '@/components/connection/connection-status';
+import { Avatar } from '@/components/profile/avatar';
 import { isPartComplete, PARTS } from '@/lib/assessment/flow';
 
 export const metadata: Metadata = { title: 'Home' };
 
 // 17 · Home / Connections  /home (Branding wireframe 17), empty state until sessions exist.
-// TODO(technical architecture §Build plan step 5; Milestone 5): connection rows with status and one action.
 export default async function HomePage() {
-  const [{ profile }, s] = await Promise.all([requireProfile(), getEditorState()]);
+  const [{ profile }, s, connections] = await Promise.all([requireProfile(), getEditorState(), listConnections()]);
   const ctx = { answers: s.answers, intention: s.intention, branches: s.branches };
   const partsDone = PARTS.filter((p) => isPartComplete(p.slug, ctx)).length;
   const card = s.draft
@@ -34,10 +36,29 @@ export default async function HomePage() {
         <h2 id="connections" className="text-title font-semibold">
           Your connections
         </h2>
-        <div className="flex flex-col items-start gap-4 rounded-card border border-line bg-surface p-7">
-          <p className="text-lead">No connections yet. Invite someone you know to see where you align.</p>
-          <InviteEntry inviteUrl={null} erosId={profile.erosId} trigger={<Button variant="secondary">Invite someone</Button>} />
-        </div>
+        {connections.length ? (
+          <ul className="flex flex-col gap-3">
+            {connections.map((c) => (
+              <li key={c.id}>
+                <Link href={`/c/${c.id}`} className="flex items-center gap-4 rounded-card border border-line bg-surface p-5 hover:bg-tint">
+                  <Avatar avatarKey={c.avatarKey ?? 'avatar-05'} name={c.name ?? '?'} size={48} />
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <b className="truncate text-lg">{c.name ?? c.erosId ?? 'Your invitation'}</b>
+                    <ConnectionStatus kind={kindOf(c, s.status === 'COMPLETED')} partnerName={c.name ?? 'They'} />
+                  </span>
+                  <span aria-hidden className="text-label font-semibold underline">
+                    Open
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="flex flex-col items-start gap-4 rounded-card border border-line bg-surface p-7">
+            <p className="text-lead">No connections yet. Invite someone you know to see where you align.</p>
+            <InviteEntry erosId={profile.erosId} trigger={<Button variant="secondary">Invite someone</Button>} />
+          </div>
+        )}
       </section>
 
       <aside className="flex min-w-0 flex-col gap-5">
@@ -64,4 +85,28 @@ export default async function HomePage() {
       </aside>
     </div>
   );
+}
+
+function kindOf(c: ConnectionView, assessmentDone: boolean): ConnectionStatusKind {
+  switch (c.status) {
+    case 'request-received':
+      return 'request_received';
+    case 'request-sent':
+      return 'request_sent';
+    case 'invite-sent':
+      return 'invite_sent';
+    case 'invite-expired':
+      return 'invite_expired';
+    case 'answering':
+      return assessmentDone ? 'joined' : 'your_turn';
+    case 'analyzing':
+    case 'failed':
+      return 'analyzing';
+    case 'map-ready':
+      return 'map_ready';
+    case 'declined':
+      return 'declined';
+    default:
+      return 'ended';
+  }
 }

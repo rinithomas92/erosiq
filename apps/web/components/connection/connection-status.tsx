@@ -1,4 +1,4 @@
-import { Check, CircleDashed, Clock, Mail, Minus } from 'lucide-react';
+import { Check, CircleDashed, Clock, Hourglass, Mail, Minus, UserPlus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 /**
@@ -7,6 +7,10 @@ import type { LucideIcon } from 'lucide-react';
  */
 export type ConnectionStatusKind =
   | 'invite_sent'
+  | 'invite_expired'
+  | 'request_sent'
+  | 'request_received'
+  | 'your_turn'
   | 'joined'
   | 'analyzing'
   | 'map_ready'
@@ -16,6 +20,10 @@ export type ConnectionStatusKind =
 
 const STATUS: Record<ConnectionStatusKind, { icon: LucideIcon; text: (name: string) => string }> = {
   invite_sent: { icon: Mail, text: () => 'Invite sent · not opened yet' },
+  invite_expired: { icon: Hourglass, text: () => 'Invite expired · send a fresh one' },
+  request_sent: { icon: Mail, text: () => 'Request sent · waiting for an answer' },
+  request_received: { icon: UserPlus, text: (n) => `${n} wants to compare with you` },
+  your_turn: { icon: Clock, text: () => 'Your part is still open' },
   joined: { icon: Clock, text: () => 'Joined · still answering their assessment' },
   analyzing: { icon: CircleDashed, text: () => 'Both finished · putting your map together' },
   map_ready: { icon: Check, text: () => 'Compatibility Map ready · reports locked' },

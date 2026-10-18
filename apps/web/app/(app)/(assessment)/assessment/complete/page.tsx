@@ -10,7 +10,6 @@ import { getEditorState } from '@/server/loaders/assessment';
 export const metadata: Metadata = { title: 'Assessment complete' };
 
 // 16 · Assessment complete (wireframe 16): no confetti; points to Invite.
-// TODO(technical architecture §Build plan step 5; Milestone 5): the invite dialog gets a createInvite link.
 export default async function AssessmentCompletePage() {
   const [s, { profile }] = await Promise.all([getEditorState(), requireProfile()]);
   if (s.status !== 'COMPLETED') redirect('/assessment');
@@ -30,7 +29,7 @@ export default async function AssessmentCompletePage() {
         <span>Results need two people. Invite someone you know to see your shared Compatibility Map.</span>
       </div>
       <div className="flex flex-wrap gap-3">
-        <InviteEntry inviteUrl={null} erosId={profile.erosId} trigger={<Button>Invite someone</Button>} />
+        <InviteEntry erosId={profile.erosId} trigger={<Button>Invite someone</Button>} />
         <Button asChild variant="secondary">
           <Link href="/home">Go to home</Link>
         </Button>

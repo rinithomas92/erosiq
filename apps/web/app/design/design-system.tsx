@@ -256,7 +256,7 @@ function Panel({ mode }: { mode: 'light' | 'dark' }) {
 export function DesignSystem() {
   return (
     <>
-      <AppHeader initial="A" erosId="ER-7K2QF" inviteUrl="https://erosiq.app/i/demo-not-a-real-code" />
+      <AppHeader initial="A" erosId="ER-7K2QF" />
       <main className="mx-auto flex max-w-[1400px] flex-col gap-8 px-4 pt-10 pb-28 sm:px-8 md:pb-16">
         <div className="flex flex-col gap-4">
           <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Development only</p>

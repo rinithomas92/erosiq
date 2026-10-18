@@ -12,16 +12,13 @@ import { cn } from '@/lib/utils';
  * Signed-in app shell (Branding: "Navigation (signed in)"): Home · My assessment · Invite someone
  * (primary button) · Account. Nothing else. On phones the same four items sit in a bottom bar so they
  * stay within thumb reach.
- *
- * TODO(technical architecture - mvp.md §Build plan step 3; Milestone 3): initial and invite link come
- * from the signed-in profile and createInvite.
  */
 const NAV = [
   { href: '/home', label: 'Home', icon: House },
   { href: '/assessment/me', label: 'My assessment', icon: ClipboardList },
 ] as const;
 
-export function AppHeader({ initial, erosId, inviteUrl }: { initial: string; erosId: string; inviteUrl: string | null }) {
+export function AppHeader({ initial, erosId }: { initial: string; erosId: string }) {
   const path = usePathname();
   const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
   return (
@@ -43,7 +40,7 @@ export function AppHeader({ initial, erosId, inviteUrl }: { initial: string; ero
               </Link>
             ))}
             <InviteEntry
-              inviteUrl={inviteUrl}
+             
               erosId={erosId}
               trigger={
                 <Button size="sm" className="ml-1.5">
@@ -83,7 +80,7 @@ export function AppHeader({ initial, erosId, inviteUrl }: { initial: string; ero
           ))}
           <li className="flex justify-center">
             <InviteEntry
-              inviteUrl={inviteUrl}
+             
               erosId={erosId}
               trigger={
                 <button

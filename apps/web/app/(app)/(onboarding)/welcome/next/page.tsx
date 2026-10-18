@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { ArrowRight, ClipboardList, Send } from 'lucide-react';
 import { InviteEntry } from '@/components/connection/invite-entry';
 import { OnboardingHeader } from '@/components/onboarding/onboarding-header';
+import { redirect } from 'next/navigation';
 import { requireProfile } from '@/server/auth/session';
+import { pendingInvitePath } from '@/server/loaders/invite';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Where would you like to start?' };
@@ -12,7 +14,10 @@ const card = 'group flex h-full flex-col gap-3 rounded-card border border-line b
 
 // 04 · First step  /welcome/next (Branding wireframe 04): assessment first (recommended) or invite first.
 export default async function NextStepPage() {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  // Someone who arrived through an invitation goes straight back to it after setting up their profile.
+  const invite = await pendingInvitePath(user.id);
+  if (invite) redirect(invite);
   return (
     <>
       <OnboardingHeader right={<span className="text-label text-muted">Setting up · 2 of 2</span>} />
@@ -32,7 +37,7 @@ export default async function NextStepPage() {
             </span>
           </Link>
           <InviteEntry
-            inviteUrl={null}
+           
             erosId={profile.erosId}
             trigger={
               <button type="button" className={card}>
