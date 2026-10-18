@@ -16,11 +16,11 @@ export interface ConnectionRow {
   createdAt: Date;
   joinedAt: Date | null;
   resultsAt: Date | null;
-  partner: { firstName: string; avatarKey: string; erosId: string } | null;
+  partner: { firstName: string; avatarKey: string; erosId: string; photoKey: string | null } | null;
   invite: { status: string; expiresAt: Date; labelEnc: string | null; keyVersion: number | null } | null;
 }
 
-type Card = { user_id: string; first_name: string; avatar_key: string; eros_id: string };
+type Card = { user_id: string; first_name: string; avatar_key: string; eros_id: string; photo_key: string | null };
 
 export async function listOwnConnections(userId: string, onlyId?: string): Promise<ConnectionRow[]> {
   return withUser(userId, async (tx) => {
@@ -30,7 +30,7 @@ export async function listOwnConnections(userId: string, onlyId?: string): Promi
       .where(and(or(eq(sessions.participantAId, userId), eq(sessions.participantBId, userId)), onlyId ? eq(sessions.id, onlyId) : undefined))
       .orderBy(desc(sessions.updatedAt));
     if (!rows.length) return [];
-    const cards = await tx.execute<Card>(sql`select user_id, first_name, avatar_key, eros_id from profile_cards`);
+    const cards = await tx.execute<Card>(sql`select user_id, first_name, avatar_key, eros_id, photo_key from profile_cards`);
     const byId = new Map(cards.rows.map((c) => [c.user_id, c]));
     const inv = await tx
       .select({ sessionId: invitations.sessionId, status: invitations.status, expiresAt: invitations.expiresAt, labelEnc: invitations.inviteeLabelEnc, keyVersion: invitations.keyVersion, createdAt: invitations.createdAt })
@@ -52,7 +52,7 @@ export async function listOwnConnections(userId: string, onlyId?: string): Promi
         createdAt: s.createdAt,
         joinedAt: s.joinedAt,
         resultsAt: s.resultsAt,
-        partner: c ? { firstName: c.first_name, avatarKey: c.avatar_key, erosId: c.eros_id } : null,
+        partner: c ? { firstName: c.first_name, avatarKey: c.avatar_key, erosId: c.eros_id, photoKey: c.photo_key } : null,
         invite: i ? { status: i.status, expiresAt: i.expiresAt, labelEnc: i.labelEnc, keyVersion: i.keyVersion } : null,
       };
     });

@@ -66,7 +66,7 @@ export async function countRecentAudit(tx: Tx, actorId: string, action: string, 
 
 export async function insertInvitation(
   tx: Tx,
-  v: { sessionId: string; createdBy: string; tokenHash: string; tokenEnc: string; labelEnc: string | null; keyVersion: number; expiresAt: Date },
+  v: { sessionId: string; createdBy: string; tokenHash: string; tokenEnc: string; labelEnc: string | null; emailEnc: string | null; keyVersion: number; expiresAt: Date },
 ): Promise<void> {
   await tx.insert(invitations).values({
     sessionId: v.sessionId,
@@ -74,6 +74,7 @@ export async function insertInvitation(
     tokenHash: v.tokenHash,
     tokenEnc: v.tokenEnc,
     inviteeLabelEnc: v.labelEnc,
+    inviteeEmailEnc: v.emailEnc,
     keyVersion: v.keyVersion,
     expiresAt: v.expiresAt,
   });
@@ -229,4 +230,26 @@ export async function insertNotification(tx: Tx, userId: string, kind: string, s
 export async function emailOf(tx: Tx, userId: string): Promise<string | null> {
   const [u] = await tx.select({ email: user.email }).from(user).where(eq(user.id, userId)).limit(1);
   return u?.email ?? null;
+}
+
+/** Joined sessions still waiting for someone's part, joined before `before` (reminder candidates). */
+export async function sessionsJoinedBefore(tx: Tx, before: Date): Promise<SessionRow[]> {
+  return tx
+    .select()
+    .from(sessions)
+    .where(and(eq(sessions.state, 'WAITING_FOR_ASSESSMENT'), sql`${sessions.joinedAt} < ${before}`));
+}
+
+export async function wantsReminders(tx: Tx, userId: string): Promise<boolean> {
+  const [p] = await tx.select({ r: profiles.reminderEmails }).from(profiles).where(eq(profiles.userId, userId)).limit(1);
+  return p?.r ?? false;
+}
+
+export async function alreadyReminded(tx: Tx, userId: string, sessionId: string): Promise<boolean> {
+  const r = await tx
+    .select({ id: notifications.id })
+    .from(notifications)
+    .where(and(eq(notifications.userId, userId), eq(notifications.sessionId, sessionId), eq(notifications.kind, 'reminder')))
+    .limit(1);
+  return r.length > 0;
 }

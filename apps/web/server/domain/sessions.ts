@@ -2,12 +2,14 @@ import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import { DISTANCE_ITEMS, DISTANCE_TRIGGER, EVENTS, INVITE_EXPIRY_DAYS, SESSION_ITEMS } from '@erosiq/content';
 import { ITEMS_BY_ID } from '@erosiq/content/item-bank';
-import { LIVE_SCORING } from '@erosiq/content/scoring';
 import { analyse, type ScoringConfig } from '@erosiq/engine';
 import { decryptField, encryptField } from '@/server/crypto';
 import { withSystem } from '@/server/db/system';
 import type { Tx } from '@/server/db/client';
 import {
+  alreadyReminded,
+  sessionsJoinedBefore,
+  wantsReminders,
   cancelPendingInvitations,
   claimInvitation,
   declineInvitationRow,
@@ -40,6 +42,8 @@ import { writeOwnSessionAnswers, type SessionAnswerWrite } from '@/server/db/que
 import { freezeQuestion, ITEM_BANK, median, toParticipantSnapshot, type FrozenBoundary } from './engine-input';
 import { mapPayloadFromResult } from './map';
 import { notify } from './notify';
+import { sendStatusEmail } from '@/server/notify/email';
+import { liveScoring } from './scoring';
 
 // Sessions, invites and the mutual-completion gate (technical architecture - mvp.md: "Session, report
 // and payment lifecycle", "The mutual-completion gate", "Invite context survives login"). Only this
@@ -63,25 +67,40 @@ function isUniqueViolation(e: unknown): boolean {
 export type CreateInviteOutcome = { ok: true; sessionId: string; url: string } | { ok: false; reason: 'rate-limited' };
 
 /** createInvite: a new session plus a single-use, 14-day link. The token is shown to the inviter only. */
-export async function createInvite(userId: string, label: string | null): Promise<CreateInviteOutcome> {
-  return withSystem({ action: 'session.invite_created', actorId: userId, targetType: 'session' }, async (tx) => {
-    if ((await countRecentAudit(tx, userId, 'session.invite_created', HOUR)) > INVITE_LIMIT_PER_HOUR) return { ok: false, reason: 'rate-limited' };
+export async function createInvite(userId: string, label: string | null, inviteeEmail: string | null = null): Promise<CreateInviteOutcome> {
+  const out = await withSystem({ action: 'session.invite_created', actorId: userId, targetType: 'session' }, async (tx) => {
+    if ((await countRecentAudit(tx, userId, 'session.invite_created', HOUR)) > INVITE_LIMIT_PER_HOUR) return { ok: false as const, reason: 'rate-limited' as const };
     const sessionId = await insertSession(tx, userId, null);
     const token = randomBytes(24).toString('base64url');
     const t = encryptField(token);
     const l = label ? encryptField(label) : null;
+    const e = inviteeEmail ? encryptField(inviteeEmail) : null;
     await insertInvitation(tx, {
       sessionId,
       createdBy: userId,
       tokenHash: hashToken(token),
       tokenEnc: t.enc,
       labelEnc: l?.enc ?? null,
+      emailEnc: e?.enc ?? null,
       keyVersion: t.keyVersion,
       expiresAt: new Date(Date.now() + INVITE_EXPIRY_DAYS * 24 * HOUR),
     });
     await moveSession(tx, sessionId, 'INVITE_CREATED', 'WAITING_FOR_JOIN');
-    return { ok: true, sessionId, url: inviteUrl(token) };
+    return { ok: true as const, sessionId, url: inviteUrl(token), inviterName: (await profileCard(tx, userId))?.firstName ?? 'Someone' };
   });
+  if (!out.ok) return out;
+  // "Invitation received" email (architecture: Notifications): only when the inviter gave an address; the
+  // inviter's first name and the link, nothing else. The address is kept encrypted, only on the invitation.
+  if (inviteeEmail) {
+    await sendStatusEmail(
+      inviteeEmail,
+      'invitation',
+      `${out.inviterName} invited you to ErosIQ`,
+      `${out.inviterName} invited you to compare compatibility on ErosIQ, privately. Your answers are never shown to them.`,
+      out.url,
+    ).catch((err) => console.error('invite email failed', { name: (err as Error).name }));
+  }
+  return { ok: true, sessionId: out.sessionId, url: out.url };
 }
 
 /** The invite link again, for its creator only, while it can still be used. */
@@ -385,7 +404,7 @@ async function writeResult(tx: Tx, sessionId: string, aId: string, bId: string) 
     sessionAnswersBy(tx, sessionId, aId),
     sessionAnswersBy(tx, sessionId, bId),
   ]);
-  const config = LIVE_SCORING as unknown as ScoringConfig;
+  const config = (await liveScoring()) as unknown as ScoringConfig;
   const result = analyse({
     a: toParticipantSnapshot(sa, ca.responses, ansA),
     b: toParticipantSnapshot(sb, cb.responses, ansB),
@@ -437,4 +456,30 @@ async function writeResult(tx: Tx, sessionId: string, aId: string, bId: string) 
 export async function runGatesFor(userId: string): Promise<void> {
   const ids = await withSystem({ action: 'session.gate_scan', actorId: userId, targetType: 'user', targetId: userId }, (tx) => openSessionsOf(tx, userId));
   for (const id of ids) await runCompletionGate(id);
+}
+
+/**
+ * Reminders (architecture: Notifications; product decision OD-18): nobody is reminded before accepting.
+ * After joining, one email at 3 days to a participant whose part is unfinished, unless they opted out.
+ * Never repeated; declined or cancelled connections never get one.
+ */
+export async function runReminders(now = new Date()): Promise<{ reminded: number }> {
+  const due = await withSystem({ action: 'cron.reminders', targetType: 'job' }, async (tx) => {
+    const out: { userId: string; sessionId: string; otherId: string }[] = [];
+    for (const s of await sessionsJoinedBefore(tx, new Date(now.getTime() - 3 * 24 * HOUR))) {
+      if (!s.participantBId) continue;
+      for (const p of [s.participantAId, s.participantBId]) {
+        const other = p === s.participantAId ? s.participantBId : s.participantAId;
+        if (!(await wantsReminders(tx, p)) || (await alreadyReminded(tx, p, s.id))) continue;
+        const own = await sessionAnswersBy(tx, s.id, p);
+        const items = shownSessionItems(own).map((id) => itemQuestion(id, id.startsWith('17.') ? 'section_17' : 'session_question'));
+        const asked = (await questionsAskedBy(tx, other, s.id)).map((q) => ({ ref: q.id, kind: 'custom_question' as const, required: q.format !== 'free_text' }));
+        const done = Boolean(await currentSubmittedVersion(tx, p)) && !missingAnswers([...items, ...(asked as QuestionToAnswer[])], own).length;
+        if (!done) out.push({ userId: p, sessionId: s.id, otherId: other });
+      }
+    }
+    return out;
+  });
+  for (const d of due) await notify(d.userId, 'reminder', { sessionId: d.sessionId, otherId: d.otherId });
+  return { reminded: due.length };
 }

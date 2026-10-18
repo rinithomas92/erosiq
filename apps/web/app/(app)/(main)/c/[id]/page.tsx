@@ -6,7 +6,7 @@ import { CompatibilityMap } from '@/components/connection/compatibility-map';
 import { Analyzing, CancelConnection, InviteLinkCard, RequestCard, Timeline, YourPart } from '@/components/connection/connection-parts';
 import { Avatar } from '@/components/profile/avatar';
 import { requireProfile } from '@/server/auth/session';
-import { getConnection, type ConnectionDetail } from '@/server/loaders/connections';
+import { getConnection, photoUrlFor, type ConnectionDetail } from '@/server/loaders/connections';
 
 export const metadata: Metadata = { title: 'Connection' };
 export const dynamic = 'force-dynamic';
@@ -49,8 +49,8 @@ export default async function ConnectionPage({ params }: Props) {
       {c.status !== 'map-ready' && c.status !== 'analyzing' && c.status !== 'failed' && (
         <div className="flex flex-wrap items-center gap-4">
           <span className="flex">
-            <Avatar avatarKey={profile.avatarKey} name={profile.firstName} size={56} />
-            {c.avatarKey && <Avatar avatarKey={c.avatarKey} name={c.name} size={56} className="-ml-5 border-[3px] border-page" />}
+            <Avatar avatarKey={profile.avatarKey} name={profile.firstName} size={56} photoUrl={photoUrlFor(profile.photoKey)} />
+            {c.avatarKey && <Avatar avatarKey={c.avatarKey} name={c.name} size={56} photoUrl={c.photoUrl} className="-ml-5 border-[3px] border-page" />}
           </span>
           <div>
             <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Connection</p>

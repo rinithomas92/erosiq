@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { DIMENSIONS, type BalanceBand, type ConfidenceGrade, type PairBand } from '@erosiq/content';
 import { requireProfile } from '@/server/auth/session';
 import { decryptField } from '@/server/crypto';
+import { photosEnabled, viewUrl } from '@/server/files/r2';
 import { getOwnAssessment } from '@/server/db/queries/assessment';
 import { getVisibleResult, listOwnConnections, ownSessionAnswers, type ConnectionRow } from '@/server/db/queries/sessions';
 import { questionsFor, type QuestionToAnswer } from '@/server/domain/sessions';
@@ -30,6 +31,8 @@ export interface ConnectionView {
   /** Partner's first name once they have joined; before that the inviter's own label, if any. */
   name: string | null;
   avatarKey: string | null;
+  /** Signed, short-lived photo URL when the partner added a photo. */
+  photoUrl: string | null;
   /** For a request by ID that hasn't been answered: the ID the inviter typed. */
   erosId: string | null;
   createdAt: Date;
@@ -72,6 +75,7 @@ function view(c: ConnectionRow, me: string): ConnectionView {
     status,
     name: joined || !inviter ? (c.partner?.firstName ?? null) : label,
     avatarKey: joined || !inviter ? (c.partner?.avatarKey ?? null) : null,
+    photoUrl: joined || !inviter ? viewUrl(c.partner?.photoKey ?? null) : null,
     erosId: status === 'request-sent' ? (c.partner?.erosId ?? null) : null,
     createdAt: c.createdAt,
     joinedAt: c.joinedAt,
@@ -155,3 +159,7 @@ export async function getConnection(id: string): Promise<ConnectionDetail | null
   }
   return { ...base, map, part };
 }
+
+/** A signed view URL for one's own photo (pages can't import server/files directly). */
+export const photoUrlFor = (key: string | null) => viewUrl(key);
+export const photosOn = () => photosEnabled();

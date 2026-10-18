@@ -11,6 +11,7 @@ export interface OwnProfile {
   relationshipIntention: string | null;
   avatarKey: string;
   erosId: string;
+  photoKey: string | null;
 }
 
 /** The caller's own profile (RLS: owner only), or null before onboarding. */
@@ -25,6 +26,7 @@ export async function getOwnProfile(userId: string): Promise<OwnProfile | null> 
         relationshipIntention: profiles.relationshipIntention,
         avatarKey: profiles.avatarKey,
         erosId: profiles.erosId,
+        photoKey: profiles.photoKey,
       })
       .from(profiles)
       .where(eq(profiles.userId, userId))

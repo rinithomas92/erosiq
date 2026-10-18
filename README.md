@@ -6,19 +6,34 @@ product rules, the doc map and the layer rules; `docs/decisions.md` for every re
 
 ## Run it locally
 
-Needs Node 22+, pnpm 12 (`npm i -g pnpm@12.11.2` or `corepack enable`) and Docker Desktop.
+Needs Node 22+, pnpm 12 (`npm i -g pnpm@12.11.2` or `corepack enable`), Docker Desktop, and Python 3.10+
+(only for the scoring oracle checks).
 
 ```bash
 pnpm install
-cp apps/web/.env.example apps/web/.env   # local values work as-is
-pnpm db:up                              # Postgres 17 on localhost:54329
-pnpm db:migrate && pnpm db:seed
-pnpm dev                                # http://localhost:3000 and /design
+pnpm setup:env                          # creates apps/web/.env and generates local secrets
+pnpm db:up                              # Postgres 17 in Docker on localhost:54329
+pnpm db:migrate && pnpm db:seed         # schema, security rules, questionnaire, scoring versions
+pnpm db:demo                            # optional: demo people with a ready map, a request, an admin
+pnpm dev                                # http://localhost:3000
 ```
 
-Checks: `pnpm typecheck`, `pnpm lint`, `pnpm test` (unit), `pnpm test:db` (RLS and triggers; needs the
-database), `pnpm build && pnpm test:e2e` (Playwright smoke + axe). `SCREENSHOTS=1 pnpm test:e2e` writes
-full-page screenshots at 390 and 1280px in both themes to `apps/web/e2e/screenshots/`.
+**Signing in locally.** There is no email service locally: every email (sign-in codes included) is written to
+`apps/web/.scratch/mail/<address>.json`. Enter any address at `/auth`, then open that file for the 6-digit code.
+
+**Demo people** (after `pnpm db:demo`): `alex@demo.erosiq.local` (admin; map ready with Jamie; a request from
+Riley; `/admin`), `jamie@demo.erosiq.local`, `riley@demo.erosiq.local`, `sam@demo.erosiq.local` (fresh account).
+Re-running replaces them.
+
+**Payments locally.** `PAYMENTS_ENABLED=false` (the default) is the closed-beta mode: "Unlock both reports" is
+free. Set `PAYMENTS_ENABLED=true` with no Razorpay keys to try the payment path in local test mode
+("Pay (test mode)" sends a signed test webhook through the real handler).
+
+**Two people on one computer.** Use a normal and a private window (or two browsers) so each has its own sign-in.
+
+Checks: `pnpm typecheck`, `pnpm lint`, `pnpm test` (unit), `pnpm test:db` (needs the database),
+`pnpm golden` / `pnpm test:oracle` (scoring), `pnpm build && pnpm test:e2e` (Playwright, incl. two people from
+invite to reports, and axe). `SCREENSHOTS=1 pnpm test:e2e` saves screenshots to `apps/web/e2e/screenshots/`.
 
 ## Docker won't start (Windows)
 

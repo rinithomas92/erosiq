@@ -1,10 +1,11 @@
 import type { NextConfig } from 'next';
 
-// TODO(technical architecture - mvp.md §Privacy and security, Controls "Headers"): strict
-// nonce-based Content-Security-Policy from proxy.ts in Milestone 7. Static headers below now.
+// Static security headers for everything (Controls "Headers"). Pages also get the strict nonce-based
+// Content-Security-Policy from proxy.ts; this one covers files and API responses.
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+  { key: 'Content-Security-Policy', value: "default-src 'none'; frame-ancestors 'none'" },
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   { key: 'Referrer-Policy', value: 'strict-origin' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
@@ -14,10 +15,18 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ['@erosiq/content', '@erosiq/engine'],
+  serverExternalPackages: ['@react-pdf/renderer'],
+  // The PDF route reads the brand font files at runtime (D-068).
+  outputFileTracingIncludes: { '/api/reports/[sessionId]/pdf': ['./node_modules/@fontsource/newsreader/files/*.woff', './node_modules/@fontsource/source-sans-3/files/*.woff'] },
   // TODO(Milestone 3+): enable typedRoutes once /auth, /home and the other app routes exist.
   typedRoutes: false,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    // Files and API responses only; pages get theirs from proxy.ts (two CSP headers would both apply).
+    return [
+      { source: '/api/:path*', headers: securityHeaders },
+      { source: '/brand/:path*', headers: securityHeaders },
+      { source: '/:path*', headers: securityHeaders.filter((h) => h.key !== 'Content-Security-Policy') },
+    ];
   },
 };
 

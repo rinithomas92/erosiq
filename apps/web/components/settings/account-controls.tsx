@@ -4,10 +4,19 @@ import { useRouter } from 'next/navigation';
 import { useId, useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
-import { deleteAccount, setResearchConsent } from '@/server/actions/account';
+import { deleteAccount, setReminderPreference, setResearchConsent } from '@/server/actions/account';
+
+/** The single 3-day reminder email (architecture: Notifications, "with an opt-out"). On by default. */
+export function ReminderToggle({ initial }: { initial: boolean }) {
+  return <Toggle initial={initial} save={(on) => setReminderPreference({ on })} />;
+}
 
 /** Research-use opt-in (architecture: DPDP "Research use of data needs a separate opt-in"). Off by default. */
 export function ResearchToggle({ initial }: { initial: boolean }) {
+  return <Toggle initial={initial} save={(granted) => setResearchConsent({ granted })} />;
+}
+
+function Toggle({ initial, save }: { initial: boolean; save: (on: boolean) => Promise<{ ok: boolean }> }) {
   const [on, setOn] = useState(initial);
   const [pending, start] = useTransition();
   return (
@@ -21,7 +30,7 @@ export function ResearchToggle({ initial }: { initial: boolean }) {
           const v = e.target.checked;
           setOn(v);
           start(async () => {
-            const r = await setResearchConsent({ granted: v });
+            const r = await save(v);
             if (!r.ok) setOn(!v);
           });
         }}

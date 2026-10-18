@@ -5,8 +5,10 @@ import { INTENTION_OPTIONS } from '@erosiq/content';
 import { ErosIdChip } from '@/components/connection/eros-id-chip';
 import { Avatar } from '@/components/profile/avatar';
 import { SignOutButtons } from '@/components/settings/sign-out-buttons';
-import { DeleteAccount, ResearchToggle } from '@/components/settings/account-controls';
+import { DeleteAccount, ReminderToggle, ResearchToggle } from '@/components/settings/account-controls';
 import { settingsData } from '@/server/loaders/account';
+import { photoUrlFor, photosOn } from '@/server/loaders/connections';
+import { PhotoPicker } from '@/components/settings/photo-picker';
 import { ThemeSwitch } from '@/components/theme/theme-switch';
 import { requireProfile } from '@/server/auth/session';
 
@@ -44,7 +46,7 @@ const edit = (
 // 26 · Settings & privacy  /settings (Branding wireframe 26).
 // DPDP duties (architecture): download my data, delete account, research-use opt-in.
 export default async function SettingsPage() {
-  const [{ user, profile }, { research }] = await Promise.all([requireProfile(), settingsData()]);
+  const [{ user, profile }, { research, reminders }] = await Promise.all([requireProfile(), settingsData()]);
   const intention = INTENTION_OPTIONS.find((o) => o.code === profile.relationshipIntention)?.label;
   return (
     <div className="mx-auto flex max-w-[760px] flex-col gap-8">
@@ -55,11 +57,14 @@ export default async function SettingsPage() {
           title="Name & picture"
           detail={
             <span className="flex items-center gap-2">
-              <Avatar avatarKey={profile.avatarKey} name={profile.firstName} size={28} /> {profile.firstName}
+              <Avatar avatarKey={profile.avatarKey} name={profile.firstName} size={28} photoUrl={photoUrlFor(profile.photoKey)} /> {profile.firstName}
             </span>
           }
           action={edit}
         />
+        {photosOn() && (
+          <Row title="Photo (optional)" detail="Shown only to people you’re connected with. Your initials are used otherwise." action={<PhotoPicker hasPhoto={Boolean(profile.photoKey)} />} />
+        )}
         <Row title="Personal details" detail={`Age, gender, orientation${intention ? `, ${intention.toLowerCase()}` : ', what you’re hoping for'}`} action={edit} />
         <Row title="Sign-in" detail={user.email} />
         <Row title="ErosIQ ID" detail="Tap to copy. It shows nothing else about you." action={<ErosIdChip erosId={profile.erosId} />} />
@@ -74,6 +79,11 @@ export default async function SettingsPage() {
           title="Help improve ErosIQ (research use)"
           detail="Optional. Lets us include your answers, without your name or contact details, in research that checks how well the assessment works. You can turn it off anytime."
           action={<ResearchToggle initial={research} />}
+        />
+        <Row
+          title="Reminder email"
+          detail="One email, 3 days after you join a connection, if your part is still unfinished. Never before you accept."
+          action={<ReminderToggle initial={reminders} />}
         />
         <Row
           title="Download my data"

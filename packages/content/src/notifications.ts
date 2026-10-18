@@ -7,6 +7,10 @@ export const NOTIFICATIONS = {
   map_ready: { text: 'Your Compatibility Map with {name} is ready.', email: { subject: 'Your Compatibility Map is ready', line: 'Your shared Compatibility Map is ready to view.' } },
   reports_unlocked: { text: 'Your personalised report with {name} is ready to read.', email: { subject: 'Your ErosIQ report is ready', line: 'Your personalised report is ready to read.' } },
   payment_refunded: { text: 'A second payment for the same reports was refunded automatically.', email: { subject: 'Your duplicate payment was refunded', line: 'Your reports were already unlocked, so your second payment was refunded automatically.' } },
+  reminder: {
+    text: 'Your part of a connection with {name} is still open.',
+    email: { subject: 'Your part is still open on ErosIQ', line: 'Your part of a connection with {name} is still open. You can pick up where you left off; this is the only reminder we send.' },
+  },
   connection_ended: { text: 'A connection is no longer available.', email: null },
   erasure_notice: { text: 'Your account will be deleted in 48 hours because it hasn’t been used for a year.', email: { subject: 'Your ErosIQ account will be deleted in 48 hours', line: 'Your account hasn’t been used for a year, so it will be deleted in 48 hours. Sign in before then to keep it.' } },
 } as const;

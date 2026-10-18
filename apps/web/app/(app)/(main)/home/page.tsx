@@ -43,7 +43,7 @@ export default async function HomePage() {
             {connections.map((c) => (
               <li key={c.id}>
                 <Link href={`/c/${c.id}`} className="flex items-center gap-4 rounded-card border border-line bg-surface p-5 hover:bg-tint">
-                  <Avatar avatarKey={c.avatarKey ?? 'avatar-05'} name={c.name ?? '?'} size={48} />
+                  <Avatar avatarKey={c.avatarKey ?? 'avatar-05'} name={c.name ?? '?'} size={48} photoUrl={c.photoUrl} />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <b className="truncate text-lg">{c.name ?? c.erosId ?? 'Your invitation'}</b>
                     <ConnectionStatus kind={kindOf(c, s.status === 'COMPLETED')} partnerName={c.name ?? 'They'} />

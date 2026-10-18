@@ -19,6 +19,7 @@ export function InviteEntry({ erosId, trigger }: { erosId: string; trigger: Reac
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [label, setLabel] = useState('');
+  const [email, setEmail] = useState('');
   const [link, setLink] = useState<{ url: string; sessionId: string } | null>(null);
   const [other, setOther] = useState('');
   const [msg, setMsg] = useState<{ kind: 'error' | 'done'; text: string } | null>(null);
@@ -30,6 +31,7 @@ export function InviteEntry({ erosId, trigger }: { erosId: string; trigger: Reac
       if (link) router.refresh();
       setLink(null);
       setLabel('');
+      setEmail('');
       setOther('');
       setMsg(null);
     }
@@ -38,9 +40,9 @@ export function InviteEntry({ erosId, trigger }: { erosId: string; trigger: Reac
   function create() {
     setMsg(null);
     start(async () => {
-      const r = await createInvite({ label: label.trim() || null });
+      const r = await createInvite({ label: label.trim() || null, email: email.trim() || null });
       if (r.ok) setLink({ url: r.url, sessionId: r.sessionId });
-      else setMsg({ kind: 'error', text: r.reason === 'rate-limited' ? 'You’ve created a lot of invites in the last hour. Try again a little later.' : 'That didn’t work. Try again.' });
+      else setMsg({ kind: 'error', text: r.reason === 'rate-limited' ? 'You’ve created a lot of invites in the last hour. Try again a little later.' : r.reason === 'invalid' ? 'Check the email address.' : 'That didn’t work. Try again.' });
     });
   }
 
@@ -95,6 +97,11 @@ export function InviteEntry({ erosId, trigger }: { erosId: string; trigger: Reac
                   Their first name (optional)
                   <input id={`${id}-label`} value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} className={field} placeholder="Jamie" autoComplete="off" />
                   <span className="text-small font-normal text-muted">Only for your list. They’ll see your name, not this.</span>
+                </label>
+                <label className="flex flex-col gap-1.5 font-semibold" htmlFor={`${id}-email`}>
+                  Their email (optional)
+                  <input id={`${id}-email`} type="email" value={email} maxLength={200} onChange={(e) => setEmail(e.target.value)} className={field} placeholder="jamie@example.com" autoComplete="off" />
+                  <span className="text-small font-normal text-muted">We’ll email them the link with your first name. Leave it empty to share the link yourself.</span>
                 </label>
                 <Button onClick={create} disabled={pending} className="self-start">
                   {pending ? 'Creating…' : 'Create my private link'}

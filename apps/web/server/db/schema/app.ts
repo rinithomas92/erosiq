@@ -75,6 +75,8 @@ export const profiles = pgTable(
     relationshipIntention: text('relationship_intention'),
     avatarKey: text('avatar_key').notNull().default('avatar-01'),
     photoKey: text('photo_key'),
+    /** One reminder email 3 days after joining, if their part is unfinished (architecture: Notifications). Opt-out. */
+    reminderEmails: boolean('reminder_emails').notNull().default(true),
     erosId: text('eros_id').notNull().unique(),
     createdAt: created(),
     updatedAt: ts('updated_at').notNull().defaultNow(),

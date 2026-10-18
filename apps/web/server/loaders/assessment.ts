@@ -1,11 +1,11 @@
 import 'server-only';
 import { cache } from 'react';
-import { LIVE_SCORING } from '@erosiq/content/scoring';
 import { requireProfile } from '@/server/auth/session';
 import { toAnswers } from '@/server/assessment/answers';
 import { toView, type CustomQuestionView } from '@/server/assessment/custom';
 import { getOwnAssessment } from '@/server/db/queries/assessment';
 import { listOwnPersonalQuestions } from '@/server/db/queries/custom-questions';
+import { liveScoring } from '@/server/domain/scoring';
 import type { Answers } from '@/lib/assessment/flow';
 
 // Server-rendered data for the caller's own assessment pages. Own data only, passed as props; never an
@@ -38,7 +38,7 @@ export const getEditorState = cache(async (): Promise<EditorState> => {
     versions: assessment.versions.map((v) => ({ versionNo: v.versionNo, status: v.status, submittedAt: v.submittedAt, createdAt: v.createdAt })),
     answers: toAnswers(contents),
     intention: profile.relationshipIntention,
-    branches: LIVE_SCORING.branches,
+    branches: (await liveScoring()).branches,
   };
 });
 

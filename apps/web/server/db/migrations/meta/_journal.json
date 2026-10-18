@@ -36,6 +36,20 @@
       "when": 1792304704844,
       "tag": "0004_sessions_m5",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1792325257188,
+      "tag": "0005_reminder_emails",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1792325433866,
+      "tag": "0006_profile_cards_photo",
+      "breakpoints": true
     }
   ]
 }

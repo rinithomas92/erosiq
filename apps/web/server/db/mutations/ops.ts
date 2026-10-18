@@ -69,3 +69,45 @@ export async function recentAudit(tx: Tx, limit = 30) {
     .orderBy(sql`${auditLog.id} desc`)
     .limit(limit);
 }
+
+/** Submitted versions in a window, with their stored responses (for aggregate data-quality figures only). */
+export async function submittedVersionsSince(tx: Tx, since: Date) {
+  const vs = await tx.execute<{ id: string }>(sql`select id from assessment_versions where status = 'SUBMITTED' and submitted_at >= ${since}`);
+  const out: { versionId: string; rows: { itemId: string; rowKey: string; value: unknown; code: string | null; responseMs: number | null }[] }[] = [];
+  for (const v of vs.rows) {
+    const rows = await tx.execute<{ item_id: string; row_key: string; value: unknown; code: string | null; response_ms: number | null }>(
+      sql`select item_id, row_key, value, code, response_ms from responses where assessment_version_id = ${v.id}`,
+    );
+    out.push({ versionId: v.id, rows: rows.rows.map((r) => ({ itemId: r.item_id, rowKey: r.row_key, value: r.value, code: r.code, responseMs: r.response_ms })) });
+  }
+  return out;
+}
+
+export async function scoringRow(tx: Tx, id: string) {
+  const [r] = await tx.select().from(scoringVersions).where(eq(scoringVersions.id, id)).limit(1);
+  return r ?? null;
+}
+
+export async function liveScoringId(tx: Tx): Promise<string | null> {
+  const [r] = await tx.select({ id: scoringVersions.id }).from(scoringVersions).where(eq(scoringVersions.status, 'live')).limit(1);
+  return r?.id ?? null;
+}
+
+/** draft → approved, recording who approved (the trigger insists on an approver). */
+export async function approveScoring(tx: Tx, id: string, adminId: string): Promise<boolean> {
+  const r = await tx
+    .update(scoringVersions)
+    .set({ status: 'approved', approvedBy: adminId, approvedAt: new Date() })
+    .where(and(eq(scoringVersions.id, id), eq(scoringVersions.status, 'draft')))
+    .returning({ id: scoringVersions.id });
+  return r.length > 0;
+}
+
+/** approved → live; the previous live version is retired in the same transaction (one live at a time). */
+export async function makeScoringLive(tx: Tx, id: string): Promise<boolean> {
+  const [target] = await tx.select({ status: scoringVersions.status }).from(scoringVersions).where(eq(scoringVersions.id, id)).limit(1);
+  if (target?.status !== 'approved') return false;
+  await tx.update(scoringVersions).set({ status: 'retired' }).where(eq(scoringVersions.status, 'live'));
+  await tx.update(scoringVersions).set({ status: 'live' }).where(eq(scoringVersions.id, id));
+  return true;
+}

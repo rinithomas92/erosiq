@@ -17,7 +17,24 @@ export function initials(name: string | null | undefined): string {
   return words.slice(0, 2).map((w) => Array.from(w)[0]!.toLocaleUpperCase()).join('');
 }
 
-export function Avatar({ avatarKey, name, size = 48, className }: { avatarKey: string; name: string | null | undefined; size?: number; className?: string }) {
+export function Avatar({
+  avatarKey,
+  name,
+  size = 48,
+  className,
+  photoUrl,
+}: {
+  avatarKey: string;
+  name: string | null | undefined;
+  size?: number;
+  className?: string;
+  /** Optional uploaded photo (short-lived signed URL, D-075); the initials tile is the fallback. */
+  photoUrl?: string | null | undefined;
+}) {
+  if (photoUrl) {
+    // eslint-disable-next-line @next/next/no-img-element -- signed, short-lived URLs can't go through the image optimiser
+    return <img src={photoUrl} alt="" aria-hidden width={size} height={size} className={cn('shrink-0 rounded-full object-cover', className)} style={{ width: size, height: size }} />;
+  }
   return (
     <span
       aria-hidden

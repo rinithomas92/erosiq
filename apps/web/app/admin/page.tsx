@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { OnboardingHeader } from '@/components/onboarding/onboarding-header';
 import { adminPage } from '@/server/loaders/admin';
+import { RegenerateReport, ScoringVersionActions } from '@/components/admin/admin-controls';
 
 export const metadata: Metadata = { title: 'Admin', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -80,11 +81,41 @@ export default async function AdminPage() {
           <ul className="flex flex-col gap-1 text-label">
             {v.versions.map((s) => (
               <li key={s.id}>
-                <b>{s.id}</b> · {s.status} · <span className="font-mono text-small">{s.sha.slice(0, 12)}</span>
+                <b>{s.id}</b> · {s.status} · <span className="font-mono text-small">{s.sha.slice(0, 12)}</span>{' '}
+                {v.role === 'admin' && <ScoringVersionActions id={s.id} status={s.status} />}
               </li>
             ))}
           </ul>
         </section>
+
+        <section aria-labelledby="quality" className="flex flex-col gap-3">
+          <h2 id="quality" className="text-title font-semibold">
+            Data quality (last {v.quality.days} days)
+          </h2>
+          <ul className="grid gap-2 text-label sm:grid-cols-2 lg:grid-cols-3">
+            <li>Assessments submitted: <b className="tabular">{v.quality.assessments}</b></li>
+            <li>Attention checks failed: <b className="tabular">{v.quality.attentionFailurePercent ?? '—'}%</b></li>
+            <li>Unsure answers: <b className="tabular">{v.quality.unsurePercent ?? '—'}%</b></li>
+            <li>
+              Acquiescence p10 / median / p90:{' '}
+              <b className="tabular">
+                {v.quality.acquiescence.p10 ?? '—'} / {v.quality.acquiescence.median ?? '—'} / {v.quality.acquiescence.p90 ?? '—'}
+              </b>
+            </li>
+            <li>Flagged for acquiescence: <b className="tabular">{v.quality.acquiescence.flaggedPercent ?? '—'}%</b></li>
+            <li>Median response time: <b className="tabular">{v.quality.medianResponseMs ? `${Math.round(v.quality.medianResponseMs / 100) / 10}s` : '—'}</b></li>
+          </ul>
+        </section>
+
+        {v.role === 'admin' && (
+          <section aria-labelledby="regen" className="flex flex-col gap-3">
+            <h2 id="regen" className="text-title font-semibold">
+              Regenerate a report
+            </h2>
+            <p className="text-label text-muted">Rebuilds both people’s reports from the frozen result with the current copy version. Nothing is re-scored.</p>
+            <RegenerateReport />
+          </section>
+        )}
 
         <section aria-labelledby="audit" className="flex flex-col gap-3">
           <h2 id="audit" className="text-title font-semibold">

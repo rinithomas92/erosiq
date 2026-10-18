@@ -1,19 +1,60 @@
 import { getSessionCookie } from 'better-auth/cookies';
 import { NextResponse, type NextRequest } from 'next/server';
 
-// Auth redirects (architecture: proxy.ts). A cookie-presence check only: every protected page still
-// verifies the session server-side (server/auth/session.ts), so a forged cookie gets nothing.
-// TODO(technical architecture §Authentication "Invite context survives login"; Milestone 5): set the
-// signed invite-context cookie on /i/[token] and route back to the accept screen after sign-in.
+// Two jobs (technical architecture - mvp.md: proxy.ts; Controls "Headers").
+// 1. A strict nonce-based Content-Security-Policy on every page. Next.js adds the nonce to its own scripts
+//    when it sees it in the request's CSP header; 'strict-dynamic' then lets those scripts load the rest
+//    (including Razorpay Checkout, which they insert at runtime).
+// 2. Auth redirects for signed-in areas: a cookie-presence check only. Every protected page still verifies
+//    the session server-side (server/auth/session.ts), so a forged cookie gets nothing.
+
+const PROTECTED = ['/home', '/welcome', '/assessment', '/c/', '/settings', '/admin'];
+
+export function csp(nonce: string, dev: boolean): string {
+  return [
+    `default-src 'self'`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? ` 'unsafe-eval'` : ''}`,
+    // Radix and Tailwind set style attributes at runtime; styles can't run code.
+    `style-src 'self' 'unsafe-inline'`,
+    `img-src 'self' data: blob: https://*.razorpay.com https://*.r2.cloudflarestorage.com`,
+    `font-src 'self'`,
+    `connect-src 'self' https://*.r2.cloudflarestorage.com https://*.razorpay.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io${dev ? ' ws:' : ''}`,
+    `frame-src https://api.razorpay.com https://checkout.razorpay.com`,
+    `form-action 'self'`,
+    `base-uri 'self'`,
+    `object-src 'none'`,
+    `frame-ancestors 'none'`,
+    ...(dev ? [] : ['upgrade-insecure-requests']),
+  ].join('; ');
+}
 
 export function proxy(req: NextRequest) {
-  if (getSessionCookie(req)) return NextResponse.next();
-  const url = req.nextUrl.clone();
-  url.pathname = '/auth';
-  url.search = '';
-  return NextResponse.redirect(url);
+  const path = req.nextUrl.pathname;
+  if (PROTECTED.some((p) => path === p.replace(/\/$/, '') || path.startsWith(p.endsWith('/') ? p : `${p}/`)) && !getSessionCookie(req)) {
+    const url = req.nextUrl.clone();
+    url.pathname = '/auth';
+    url.search = '';
+    return NextResponse.redirect(url);
+  }
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const policy = csp(nonce, process.env.NODE_ENV !== 'production');
+  const headers = new Headers(req.headers);
+  headers.set('x-nonce', nonce);
+  headers.set('content-security-policy', policy);
+  const res = NextResponse.next({ request: { headers } });
+  res.headers.set('content-security-policy', policy);
+  return res;
 }
 
 export const config = {
-  matcher: ['/home/:path*', '/welcome/:path*', '/assessment/:path*', '/c/:path*', '/settings/:path*'],
+  // Pages only: skip static files, images, API routes and prefetches.
+  matcher: [
+    {
+      source: '/((?!api/|_next/static|_next/image|brand/|favicon|icon|apple-icon|manifest|.*\\.(?:svg|png|jpg|webp|ico|txt|xml)$).*)',
+      missing: [
+        { type: 'header', key: 'next-router-prefetch' },
+        { type: 'header', key: 'purpose', value: 'prefetch' },
+      ],
+    },
+  ],
 };

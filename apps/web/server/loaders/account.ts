@@ -1,12 +1,13 @@
 import 'server-only';
 import { NOTIFICATIONS, type NotificationKind } from '@erosiq/content';
 import { requireProfile } from '@/server/auth/session';
-import { ownNotifications, researchConsent } from '@/server/db/queries/account';
+import { ownNotifications, reminderEmails, researchConsent } from '@/server/db/queries/account';
 import { listConnections } from './connections';
 
-export async function settingsData(): Promise<{ research: boolean }> {
+export async function settingsData(): Promise<{ research: boolean; reminders: boolean }> {
   const { user } = await requireProfile();
-  return { research: await researchConsent(user.id) };
+  const [research, reminders] = await Promise.all([researchConsent(user.id), reminderEmails(user.id)]);
+  return { research, reminders };
 }
 
 export interface UpdateView {

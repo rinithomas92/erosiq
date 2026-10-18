@@ -92,3 +92,6 @@ export const SCORING_V4_1_0 = scoringConfigSchema.parse(v410);
  *  scoring_versions row decide which version is live; until then it is LIVE_SCORING. */
 export const SCORING_VERSIONS = { '4.0.0': SCORING_V4_0_0, '4.0.1': SCORING_V4_0_1, '4.1.0': SCORING_V4_1_0 } as const;
 export const LIVE_SCORING = SCORING_V4_1_0;
+
+/** The files exactly as stored in scoring_versions.config (before validation strips comment keys). */
+export const SCORING_VERSION_FILES: Readonly<Record<keyof typeof SCORING_VERSIONS, unknown>> = { '4.0.0': v400, '4.0.1': v401, '4.1.0': v410 };

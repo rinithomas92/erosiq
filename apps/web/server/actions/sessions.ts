@@ -26,12 +26,15 @@ const token = z.string().regex(/^[A-Za-z0-9_-]{20,64}$/);
 
 export type CreateInviteResult = { ok: true; url: string; sessionId: string } | { ok: false; reason: 'signed-out' | 'invalid' | 'rate-limited' };
 
-export async function createInvite(input: { label?: string | null }): Promise<CreateInviteResult> {
+export async function createInvite(input: { label?: string | null; email?: string | null }): Promise<CreateInviteResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, reason: 'signed-out' };
-  const p = z.object({ label: z.string().trim().max(40).nullable().optional() }).strict().safeParse(input);
+  const p = z
+    .object({ label: z.string().trim().max(40).nullable().optional(), email: z.union([z.email().max(200), z.literal(''), z.null()]).optional() })
+    .strict()
+    .safeParse(input);
   if (!p.success) return { ok: false, reason: 'invalid' };
-  const r = await create(user.id, p.data.label || null);
+  const r = await create(user.id, p.data.label || null, p.data.email || null);
   return r.ok ? { ok: true, url: r.url, sessionId: r.sessionId } : { ok: false, reason: r.reason };
 }
 

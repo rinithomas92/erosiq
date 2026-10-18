@@ -140,3 +140,18 @@ export async function generateReports(sessionId: string): Promise<'ready' | 'loc
     return 'failed';
   }
 }
+
+/**
+ * Admin "trigger a report regeneration" (architecture: Admin area): rebuilds both reports from the frozen
+ * result with the current copy version. A report that never finished goes through generateReports.
+ */
+export async function regenerateReports(sessionId: string): Promise<'ready' | 'locked' | 'failed'> {
+  const rebuilt = await withSystem({ action: 'admin.report_regenerated', targetType: 'session', targetId: sessionId }, async (tx) => {
+    const s = await getSession(tx, sessionId);
+    if (!s || !s.participantBId || s.reportState !== 'READY') return false;
+    await buildFor(tx, sessionId, s.participantAId, s.participantBId, 'AB');
+    await buildFor(tx, sessionId, s.participantBId, s.participantAId, 'BA');
+    return true;
+  });
+  return rebuilt ? 'ready' : generateReports(sessionId);
+}

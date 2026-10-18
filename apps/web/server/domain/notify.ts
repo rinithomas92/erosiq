@@ -17,7 +17,8 @@ export async function notify(userId: string, kind: NotificationKind, opts: { ses
       return { email: NOTIFICATIONS[kind].email ? await emailOf(tx, userId) : null, name: other?.firstName ?? 'Someone' };
     });
     const e = NOTIFICATIONS[kind].email;
-    if (e && email) {
+    // db:demo sets EROSIQ_SKIP_EMAIL: its people have made-up addresses (in-app updates are still written).
+    if (e && email && process.env.EROSIQ_SKIP_EMAIL !== '1') {
       const link = `${appUrl()}${opts.sessionId ? `/c/${opts.sessionId}` : '/home'}`;
       await sendStatusEmail(email, kind, e.subject, e.line.replace('{name}', name), link);
     }

@@ -47,10 +47,11 @@ describe.skipIf(!hasDb)('database security', () => {
       expect(r.rowCount).toBe(0);
     });
 
-    it('shows a partner only first name and avatar via profile_cards, and only within a shared session', async () => {
+    it('shows a partner only first name, avatar and optional photo via profile_cards, and only within a shared session', async () => {
       const partner = await asUser(a.id, `select * from profile_cards where user_id = $1`, [b.id]);
       expect(partner.rows).toEqual([expect.objectContaining({ user_id: b.id, first_name: 'jamie' })]);
-      expect(Object.keys(partner.rows[0]!).sort()).toEqual(['avatar_key', 'eros_id', 'first_name', 'user_id']);
+      // Never date of birth, gender or orientation (D-011); the photo is optional (D-075).
+      expect(Object.keys(partner.rows[0]!).sort()).toEqual(['avatar_key', 'eros_id', 'first_name', 'photo_key', 'user_id']);
       const stranger = await asUser(a.id, `select * from profile_cards where user_id = $1`, [c.id]);
       expect(stranger.rowCount).toBe(0);
     });

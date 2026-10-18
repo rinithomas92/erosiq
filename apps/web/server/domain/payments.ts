@@ -13,6 +13,7 @@ import {
   setOrderStatus,
 } from '@/server/db/mutations/payments';
 import { getSession } from '@/server/db/mutations/sessions';
+import { expireOrder, staleOrders } from '@/server/db/mutations/ops';
 import { notify } from './notify';
 import { generateReports } from './report';
 
@@ -108,12 +109,22 @@ export type WebhookOutcome = 'bad-signature' | 'duplicate-event' | 'ignored' | '
 export async function handleRazorpayWebhook(rawBody: string, signature: string | null, eventIdHeader: string | null): Promise<WebhookOutcome> {
   if (!verifySignature(rawBody, signature)) return 'bad-signature';
   const body = JSON.parse(rawBody) as WebhookPayload;
-  const event = body.event ?? '';
-  const eventId = eventIdHeader ?? createHash('sha256').update(rawBody).digest('hex');
-  const sha = createHash('sha256').update(rawBody).digest('hex');
   const pay = body.payload?.payment?.entity;
-  const orderId = pay?.order_id ?? body.payload?.order?.entity?.id;
+  return settle({
+    eventId: eventIdHeader ?? createHash('sha256').update(rawBody).digest('hex'),
+    event: body.event ?? '',
+    sha: createHash('sha256').update(rawBody).digest('hex'),
+    orderId: pay?.order_id ?? body.payload?.order?.entity?.id,
+    paymentId: pay?.id,
+  });
+}
 
+/**
+ * The single place a payment becomes an entitlement: from a verified webhook, or from reconciliation after
+ * asking Razorpay directly. Records the event id first, so the same event is never applied twice.
+ */
+async function settle(e: { eventId: string; event: string; sha: string; orderId: string | undefined; paymentId: string | undefined }): Promise<WebhookOutcome> {
+  const { eventId, event, sha, orderId, paymentId } = e;
   let sessionToReport: string | null = null;
   let refund: { orderId: string; paymentId: string; amount: number; payerId: string | null } | null = null;
   const outcome = await withSystem<WebhookOutcome>({ action: 'payment.webhook', targetType: 'order', targetId: orderId ?? undefined }, async (tx): Promise<WebhookOutcome> => {
@@ -124,20 +135,21 @@ export async function handleRazorpayWebhook(rawBody: string, signature: string |
     }
     const order = await orderByRazorpayId(tx, orderId, true);
     if (!order || !order.sessionId) return 'ignored';
-    if (order.status !== 'created') {
+    if (order.status !== 'created' && order.status !== 'expired') {
       await markWebhookProcessed(tx, eventId);
       return order.status === 'paid' ? 'unlocked' : 'ignored';
     }
-    await setOrderStatus(tx, order.id, ['created'], 'paid', pay?.id);
+    // A payment that lands after the nightly job expired its order still counts.
+    await setOrderStatus(tx, order.id, ['created', 'expired'], 'paid', paymentId);
     try {
       await tx.transaction((sp) => insertEntitlement(sp, order.sessionId!, order.id));
       sessionToReport = order.sessionId;
       await markWebhookProcessed(tx, eventId);
       return 'unlocked';
-    } catch (e) {
-      if (!isUnique(e)) throw e;
+    } catch (err) {
+      if (!isUnique(err)) throw err;
       await setOrderStatus(tx, order.id, ['paid'], 'duplicate');
-      refund = { orderId: order.id, paymentId: pay?.id ?? '', amount: order.amountPaise, payerId: order.payerId };
+      refund = { orderId: order.id, paymentId: paymentId ?? '', amount: order.amountPaise, payerId: order.payerId };
       await markWebhookProcessed(tx, eventId);
       return 'already-paid-refunded';
     }
@@ -145,6 +157,40 @@ export async function handleRazorpayWebhook(rawBody: string, signature: string |
   if (refund) await refundDuplicate(refund);
   if (sessionToReport) await generateReports(sessionToReport);
   return outcome;
+}
+
+async function razorpayGet<T>(path: string): Promise<T> {
+  const auth = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString('base64');
+  const r = await fetch(`https://api.razorpay.com/v1${path}`, { headers: { authorization: `Basic ${auth}` } });
+  if (!r.ok) throw new Error(`Razorpay ${path} failed with ${r.status}`);
+  return (await r.json()) as T;
+}
+
+/**
+ * Nightly reconciliation (architecture: Payments "Webhook delayed"; Operations "reconcile-payments"): for
+ * each order still open after 15 minutes, ask Razorpay; a captured payment completes through settle(), the
+ * same path as the webhook. Orders still unpaid after a day expire. Without live keys only the expiry runs.
+ */
+export async function reconcilePayments(now = new Date()): Promise<{ checked: number; completed: number; expired: number }> {
+  const open = await withSystem({ action: 'cron.reconcile_payments', targetType: 'job' }, (tx) => staleOrders(tx, new Date(now.getTime() - 15 * 60_000)));
+  let completed = 0;
+  let expired = 0;
+  for (const o of open) {
+    if (paymentsMode() === 'razorpay' && !o.razorpayOrderId.startsWith('beta_')) {
+      const r = await razorpayGet<{ items: { id: string; status: string }[] }>(`/orders/${o.razorpayOrderId}/payments`).catch(() => ({ items: [] }));
+      const captured = r.items.find((p) => p.status === 'captured');
+      if (captured) {
+        const out = await settle({ eventId: `reconcile:${captured.id}`, event: 'payment.captured', sha: 'reconciled', orderId: o.razorpayOrderId, paymentId: captured.id });
+        if (out === 'unlocked' || out === 'already-paid-refunded') completed++;
+        continue;
+      }
+    }
+    if (now.getTime() - o.createdAt.getTime() > 24 * 3_600_000) {
+      await withSystem({ action: 'payment.order_expired', targetType: 'order', targetId: o.id }, (tx) => expireOrder(tx, o.id));
+      expired++;
+    }
+  }
+  return { checked: open.length, completed, expired };
 }
 
 /** Duplicate payment → automatic refund (architecture: Payments step 5), with an audit entry. */

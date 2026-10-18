@@ -1,7 +1,7 @@
 import 'server-only';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { withUser } from '../client';
-import { consents, notifications } from '../schema';
+import { consents, notifications, profiles } from '../schema';
 
 // The caller's own consents and notifications (owner-only under RLS).
 
@@ -41,4 +41,19 @@ export async function ownNotifications(userId: string, limit = 20) {
 
 export async function markAllRead(userId: string): Promise<void> {
   await withUser(userId, (tx) => tx.update(notifications).set({ readAt: new Date() }).where(and(eq(notifications.userId, userId), isNull(notifications.readAt))).then(() => undefined));
+}
+
+export async function reminderEmails(userId: string): Promise<boolean> {
+  return withUser(userId, async (tx) => {
+    const [p] = await tx.select({ r: profiles.reminderEmails }).from(profiles).where(eq(profiles.userId, userId)).limit(1);
+    return p?.r ?? true;
+  });
+}
+
+export async function setReminderEmails(userId: string, on: boolean): Promise<void> {
+  await withUser(userId, (tx) => tx.update(profiles).set({ reminderEmails: on }).where(eq(profiles.userId, userId)).then(() => undefined));
+}
+
+export async function setPhotoKey(userId: string, key: string | null): Promise<void> {
+  await withUser(userId, (tx) => tx.update(profiles).set({ photoKey: key }).where(eq(profiles.userId, userId)).then(() => undefined));
 }
