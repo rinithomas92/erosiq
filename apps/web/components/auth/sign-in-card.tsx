@@ -54,7 +54,7 @@ export function SignInCard({ googleEnabled }: { googleEnabled: boolean }) {
 
   async function verify(e?: React.FormEvent) {
     e?.preventDefault();
-    if (code.length !== 6) {
+    if (!/^\d{6}$/.test(code)) {
       setError('Enter all 6 digits.');
       return;
     }

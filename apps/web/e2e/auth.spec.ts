@@ -23,6 +23,22 @@ test('a wrong code says how many tries are left', async ({ page }) => {
   await expect(page.getByText('That code didn’t match. 2 tries left.')).toBeVisible();
 });
 
+test('a code typed quickly from the first box, or a gap filled later, keeps every digit in place', async ({ page }) => {
+  const email = newEmail('fast');
+  await page.goto('/auth');
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Send code' }).click();
+  const code = await readCode(email);
+  await page.getByLabel('Digit 1').click();
+  await page.keyboard.type(code.slice(0, 3)); // no delay between keys
+  await page.getByLabel('Digit 5').fill(code[4]!); // skip a box, fill it afterwards
+  await page.getByLabel('Digit 6').fill(code[5]!);
+  await page.getByLabel('Digit 4').fill(code[3]!);
+  for (let i = 0; i < 6; i++) await expect(page.getByLabel(`Digit ${i + 1}`)).toHaveValue(code[i]!);
+  await page.getByRole('button', { name: 'Verify and continue' }).click();
+  await expect(page).toHaveURL(/\/welcome\/profile$/);
+});
+
 test('sign up, set up a profile, get an ErosIQ ID, sign out and back in', async ({ page }) => {
   const email = newEmail('adult');
   await signIn(page, email);
