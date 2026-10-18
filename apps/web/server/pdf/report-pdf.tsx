@@ -32,16 +32,18 @@ const PLUM = '#48283F';
 const MUTED = '#634E5B';
 const TINT = '#F3E6E2';
 
+const A4_HEIGHT = 841.89;
 const s = StyleSheet.create({
-  page: { backgroundColor: '#FFFDFB', color: PLUM, paddingTop: 48, paddingBottom: 64, paddingHorizontal: 56, fontFamily: 'Source Sans 3', fontSize: 11, lineHeight: 1.55 },
+  page: { backgroundColor: '#FFFDFB', color: PLUM, paddingTop: 48, paddingBottom: 84, paddingHorizontal: 56, fontFamily: 'Source Sans 3', fontSize: 11, lineHeight: 1.55 },
   eyebrow: { fontSize: 8, letterSpacing: 1, color: MUTED, fontFamily: 'Source Sans 3', fontWeight: 700, marginBottom: 6 },
-  h1: { fontFamily: 'Newsreader', fontSize: 28, marginBottom: 8 },
-  h2: { fontFamily: 'Newsreader', fontSize: 18, marginTop: 18, marginBottom: 6 },
+  h1: { fontFamily: 'Newsreader', fontSize: 28, lineHeight: 1.2, marginBottom: 8 },
+  h2: { fontFamily: 'Newsreader', fontSize: 18, lineHeight: 1.3, marginTop: 18, marginBottom: 6 },
   h3: { fontFamily: 'Source Sans 3', fontWeight: 700, fontSize: 11, marginTop: 8, marginBottom: 2 },
   muted: { color: MUTED, fontSize: 9 },
   p: { marginBottom: 6 },
   panel: { backgroundColor: TINT, borderWidth: 1.5, borderColor: PLUM, borderRadius: 8, padding: 10, marginBottom: 6 },
-  footer: { position: 'absolute', bottom: 28, left: 56, right: 56, fontSize: 8, color: MUTED, borderTopWidth: 0.5, borderTopColor: '#E6D6D3', paddingTop: 6 },
+  // Anchored from the top: react-pdf mislays a bottom-anchored fixed footer (it landed thousands of points off the page).
+  footer: { position: 'absolute', top: A4_HEIGHT - 72, left: 56, right: 56, lineHeight: 1.4, fontSize: 8, color: MUTED, borderTopWidth: 0.5, borderTopColor: '#E6D6D3', paddingTop: 6 },
 });
 
 export function ReportPdf({ report }: { report: ReportView }) {
@@ -66,13 +68,11 @@ export function ReportPdf({ report }: { report: ReportView }) {
             })}
           </View>
         ))}
-        <Text
-          style={s.footer}
-          fixed
-          render={({ pageNumber, totalPages }) =>
-            `Descriptive, not predictive. ${MAP_COPY.nonPredictor} Report copy ${report.copyVersion}; map from assessment versions ${report.map.myVersion} and ${report.map.theirVersion}. Page ${pageNumber} of ${totalPages}.`
-          }
-        />
+        {/* Only the short page number uses render: a render text that wraps to a second line is dropped from the page. */}
+        <View style={s.footer} fixed>
+          <Text>{`Descriptive, not predictive. ${MAP_COPY.nonPredictor} Report copy ${report.copyVersion}; map from assessment versions ${report.map.myVersion} and ${report.map.theirVersion}.`}</Text>
+          <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
+        </View>
       </Page>
     </Document>
   );

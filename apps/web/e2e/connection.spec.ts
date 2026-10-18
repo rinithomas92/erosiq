@@ -32,6 +32,7 @@ test('invite, accept, both finish, both see the map', async ({ browser }, info) 
 
   await signIn(inviter, newEmail('inviter'));
   await fillProfile(inviter, ['5', '5', '1991'], 'Something long-term');
+  await expect(inviter).toHaveURL(/\/welcome\/next$/); // saved; /home would otherwise bounce back to the profile
   await inviter.goto('/home');
   await inviter.getByRole('button', { name: 'Invite someone' }).first().click();
   await inviter.getByLabel('Their first name (optional)').fill('Jamie');
@@ -99,6 +100,10 @@ test('invite, accept, both finish, both see the map', async ({ browser }, info) 
     expect(pdf.status()).toBe(200);
     expect(pdf.headers()['content-type']).toBe('application/pdf');
     expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF');
+    // The brand fonts are embedded, not a built-in fallback (D-068).
+    const fonts = (await pdf.body()).toString('latin1').match(/\/BaseFont \/\w+\+[\w-]+/g) ?? [];
+    expect(fonts.some((f) => f.includes('Newsreader'))).toBe(true);
+    expect(fonts.some((f) => f.includes('SourceSans3'))).toBe(true);
   }
   await expectNoAxeViolations(invitee, 'report');
   await shot(invitee, 'report');
