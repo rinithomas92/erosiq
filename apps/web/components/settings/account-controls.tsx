@@ -8,21 +8,23 @@ import { deleteAccount, setReminderPreference, setResearchConsent } from '@/serv
 
 /** The single 3-day reminder email (architecture: Notifications, "with an opt-out"). On by default. */
 export function ReminderToggle({ initial }: { initial: boolean }) {
-  return <Toggle initial={initial} save={(on) => setReminderPreference({ on })} />;
+  return <Toggle label="Reminder email" initial={initial} save={(on) => setReminderPreference({ on })} />;
 }
 
 /** Research-use opt-in (architecture: DPDP "Research use of data needs a separate opt-in"). Off by default. */
 export function ResearchToggle({ initial }: { initial: boolean }) {
-  return <Toggle initial={initial} save={(granted) => setResearchConsent({ granted })} />;
+  return <Toggle label="Research use" initial={initial} save={(granted) => setResearchConsent({ granted })} />;
 }
 
-function Toggle({ initial, save }: { initial: boolean; save: (on: boolean) => Promise<{ ok: boolean }> }) {
+// Both toggles would otherwise be named only "On"/"Off" for screen readers.
+function Toggle({ label, initial, save }: { label: string; initial: boolean; save: (on: boolean) => Promise<{ ok: boolean }> }) {
   const [on, setOn] = useState(initial);
   const [pending, start] = useTransition();
   return (
     <label className="flex items-center gap-3 font-semibold">
       <input
         type="checkbox"
+        aria-label={label}
         className="size-5 accent-[var(--sel-border)]"
         checked={on}
         disabled={pending}
