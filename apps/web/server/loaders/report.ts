@@ -45,7 +45,9 @@ export async function getMyReport(sessionId: string): Promise<{ state: 'locked' 
       .filter((e) => e.section === s.id && REPORT_COPY[e.id])
       .map((e) => {
         const b = REPORT_COPY[e.id]!;
-        const dm = e.dimension ? c.map!.dimensions.find((d) => d.key === e.dimension) : undefined;
+        // Only a dimension's first block carries its heading (the low-confidence note follows it).
+        const first = e.dimension && entries.findIndex((x) => x.section === s.id && x.dimension === e.dimension) === entries.indexOf(e);
+        const dm = first ? c.map!.dimensions.find((d) => d.key === e.dimension) : undefined;
         return {
           id: e.id,
           ...(b.title && s.id !== 'dimensions' ? { title: fill(b.title, e.vars) } : {}),

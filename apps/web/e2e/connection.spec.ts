@@ -20,6 +20,10 @@ async function answerConnectionQuestions(page: Page) {
   }
 }
 
+const shot = async (p: Page, name: string) => {
+  if (process.env.SCREENSHOTS) await p.screenshot({ path: `e2e/screenshots/m5-${name}.png`, fullPage: true });
+};
+
 test('invite, accept, both finish, both see the map', async ({ browser }, info) => {
   test.skip(info.project.name !== 'desktop', 'one full two-person run is enough');
   test.setTimeout(900_000);
@@ -61,6 +65,7 @@ test('invite, accept, both finish, both see the map', async ({ browser }, info) 
   await invitee.goto(connection);
   await answerConnectionQuestions(invitee);
   await expectNoAxeViolations(invitee, 'your part');
+  await shot(invitee, 'your-part');
 
   await completeAssessment(inviter);
   await inviter.goto(connection);
@@ -73,6 +78,7 @@ test('invite, accept, both finish, both see the map', async ({ browser }, info) 
     await expect(p.locator('main').getByText(/\d\s?%/)).toHaveCount(0); // bands only, never a percentage
   }
   await expectNoAxeViolations(inviter, 'map');
+  await shot(inviter, 'map');
   await inviter.goto('/home');
   await expect(inviter.getByText('Compatibility Map ready · reports locked')).toBeVisible();
   await expect(inviter.getByText(/Your Compatibility Map with Jamie|Your Compatibility Map with .+ is ready/).first()).toBeVisible();
@@ -95,6 +101,7 @@ test('invite, accept, both finish, both see the map', async ({ browser }, info) 
     expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF');
   }
   await expectNoAxeViolations(invitee, 'report');
+  await shot(invitee, 'report');
 
   // Milestone 7: deleting an account ends the connection for both; the other person sees only that.
   await invitee.goto('/settings');
