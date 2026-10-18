@@ -76,3 +76,26 @@ async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(900); // let entrance animations finish
 }
+
+test('end-anchored scale names its points "n of N" and shows the three selected cues (D-004)', async ({ page }) => {
+  await page.goto('/design');
+  const panel = page.locator('.theme-light');
+  await expect(panel.getByRole('radio', { name: '1 of 5, Very gentle' })).toBeVisible();
+  await expect(panel.getByRole('radio', { name: '3 of 5', exact: true })).toBeVisible();
+  await expect(panel.getByRole('radio', { name: '5 of 5, Very direct' })).toBeVisible();
+  const point = panel.getByRole('radio', { name: '4 of 5', exact: true });
+  await point.click();
+  await expect(point).toHaveAttribute('data-state', 'checked');
+  const dot = point.locator('span').first();
+  // Poll: the selected state eases in over 200ms.
+  await expect
+    .poll(() =>
+      dot.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { bg: s.backgroundColor, border: s.borderTopWidth, borderColor: s.borderTopColor };
+      }),
+    )
+    .toEqual({ bg: 'rgb(201, 130, 149)', border: '2px', borderColor: 'rgb(72, 40, 63)' });
+  await expect(dot.locator('svg')).toBeVisible();
+  await expect(panel.getByRole('radio', { name: 'No strong preference' })).toBeVisible();
+});

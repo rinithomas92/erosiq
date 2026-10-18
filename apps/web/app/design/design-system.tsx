@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { InsightNote } from '@/components/ui/insight-note';
 import { AgreementScale } from '@/components/assessment/agreement-scale';
+import { EndAnchoredScale } from '@/components/assessment/end-anchored-scale';
 import { BoundaryLevels, ImportanceControl } from '@/components/assessment/rated-row';
 import { QuestionProgress, SavedIndicator } from '@/components/assessment/progress';
 import { ConsiderationPanel } from '@/components/connection/consideration-panel';
@@ -80,6 +81,8 @@ function Panel({ mode }: { mode: 'light' | 'dark' }) {
   const priorities = item('15.1');
   const boundaries = item('12.7');
   const [answer, setAnswer] = useState<string | undefined>('agree');
+  const bipolar = item('3.8');
+  const [tone, setTone] = useState<string | undefined>(bipolar.options[1]?.code);
   const [imp, setImp] = useState<Record<string, string>>({ INT: 'very-important', PSY: 'essential' });
   const [bnd, setBnd] = useState<Record<string, string>>({ a: 'non-negotiable', d: 'very-important' });
 
@@ -144,6 +147,21 @@ function Panel({ mode }: { mode: 'light' | 'dark' }) {
           <QuestionProgress section={agree.sectionName} current={3} total={14} />
           <AgreementScale statement={agree.text} options={labelled(agree)} value={answer} onChange={setAnswer} hotkeys={mode === 'light'} />
           <SavedIndicator state="saved" />
+        </Section>
+
+        <Section
+          title="End-anchored scale"
+          note={`Item ${bipolar.id}: the item bank labels only the ends (D-004). Middle points are unlabelled; screen readers hear "2 of 5".`}
+        >
+          <EndAnchoredScale
+            question={bipolar.text}
+            anchors={bipolar.anchors as [string, string]}
+            points={bipolar.options.filter((o) => o.special === null).map((o) => o.code)}
+            extras={labelled(bipolar).filter((o) => bipolar.options.find((x) => x.code === o.code)?.special)}
+            value={tone}
+            onChange={setTone}
+            hotkeys={false}
+          />
         </Section>
 
         <Section title="Importance control" note={`Item ${priorities.id}: five steps, ties allowed.`}>
