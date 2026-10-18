@@ -4,6 +4,8 @@
 // sample is checked too. Add each new action to ACTIONS.
 import { describe, expect, it, vi } from 'vitest';
 import type { SaveProfileResult } from './profile';
+import type { SaveAnswersResult, StartAssessmentResult, SubmitAssessmentResult } from './assessment';
+import type { ArchiveCustomQuestionResult, SaveCustomQuestionResult } from './custom-questions';
 
 /** Field names that must never appear in any action payload. */
 const FORBIDDEN = [
@@ -25,7 +27,14 @@ type HasForbidden<T> = T extends readonly (infer U)[]
 type AssertClean<T> = HasForbidden<T> extends true ? ['forbidden field in an action result', T] : true;
 
 // Compile-time: a forbidden key in any action's result type fails typecheck.
-const ACTIONS: { saveProfile: AssertClean<SaveProfileResult> } = { saveProfile: true };
+const ACTIONS: {
+  saveProfile: AssertClean<SaveProfileResult>;
+  saveAnswers: AssertClean<SaveAnswersResult>;
+  startAssessment: AssertClean<StartAssessmentResult>;
+  submitAssessment: AssertClean<SubmitAssessmentResult>;
+  saveCustomQuestion: AssertClean<SaveCustomQuestionResult>;
+  archiveCustomQuestion: AssertClean<ArchiveCustomQuestionResult>;
+} = { saveProfile: true, saveAnswers: true, startAssessment: true, submitAssessment: true, saveCustomQuestion: true, archiveCustomQuestion: true };
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/server/auth/session', () => ({ getCurrentUser: async () => null }));
@@ -43,6 +52,19 @@ function keysDeep(o: unknown, out = new Set<string>()): Set<string> {
 describe('action payload privacy', () => {
   it('every registered action result type is free of forbidden fields', () => {
     expect(Object.values(ACTIONS).every((v) => v === true)).toBe(true);
+  });
+
+  it('signed-out assessment actions return no forbidden field at runtime', async () => {
+    const a = await import('./assessment');
+    const c = await import('./custom-questions');
+    const results = [
+      await a.saveAnswers({ versionId: '00000000-0000-4000-8000-000000000000', answers: [{ key: '1.1', value: 'agree' }] }),
+      await a.startAssessment(),
+      await a.submitAssessment(),
+      await c.saveCustomQuestion({ question: { format: 'free_text', text: 'Anything else?' } }),
+      await c.archiveCustomQuestion({ lineageId: '00000000-0000-4000-8000-000000000000' }),
+    ];
+    for (const r of results) for (const k of keysDeep(r)) expect(FORBIDDEN as readonly string[]).not.toContain(k);
   });
 
   it('saveProfile returns no forbidden field at runtime', async () => {

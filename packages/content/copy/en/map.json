@@ -1,0 +1,43 @@
+{
+  "$comment": "Human-written copy for the free Compatibility Map and the connection page (Branding wireframes 19–21). Describes, never predicts; no numbers or percentages; never says which person raised a consideration (D-049). Checked by the banned-phrase lint.",
+  "nonPredictor": "This is a starting point for a conversation, not a prediction of how things will go.",
+  "pairSummary": {
+    "Strong alignment": "Across most of what you each described, your answers line up closely. Where they differ, your reports explain how.",
+    "Moderate alignment": "You line up well in some areas and differ in others. That mix is common; your reports show where each one sits.",
+    "Some alignment": "Your answers differ in several areas that matter to you. That isn't a verdict: it shows where talking things through could help most."
+  },
+  "pairRange": "Your answers sit between two bands, and there isn't enough certainty to choose one. Your reports explain what pulls each way.",
+  "capNote": "One thing marked as non-negotiable may not line up, so your overall result is held at Some alignment, even where other areas line up more.",
+  "versions": "Based on your assessment (version {mine}) and {name}’s (version {theirs}). Updating later won’t change this map.",
+  "consideration": {
+    "hardTitleOne": "1 important consideration",
+    "hardTitleMany": "{n} important considerations",
+    "hardText": "Something one of you marked as non-negotiable may not line up. It’s kept separate from your scores, so it can’t be averaged away.",
+    "softTitleOne": "1 thing worth talking about",
+    "softTitleMany": "{n} things worth talking about",
+    "softText": "Something one of you marked as important may need a conversation. It’s kept separate from your scores.",
+    "where": "Where: {dims}.",
+    "footnote": "What it is, described without revealing anyone’s private answers, is in your personalised reports."
+  },
+  "balance": {
+    "title": "Balance",
+    "Balanced": "You each fit what the other is looking for to a similar degree.",
+    "Somewhat uneven": "One of you fits the other’s preferences a little more closely than the other way round.",
+    "Notably uneven": "One of you fits the other’s preferences noticeably more closely than the other way round. Your reports explain this from each side."
+  },
+  "notEnough": "One of you skipped enough questions here that this area can’t be placed.",
+  "confidence": "Confidence reflects how many questions you both answered and how consistently, not how well you get on.",
+  "upsell": {
+    "eyebrow": "Personalised reports",
+    "title": "Understand why, from your own perspective",
+    "text": "Each of you gets your own report: six deep-dives, where you align, what’s worth talking about, and any consideration explained. One purchase unlocks both.",
+    "cta": "Unlock both reports"
+  },
+  "visibility": "You both see this same map. Neither of you sees the other’s answers, priorities or boundaries.",
+  "analyzing": {
+    "title": "Comparing your two assessments",
+    "text": "Both of you have finished. This usually takes a few seconds. You can leave; the map will be waiting on your home page.",
+    "steps": ["Both assessments locked for this connection", "Each person’s needs compared with the other’s answers", "Checking non-negotiables separately", "Building your shared map"],
+    "failed": "Something went wrong on our side. Your answers are safe, and we’ll try again automatically."
+  }
+}

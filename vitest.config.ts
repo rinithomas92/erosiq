@@ -15,6 +15,7 @@ export default defineConfig({
         },
       },
       {
+        resolve: { alias: [{ find: /^@\//, replacement: web }] },
         test: {
           name: 'db',
           include: ['apps/web/server/db/test/**/*.db.test.ts'],

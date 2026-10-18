@@ -37,11 +37,12 @@ export function QuestionProgress({
 }
 
 /** Quiet autosave indicator. Polite live region so screen readers hear it without interruption. */
-export function SavedIndicator({ state }: { state: 'saved' | 'saving' }) {
+export function SavedIndicator({ state }: { state: 'saved' | 'saving' | 'error' | 'closed' }) {
+  const text = { saved: 'Saved', saving: 'Saving…', error: 'Not saved yet. Retrying…', closed: 'This version is already submitted' }[state];
   return (
     <span role="status" aria-live="polite" className="inline-flex items-center gap-1.5 text-label text-muted">
       {state === 'saved' && <Check aria-hidden className="size-4" strokeWidth={2.2} />}
-      {state === 'saved' ? 'Saved' : 'Saving…'}
+      {text}
     </span>
   );
 }

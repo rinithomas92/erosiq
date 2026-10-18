@@ -99,3 +99,30 @@ describe('row g (D-049)', () => {
     }
   });
 });
+
+describe('the questionnaire evaluates branches exactly like the engine', () => {
+  it('agrees on every combination of the trigger answers', async () => {
+    const { isBranchShown } = await import('../../content/src/branches.ts');
+    const { branchShown } = await import('../src/branches');
+    const v91 = [undefined, 'no', 'yes-living-with-me', 'yes-not-living-with-me', 'PNS'];
+    const v92 = [undefined, 'definitely-yes', 'probably-yes', 'UNSURE', 'probably-no', 'definitely-no'];
+    const v103 = [undefined, 0, 0.5, 1, 'WILD'];
+    const intents = [null, 'long-term', 'exploring', 'together-want-clarity', 'not-sure'];
+    let n = 0;
+    for (const a of v91)
+      for (const b of v92)
+        for (const t of v103)
+          for (const i of intents) {
+            const ans: Record<string, string | number> = {};
+            if (a !== undefined) ans['9.1'] = a;
+            if (b !== undefined) ans['9.2'] = b;
+            if (t !== undefined) ans['10.3'] = t;
+            for (const [item, rule] of Object.entries(cfg.branches ?? {})) {
+              if (item.startsWith('$') || typeof rule === 'string') continue;
+              expect(isBranchShown(cfg.branches, item, ans, i), `${item} ${JSON.stringify(ans)} ${i}`).toBe(branchShown(rule, ans, i));
+              n++;
+            }
+          }
+    expect(n).toBeGreaterThan(1000);
+  });
+});

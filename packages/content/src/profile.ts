@@ -50,4 +50,6 @@ export type AvatarKey = (typeof AVATAR_KEYS)[number];
 export const LEGAL_VERSIONS = {
   terms: '2026-10-draft-1',
   privacy_notice: '2026-10-draft-1',
+  /** The notice on the assessment intro (architecture: "A clear notice before the assessment"). */
+  assessment_notice: '2026-10-draft-1',
 } as const;

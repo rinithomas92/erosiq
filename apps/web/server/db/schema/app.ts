@@ -247,6 +247,8 @@ export const customQuestions = pgTable(
     direction: customDirection('direction'),
     /** Importance i on [0, 1]. */
     importance: real('importance').notNull(),
+    /** "This is a limit for me" (Math v4 custom questions): an unmet limit raises a consideration. */
+    isLimit: boolean('is_limit').notNull().default(false),
     constructTag: text('construct_tag'),
     templateId: text('template_id'),
     status: customStatus('status').notNull().default('active'),
@@ -308,6 +310,10 @@ export const invitations = pgTable(
     claimedBy: text('claimed_by').references(() => user.id, { onDelete: 'set null' }),
     claimedAt: ts('claimed_at'),
     inviteeEmailEnc: text('invitee_email_enc'),
+    /** The inviter's optional name for this person ("only for your list"), encrypted. */
+    inviteeLabelEnc: text('invitee_label_enc'),
+    /** The token, encrypted, so the inviter can copy the same link again; lookups use token_hash. */
+    tokenEnc: text('token_enc'),
     keyVersion: smallint('key_version'),
     createdAt: created(),
   },
@@ -328,6 +334,10 @@ export const sessionSnapshots = pgTable(
     priorities: jsonb('priorities').notNull(),
     boundaries: jsonb('boundaries').notNull(),
     customQuestions: jsonb('custom_questions').notNull(),
+    /** Profile relationship intention at freeze time (branch rules and row g; D-048, D-049). */
+    intention: text('intention'),
+    /** Median response time of the frozen version (Math v4 §1.1 fast-responding check). */
+    medianResponseMs: integer('median_response_ms'),
     createdAt: created(),
   },
   (t) => [unique('snapshots_one_per_participant').on(t.sessionId, t.participantId)],

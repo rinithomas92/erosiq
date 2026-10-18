@@ -1,0 +1,1 @@
+ALTER TABLE "custom_questions" ADD COLUMN "is_limit" boolean DEFAULT false NOT NULL;

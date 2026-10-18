@@ -1,5 +1,6 @@
-// Branch display rules (scoring 4.1.0 config "branches"; docs/decisions.md D-048). The questionnaire uses
-// the same function to decide what to show, so what was shown and what the engine scores cannot drift.
+// Branch display rules (scoring 4.1.0 config "branches"; docs/decisions.md D-048). The questionnaire reads
+// the same rules through packages/content/src/branches.ts (the UI may not import the engine); a parity test
+// in test/branches.test.ts checks both evaluators agree on every trigger combination.
 import type { BranchCondition, BranchRule, ParticipantProfile, ScoringConfig } from './types';
 
 type Answers = ParticipantProfile['answers'];
