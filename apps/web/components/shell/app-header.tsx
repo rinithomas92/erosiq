@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { ClipboardList, House, Plus, UserRound } from 'lucide-react';
 import { Logo } from '@/components/brand/logo';
 import { Button } from '@/components/ui/button';
-import { InviteDialog } from '@/components/connection/invite-dialog';
+import { InviteEntry } from '@/components/connection/invite-entry';
 import { cn } from '@/lib/utils';
 
 /**
@@ -21,7 +21,7 @@ const NAV = [
   { href: '/assessment/me', label: 'My assessment', icon: ClipboardList },
 ] as const;
 
-export function AppHeader({ initial, inviteUrl }: { initial: string; inviteUrl: string }) {
+export function AppHeader({ initial, erosId, inviteUrl }: { initial: string; erosId: string; inviteUrl: string | null }) {
   const path = usePathname();
   const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
   return (
@@ -42,8 +42,9 @@ export function AppHeader({ initial, inviteUrl }: { initial: string; inviteUrl: 
                 {n.label}
               </Link>
             ))}
-            <InviteDialog
+            <InviteEntry
               inviteUrl={inviteUrl}
+              erosId={erosId}
               trigger={
                 <Button size="sm" className="ml-1.5">
                   <Plus aria-hidden />
@@ -81,8 +82,9 @@ export function AppHeader({ initial, inviteUrl }: { initial: string; inviteUrl: 
             </li>
           ))}
           <li className="flex justify-center">
-            <InviteDialog
+            <InviteEntry
               inviteUrl={inviteUrl}
+              erosId={erosId}
               trigger={
                 <button
                   type="button"

@@ -1,0 +1,86 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { INTENTION_OPTIONS } from '@erosiq/content';
+import { ErosIdChip } from '@/components/connection/eros-id-chip';
+import { Avatar } from '@/components/profile/avatar';
+import { SignOutButtons } from '@/components/settings/sign-out-buttons';
+import { ThemeSwitch } from '@/components/theme/theme-switch';
+import { requireProfile } from '@/server/auth/session';
+
+export const metadata: Metadata = { title: 'Settings' };
+
+function Row({ title, detail, action }: { title: string; detail?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 border-b border-line py-5 last:border-0 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="font-semibold">{title}</p>
+        {detail && <div className="text-label text-muted">{detail}</div>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-h`} className="flex flex-col gap-2">
+      <h2 id={`${id}-h`} className="text-title font-semibold">
+        {title}
+      </h2>
+      <div className="rounded-card border border-line bg-surface px-6">{children}</div>
+    </section>
+  );
+}
+
+const edit = (
+  <Link href="/welcome/profile" className="self-start rounded-full border-2 border-ctl px-4 py-2 text-label font-semibold hover:bg-tint">
+    Edit
+  </Link>
+);
+
+// 26 · Settings & privacy  /settings (Branding wireframe 26).
+// TODO(technical architecture §Privacy "DPDP Act duties"; Milestone 7): Download my data, Delete account,
+// research-use opt-in. TODO(Milestone 5): Connections → manage.
+export default async function SettingsPage() {
+  const { user, profile } = await requireProfile();
+  const intention = INTENTION_OPTIONS.find((o) => o.code === profile.relationshipIntention)?.label;
+  return (
+    <div className="mx-auto flex max-w-[760px] flex-col gap-8">
+      <h1 className="font-display text-h1 font-normal">Settings</h1>
+
+      <Section id="profile" title="Profile">
+        <Row
+          title="Name & picture"
+          detail={
+            <span className="flex items-center gap-2">
+              <Avatar avatarKey={profile.avatarKey} size={28} /> {profile.firstName}
+            </span>
+          }
+          action={edit}
+        />
+        <Row title="Personal details" detail={`Age, gender, orientation${intention ? `, ${intention.toLowerCase()}` : ', what you’re hoping for'}`} action={edit} />
+        <Row title="Sign-in" detail={user.email} />
+        <Row title="ErosIQ ID" detail="Tap to copy. It shows nothing else about you." action={<ErosIdChip erosId={profile.erosId} />} />
+      </Section>
+
+      <Section id="privacy" title="Privacy">
+        <Row
+          title="What people you invite can see"
+          detail="Your first name, picture, and your shared results. Never your answers, priorities or other connections."
+        />
+      </Section>
+
+      <Section id="appearance" title="Appearance">
+        <div className="py-5">
+          <ThemeSwitch />
+        </div>
+        <Row title="Text size" detail="Uses your browser zoom; layouts reflow up to 200%." />
+      </Section>
+
+      <Section id="account" title="Account">
+        <Row title="Sign out" action={<SignOutButtons />} />
+      </Section>
+    </div>
+  );
+}
