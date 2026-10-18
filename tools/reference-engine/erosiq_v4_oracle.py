@@ -27,10 +27,11 @@ COMPONENTS = DIMS + ["PN"]  # 15.1 row order
 SPECIAL = ("NSP", "WILD", "UNSURE", "PNS")
 STATE_RANK = {"CLEAR": 0, "DISCUSS": 1, "SOFT": 2, "HARD": 3}
 SOLUTIONS_SUPPLY = "help-find-practical-solutions"
+LIVE_SCORING_FILE = "v4.0.1.json"
 
 
 def load_config(path=None):
-    path = path or os.path.join(_HERE, "..", "..", "packages", "content", "scoring", "v4.0.0.json")
+    path = path or os.path.join(_HERE, "..", "..", "packages", "content", "scoring", LIVE_SCORING_FILE)
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 
@@ -816,10 +817,20 @@ def analyse(a, b, cfg, kappa=None):
         delta = ab["O"] - ba["O"]
         seD = math.hypot(ab["seO"], ba["seO"])
         band = display(ctx, I, seI, out["pairCutPoints"])
-        states = [c["state"] for c in ab["considerations"] + ba["considerations"]]
-        hard = "HARD" in states
+        uncapped = dict(lower=band["lower"], upper=band["upper"])
+        hards = [c for c in ab["considerations"] + ba["considerations"] if c["state"] == "HARD"]
+        hard = bool(hards)
+        cap_note = []
         if hard:
             band = dict(lower=out["bands"][0], upper=out["bands"][0], probabilities=band["probabilities"])
+            # D-040: explain the cap wherever the owning dimension's band (or, for a limit with no shared
+            # dimension, the uncapped pair band) is higher than the capped band.
+            for c in hards:
+                sd = shared.get(c["dimension"])
+                ref_band = sd["band"]["upper"] if sd and sd["band"] else uncapped["upper"]
+                if out["bands"].index(ref_band) > 0 and c["dimension"] not in cap_note:
+                    cap_note.append(c["dimension"])
+            cap_note.sort()
         bal = out["balance"]
         if abs(delta) < bal["small"] or abs(delta) <= bal["z"] * seD:
             balance = "Balanced"
@@ -827,7 +838,7 @@ def analyse(a, b, cfg, kappa=None):
             balance = "Notably uneven"
         else:
             balance = "Somewhat uneven"
-        pair = dict(I=I, seI=seI, delta=delta, seDelta=seD, band=band, capped=hard, balance=balance)
+        pair = dict(I=I, seI=seI, delta=delta, seDelta=seD, band=band, uncapped=uncapped, capped=hard, capNote=cap_note, balance=balance)
     worst = max([STATE_RANK[c["state"]] for c in ab["considerations"] + ba["considerations"]] or [0])
     return dict(
         scoringVersion=cfg["version"], kappa=kappa,

@@ -2,6 +2,7 @@
 // "Configuration and versions": "A Zod schema validates it at build time").
 import { z } from 'zod';
 import v400 from '../scoring/v4.0.0.json' with { type: 'json' };
+import v401 from '../scoring/v4.0.1.json' with { type: 'json' };
 
 const unit = z.number().min(0).max(1);
 const pos = z.number().positive();
@@ -63,6 +64,12 @@ export const scoringConfigSchema = z
 
 export type ScoringConfigData = z.infer<typeof scoringConfigSchema>;
 
-/** The live scoring config, validated on import. TODO(technical architecture §Configuration): admin approval
- *  and the scoring_versions row decide which version is live; until then this is the only version. */
+/** Superseded: kept so results stamped 4.0.0 can be reproduced exactly. */
 export const SCORING_V4_0_0 = scoringConfigSchema.parse(v400);
+/** Live scoring version (D-033: calibrated pair cut-points; D-040: cap explanation). */
+export const SCORING_V4_0_1 = scoringConfigSchema.parse(v401);
+
+/** Every scoring version by id. TODO(technical architecture §Configuration): admin approval and the
+ *  scoring_versions row decide which version is live; until then it is LIVE_SCORING. */
+export const SCORING_VERSIONS = { '4.0.0': SCORING_V4_0_0, '4.0.1': SCORING_V4_0_1 } as const;
+export const LIVE_SCORING = SCORING_V4_0_1;

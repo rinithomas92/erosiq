@@ -161,7 +161,13 @@ export interface SharedDimension {
 }
 
 export interface PairResult {
-  I: number; seI: number; delta: number; seDelta: number; band: BandDisplay; capped: boolean;
+  I: number; seI: number; delta: number; seDelta: number; band: BandDisplay;
+  /** Band before any hard-conflict cap (audit). */
+  uncapped: { lower: string; upper: string };
+  capped: boolean;
+  /** D-040: dimensions whose own band is higher than the capped pair band; non-empty means the report shows
+   *  copy PAIR-CAP-01 next to the pair band. Names a dimension only, never the declaration. */
+  capNote: string[];
   balance: 'Balanced' | 'Somewhat uneven' | 'Notably uneven';
 }
 

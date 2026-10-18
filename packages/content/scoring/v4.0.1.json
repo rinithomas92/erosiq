@@ -1,0 +1,1305 @@
+{
+  "$comment": "Scoring version 4.0.1 (live). Changes from 4.0.0: pair cut-points 0.786/0.829 (doc simulation) -> 0.768/0.815 (oracle-calibrated random-pair p25/p75, same method as the dimension cut-points; D-033), and the hard-conflict cap explanation flag (D-040). Every free number in the v4 engine (ErosIQ_Mathematical_Architecture_v4.md, Parameter register); changing any value means a new scoring version.",
+  "version": "4.0.1",
+  "questionnaireVersion": "2.1",
+  "measurement": {
+    "rBar": 0.35,
+    "rhoAnchored": 0.6,
+    "sigmaT": 0.18,
+    "muPreference": 0.5,
+    "muCapacity": 0.65,
+    "acqFlag": 0.2,
+    "longStringRun": 12,
+    "fastMedianMs": 2000,
+    "facetCoverageFloor": 0.5,
+    "unsureCoverage": 0.5,
+    "profileRowRBar": 0.35
+  },
+  "operators": {
+    "tauMax": 0.375,
+    "tauSlope": 0.25,
+    "thrBase": 0.35,
+    "thrSlope": 0.4,
+    "delta": 0.5,
+    "deltaM": 0.4,
+    "nsTau": 0.125,
+    "defaultImportance": 0.5,
+    "jacSaturation": 0.4,
+    "jacMinPicks": 2,
+    "simOTau": 0.25,
+    "discTau": 0.25,
+    "discDeltaMinus": 0.5,
+    "discDeltaPlus": 0.5,
+    "religTauMin": 0.125,
+    "religTauMax": 0.5,
+    "simPOmegaFloor": 0.1,
+    "switchTau": {
+      "mostly-thinks-like-me": 0.125,
+      "shares-my-core-views-but-challenges-some-of-my-t": 0.375
+    },
+    "beliefIdentityMinImportance": 0.75,
+    "solutionNeedFit": {
+      "match": 1,
+      "otherwise": 0.3
+    },
+    "patElevation": 0.5
+  },
+  "aggregation": {
+    "baseWeights": {
+      "core": 1,
+      "sec": 0.6,
+      "low": 0.3
+    },
+    "modulatorBase": 0.5,
+    "lambda": 0.5,
+    "dimensionCoverageFloor": 0.5,
+    "guardrailCoverage": 0.7,
+    "guardrailRho": 0.5,
+    "conflictNeedWeight": 0.6,
+    "boundaryPreferWeight": 0.5,
+    "boundaryVeryImportantWeight": 1
+  },
+  "custom": {
+    "rhoC": 0.5,
+    "piCap": 0.4,
+    "unsureCoverage": 0.5
+  },
+  "constraints": {
+    "scalarZ": 1.28,
+    "scalarCut": 0.35,
+    "rowDimensions": {
+      "a": "VAL",
+      "b": "VAL",
+      "c": "VAL",
+      "d": "VAL",
+      "e": "VAL",
+      "f": "VAL",
+      "g": "VAL",
+      "h": "AFF",
+      "i": "AFF",
+      "j": "SPI",
+      "k": "SPI",
+      "l": "PSY",
+      "m": "VAL"
+    },
+    "timelineDiscussSteps": 2,
+    "alcoholMismatchSteps": 2
+  },
+  "uncertainty": {
+    "kappa": 1.25
+  },
+  "output": {
+    "bands": [
+      "Some alignment",
+      "Moderate alignment",
+      "Strong alignment"
+    ],
+    "pairCutPoints": [
+      0.768,
+      0.815
+    ],
+    "dimensionCutPoints": {
+      "INT": [
+        0.855,
+        0.964
+      ],
+      "PSY": [
+        0.679,
+        0.756
+      ],
+      "AFF": [
+        0.781,
+        0.909
+      ],
+      "VAL": [
+        0.718,
+        0.807
+      ],
+      "CON": [
+        0.735,
+        0.805
+      ],
+      "SPI": [
+        0.714,
+        0.928
+      ]
+    },
+    "displayProbability": 0.6,
+    "balance": {
+      "small": 0.05,
+      "large": 0.09,
+      "z": 1.28
+    },
+    "confidence": {
+      "high": {
+        "coverage": 0.85,
+        "se": 0.04
+      },
+      "medium": {
+        "coverage": 0.7,
+        "se": 0.07
+      }
+    },
+    "unsureShareDrop": 0.3,
+    "$dimensionCutPointsSource": "Placeholder [A]: 25th/75th percentiles of 3,000 simulated random pairs from tools/reference-engine/golden.py calibrate (D-033). Replace with permutation norms from real profiles.",
+    "$pairCutPointsSource": "Placeholder [A]: 25th/75th percentiles of the pair index over 3,000 simulated random pairs (pnpm calibrate; D-033). Replace with permutation norms from real beta profiles."
+  },
+  "orientation": {
+    "$comment": "Ordered items whose option order runs opposite to their facet's pole; normalisation maps v -> 1 - v.",
+    "reversed": [
+      "4.4",
+      "4.6",
+      "9.4",
+      "9.5"
+    ]
+  },
+  "facets": {
+    "depth": {
+      "prior": "pref",
+      "items": [
+        [
+          "1.1",
+          "+",
+          "A"
+        ],
+        [
+          "1.2",
+          "R",
+          "A"
+        ],
+        [
+          "D1",
+          "+",
+          "A"
+        ]
+      ]
+    },
+    "curiosity": {
+      "prior": "pref",
+      "items": [
+        [
+          "1.5",
+          "+",
+          "A"
+        ],
+        [
+          "1.6",
+          "R",
+          "A"
+        ],
+        [
+          "D2",
+          "+",
+          "A"
+        ]
+      ]
+    },
+    "disagree": {
+      "prior": "pref",
+      "items": [
+        [
+          "1.3",
+          "+",
+          "A"
+        ],
+        [
+          "1.4",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "openness": {
+      "prior": "cap",
+      "items": [
+        [
+          "2.3",
+          "+",
+          "A"
+        ],
+        [
+          "2.4",
+          "+",
+          "A"
+        ],
+        [
+          "2.5",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "responsive": {
+      "prior": "cap",
+      "items": [
+        [
+          "2.6",
+          "+",
+          "A"
+        ],
+        [
+          "2.7",
+          "+",
+          "A"
+        ],
+        [
+          "2.8",
+          "R",
+          "A"
+        ],
+        [
+          "D5",
+          "+",
+          "A"
+        ]
+      ]
+    },
+    "opencomm": {
+      "prior": "cap",
+      "items": [
+        [
+          "3.1",
+          "+",
+          "A"
+        ],
+        [
+          "3.2",
+          "R",
+          "A"
+        ],
+        [
+          "3.3",
+          "+",
+          "A"
+        ],
+        [
+          "3.4",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "closeness": {
+      "prior": "pref",
+      "items": [
+        [
+          "2.16",
+          "+",
+          "S"
+        ],
+        [
+          "2.18",
+          "+",
+          "A"
+        ],
+        [
+          "2.19",
+          "+",
+          "A"
+        ],
+        [
+          "2.20",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "reass_need": {
+      "prior": "pref",
+      "items": [
+        [
+          "2.9",
+          "+",
+          "A"
+        ],
+        [
+          "2.10",
+          "R",
+          "A"
+        ],
+        [
+          "D4",
+          "+",
+          "A"
+        ]
+      ]
+    },
+    "reass_supply": {
+      "prior": "cap",
+      "items": [
+        [
+          "2.11",
+          "+",
+          "A"
+        ]
+      ]
+    },
+    "avoid": {
+      "prior": "pref",
+      "items": [
+        [
+          "2.12",
+          "+",
+          "A"
+        ],
+        [
+          "2.13",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "contact": {
+      "prior": "pref",
+      "anchored": true,
+      "items": [
+        [
+          "3.5",
+          "+",
+          "S"
+        ]
+      ]
+    },
+    "tone": {
+      "prior": "pref",
+      "anchored": true,
+      "items": [
+        [
+          "3.7",
+          "+",
+          "S"
+        ]
+      ]
+    },
+    "commode": {
+      "prior": "pref",
+      "items": [
+        [
+          "D6",
+          "+",
+          "S"
+        ]
+      ]
+    },
+    "aff_want": {
+      "prior": "pref",
+      "items": [
+        [
+          "4.1",
+          "+",
+          "A"
+        ],
+        [
+          "4.2",
+          "+",
+          "A"
+        ],
+        [
+          "4.3",
+          "R",
+          "A"
+        ],
+        [
+          "4.4",
+          "+",
+          "S"
+        ]
+      ]
+    },
+    "aff_give": {
+      "prior": "pref",
+      "items": [
+        [
+          "4.5",
+          "+",
+          "A"
+        ],
+        [
+          "4.6",
+          "+",
+          "S"
+        ],
+        [
+          "4.7",
+          "+",
+          "A"
+        ],
+        [
+          "4.8",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "int_freq": {
+      "prior": "pref",
+      "anchored": true,
+      "items": [
+        [
+          "4.10",
+          "+",
+          "S"
+        ]
+      ]
+    },
+    "int_comm": {
+      "prior": "cap",
+      "items": [
+        [
+          "4.12",
+          "+",
+          "A"
+        ],
+        [
+          "4.13",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "pacing": {
+      "prior": "pref",
+      "items": [
+        [
+          "4.9",
+          "+",
+          "A"
+        ],
+        [
+          "D8",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "friend_norms": {
+      "prior": "pref",
+      "items": [
+        [
+          "10.2",
+          "+",
+          "A"
+        ],
+        [
+          "D13",
+          "+",
+          "A"
+        ]
+      ]
+    },
+    "timing": {
+      "prior": "pref",
+      "anchored": true,
+      "items": [
+        [
+          "5.1",
+          "+",
+          "S"
+        ]
+      ]
+    },
+    "pursue": {
+      "prior": "pref",
+      "items": [
+        [
+          "5.3",
+          "+",
+          "A"
+        ],
+        [
+          "5.4",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "withdraw": {
+      "prior": "pref",
+      "items": [
+        [
+          "5.5",
+          "+",
+          "A"
+        ],
+        [
+          "5.6",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "repair": {
+      "prior": "cap",
+      "items": [
+        [
+          "5.7",
+          "+",
+          "A"
+        ],
+        [
+          "5.8",
+          "R",
+          "A"
+        ],
+        [
+          "5.9",
+          "+",
+          "A"
+        ],
+        [
+          "D9",
+          "+",
+          "A"
+        ]
+      ]
+    },
+    "nonattack": {
+      "prior": "cap",
+      "items": [
+        [
+          "5.10",
+          "+",
+          "A"
+        ],
+        [
+          "5.11",
+          "R",
+          "A"
+        ],
+        [
+          "D10",
+          "+",
+          "A"
+        ]
+      ]
+    },
+    "workfam": {
+      "prior": "pref",
+      "items": [
+        [
+          "6.3",
+          "+",
+          "A"
+        ]
+      ]
+    },
+    "joint": {
+      "prior": "pref",
+      "items": [
+        [
+          "6.9",
+          "+",
+          "A"
+        ],
+        [
+          "D11",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "autonomy": {
+      "prior": "pref",
+      "items": [
+        [
+          "9.6",
+          "+",
+          "A"
+        ],
+        [
+          "9.7",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "social": {
+      "prior": "pref",
+      "anchored": true,
+      "items": [
+        [
+          "7.1",
+          "+",
+          "S"
+        ]
+      ]
+    },
+    "structure": {
+      "prior": "pref",
+      "anchored": true,
+      "items": [
+        [
+          "7.3",
+          "+",
+          "S"
+        ]
+      ]
+    },
+    "fam_inv": {
+      "prior": "pref",
+      "anchored": true,
+      "items": [
+        [
+          "9.4",
+          "+",
+          "S"
+        ]
+      ]
+    },
+    "money_handling": {
+      "prior": "cap",
+      "items": [
+        [
+          "8.5",
+          "+",
+          "A"
+        ],
+        [
+          "8.6",
+          "+",
+          "A"
+        ],
+        [
+          "8.7",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "money_style": {
+      "prior": "pref",
+      "anchored": true,
+      "items": [
+        [
+          "8.1",
+          "+",
+          "S"
+        ]
+      ]
+    },
+    "religiosity": {
+      "prior": "pref",
+      "items": [
+        [
+          "11.1",
+          "+",
+          "S"
+        ],
+        [
+          "11.2",
+          "+",
+          "S"
+        ],
+        [
+          "11.3",
+          "+",
+          "A"
+        ],
+        [
+          "11.4",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "practice": {
+      "prior": "pref",
+      "anchored": true,
+      "items": [
+        [
+          "11.2",
+          "+",
+          "S"
+        ]
+      ]
+    },
+    "privacy": {
+      "prior": "pref",
+      "items": [
+        [
+          "12.4",
+          "+",
+          "A"
+        ],
+        [
+          "12.5",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "honesty": {
+      "prior": "cap",
+      "items": [
+        [
+          "2.14",
+          "+",
+          "A"
+        ],
+        [
+          "2.15",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "ambition": {
+      "prior": "cap",
+      "items": [
+        [
+          "6.4",
+          "+",
+          "A"
+        ],
+        [
+          "6.5",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "finresp": {
+      "prior": "cap",
+      "items": [
+        [
+          "8.3",
+          "+",
+          "A"
+        ],
+        [
+          "8.4",
+          "R",
+          "A"
+        ]
+      ]
+    },
+    "famorient": {
+      "prior": "cap",
+      "items": [
+        [
+          "9.8",
+          "+",
+          "A"
+        ]
+      ]
+    },
+    "adventure": {
+      "prior": "cap",
+      "items": [
+        [
+          "7.6",
+          "+",
+          "A"
+        ]
+      ]
+    },
+    "respect": {
+      "prior": "cap",
+      "items": [
+        [
+          "12.6",
+          "+",
+          "A"
+        ]
+      ]
+    },
+    "active": {
+      "prior": "cap",
+      "items": [
+        [
+          "7.5",
+          "+",
+          "A"
+        ]
+      ]
+    }
+  },
+  "agreementOrder": [
+    "1.1",
+    "1.2",
+    "1.3",
+    "1.4",
+    "1.5",
+    "1.6",
+    "2.3",
+    "2.4",
+    "2.5",
+    "2.6",
+    "2.7",
+    "2.8",
+    "2.9",
+    "2.10",
+    "2.11",
+    "2.12",
+    "2.13",
+    "2.14",
+    "2.15",
+    "2.18",
+    "2.19",
+    "2.20",
+    "3.1",
+    "3.2",
+    "3.3",
+    "3.4",
+    "4.1",
+    "4.2",
+    "4.3",
+    "4.5",
+    "4.7",
+    "4.8",
+    "4.9",
+    "4.12",
+    "4.13",
+    "5.3",
+    "5.4",
+    "5.5",
+    "5.6",
+    "5.7",
+    "5.8",
+    "5.9",
+    "5.10",
+    "5.11",
+    "6.3",
+    "6.4",
+    "6.5",
+    "6.9",
+    "7.5",
+    "7.6",
+    "8.3",
+    "8.4",
+    "8.5",
+    "8.6",
+    "8.7",
+    "9.6",
+    "9.7",
+    "9.8",
+    "10.2",
+    "11.3",
+    "11.4",
+    "11.9",
+    "12.4",
+    "12.5",
+    "12.6",
+    "D1",
+    "D2",
+    "D4",
+    "D5",
+    "D8",
+    "D9",
+    "D10",
+    "D11",
+    "D12",
+    "D13"
+  ],
+  "attentionChecks": {
+    "6.1.attention": 0.5,
+    "14.1.attention": 0.5
+  },
+  "matrices": {
+    "children": {
+      "item": "9.2",
+      "codes": [
+        "definitely-yes",
+        "probably-yes",
+        "UNSURE",
+        "probably-no",
+        "definitely-no"
+      ],
+      "m": [
+        [
+          1,
+          1,
+          0.5,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0.5,
+          0.5,
+          0
+        ],
+        [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          0,
+          0.5,
+          0.5,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0.5,
+          1,
+          1
+        ]
+      ]
+    },
+    "support": {
+      "rowItem": "2.1",
+      "colItem": "2.2",
+      "rows": [
+        "comfort-reassurance-quickly",
+        "someone-to-listen-without-trying-to-fix-it",
+        "practical-solutions",
+        "space-first-then-conversation",
+        "mostly-to-process-it-myself"
+      ],
+      "cols": [
+        "offer-comfort-and-reassurance",
+        "listen-without-trying-to-fix-it",
+        "help-find-practical-solutions",
+        "give-them-space-then-talk",
+        "let-them-work-through-it-themselves"
+      ],
+      "m": [
+        [
+          1,
+          0.75,
+          0.25,
+          0,
+          0
+        ],
+        [
+          0.75,
+          1,
+          0.25,
+          0.5,
+          0.25
+        ],
+        [
+          0.25,
+          0.5,
+          1,
+          0.25,
+          0.25
+        ],
+        [
+          0,
+          0.5,
+          0.25,
+          1,
+          0.75
+        ],
+        [
+          0,
+          0.25,
+          0,
+          0.75,
+          1
+        ]
+      ]
+    },
+    "exclusivity": {
+      "item": "10.1",
+      "codes": [
+        "exclusive",
+        "exclusive-open-to-talking-about-it-later",
+        "open-to-non-exclusivity"
+      ],
+      "m": [
+        [
+          1,
+          0.5,
+          0
+        ],
+        [
+          0.5,
+          1,
+          0.5
+        ],
+        [
+          0,
+          0.5,
+          1
+        ]
+      ]
+    },
+    "career": {
+      "item": "6.6",
+      "codes": [
+        "mine-to-take-priority",
+        "theirs-to-take-priority",
+        "whichever-situation-fits-better",
+        "wed-decide-each-time"
+      ],
+      "m": [
+        [
+          0,
+          1,
+          0.5,
+          0.5
+        ],
+        [
+          1,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.5,
+          1,
+          1
+        ],
+        [
+          0.5,
+          0.5,
+          1,
+          1
+        ]
+      ]
+    },
+    "roles": {
+      "item": "6.7",
+      "codes": [
+        "mostly-traditional",
+        "based-on-each-persons-strengths-circumstances",
+        "as-equally-divided-as-possible"
+      ],
+      "m": [
+        [
+          1,
+          0.5,
+          0
+        ],
+        [
+          0.5,
+          1,
+          0.5
+        ],
+        [
+          0,
+          0.5,
+          1
+        ]
+      ]
+    },
+    "household": {
+      "item": "6.8",
+      "codes": [
+        "mostly-traditionally",
+        "by-each-persons-strengths-circumstances",
+        "as-equally-as-possible"
+      ],
+      "m": [
+        [
+          1,
+          0.5,
+          0
+        ],
+        [
+          0.5,
+          1,
+          0.5
+        ],
+        [
+          0,
+          0.5,
+          1
+        ]
+      ]
+    },
+    "living": {
+      "item": "9.10",
+      "codes": [
+        "on-our-own",
+        "near-my-or-their-family",
+        "with-family-joint-household"
+      ],
+      "m": [
+        [
+          1,
+          0.5,
+          0
+        ],
+        [
+          0.5,
+          1,
+          0.5
+        ],
+        [
+          0,
+          0.5,
+          1
+        ]
+      ]
+    },
+    "cohabiting": {
+      "item": "10.6",
+      "codes": [
+        "id-want-to",
+        "open-to-it",
+        "prefer-not",
+        "not-an-option-for-me"
+      ],
+      "m": [
+        [
+          1,
+          1,
+          0.5,
+          0
+        ],
+        [
+          1,
+          1,
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.5,
+          1,
+          1
+        ],
+        [
+          0,
+          0.5,
+          1,
+          1
+        ]
+      ]
+    },
+    "pets": {
+      "item": "7.7",
+      "codes": [
+        "love-them-i-have-or-want-pets",
+        "fine-with-them",
+        "prefer-not",
+        "cant-allergy-or-strong-preference"
+      ],
+      "m": [
+        [
+          1,
+          0.5,
+          0,
+          0
+        ],
+        [
+          0.5,
+          1,
+          0.5,
+          0.5
+        ],
+        [
+          0,
+          0.5,
+          1,
+          1
+        ],
+        [
+          0,
+          0.5,
+          1,
+          1
+        ]
+      ]
+    },
+    "beliefIdentity": {
+      "item": "11.6",
+      "codes": [
+        "religious",
+        "spiritual-but-not-religious",
+        "both-religious-and-spiritual",
+        "neither",
+        "unsure-or-questioning",
+        "prefer-to-self-describe"
+      ],
+      "m": [
+        [
+          1,
+          0,
+          0.5,
+          0,
+          0.5,
+          0.5
+        ],
+        [
+          0,
+          1,
+          0.5,
+          0,
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.5,
+          1,
+          0,
+          0.5,
+          0.5
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    "upbringing": {
+      "item": "11.10",
+      "codes": [
+        "within-my-tradition",
+        "exposed-to-both-parents-traditions",
+        "free-to-choose-for-themselves",
+        "without-religion"
+      ],
+      "m": [
+        [
+          1,
+          0.5,
+          0,
+          0
+        ],
+        [
+          0.5,
+          1,
+          0.5,
+          0
+        ],
+        [
+          0,
+          0.5,
+          1,
+          0.5
+        ],
+        [
+          0,
+          0,
+          0.5,
+          1
+        ]
+      ],
+      "withinWithinRequiresSameTradition": true
+    },
+    "intention": null
+  }
+}

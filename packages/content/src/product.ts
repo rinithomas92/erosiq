@@ -47,4 +47,4 @@ export type DimensionKey = (typeof DIMENSIONS)[number]['key'];
 
 /** Version stamps carried by every result (architecture: Configuration and versions). */
 export const QUESTIONNAIRE_VERSION_ID = '2.1';
-export const SCORING_VERSION_ID = '4.0.0';
+export const SCORING_VERSION_ID = '4.0.1';

@@ -1,0 +1,8 @@
+{
+  "$comment": "Fixed, human-written constraint copy (Math v4 §4.4: constraint and safety wording is never generated or rule-selected). Reviewed like code; checked by the banned-phrase lint.",
+  "PAIR-CAP-01": {
+    "where": "Report and Compatibility Map, next to the pair band, when EngineResult.pair.capNote is non-empty (docs/decisions.md D-040).",
+    "title": "Why your overall result shows Some alignment",
+    "text": "One thing marked as non-negotiable may not line up, so your overall result is held at Some alignment, even where other areas line up more. Whatever the overall picture, it's worth talking this one through together."
+  }
+}

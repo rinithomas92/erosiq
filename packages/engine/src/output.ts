@@ -79,12 +79,25 @@ export function score(a: ParticipantProfile, b: ParticipantProfile, cfg: Scoring
     const delta = ab.O - ba.O;
     const seDelta = Math.hypot(ab.seO as number, ba.seO as number);
     let band = display(cfg, I, seI, out.pairCutPoints);
-    const capped = all.some((c) => c.state === 'HARD');
-    if (capped) band = { lower: out.bands[0], upper: out.bands[0], probabilities: band.probabilities };
+    const uncapped = { lower: band.lower, upper: band.upper };
+    const hards = all.filter((c) => c.state === 'HARD');
+    const capped = hards.length > 0;
+    const capNote: string[] = [];
+    if (capped) {
+      band = { lower: out.bands[0], upper: out.bands[0], probabilities: band.probabilities };
+      // D-040: explain the cap wherever the owning dimension's band (or, for a limit with no shared
+      // dimension, the uncapped pair band) is higher than the capped band. Copy: PAIR-CAP-01.
+      for (const c of hards) {
+        const sd = (dimensions as Record<string, SharedDimension | undefined>)[c.dimension];
+        const refBand = sd?.band ? sd.band.upper : uncapped.upper;
+        if (out.bands.indexOf(refBand) > 0 && !capNote.includes(c.dimension)) capNote.push(c.dimension);
+      }
+      capNote.sort();
+    }
     const bal = out.balance;
     const ad = Math.abs(delta);
     const balance = ad < bal.small || ad <= bal.z * seDelta ? 'Balanced' : ad >= bal.large ? 'Notably uneven' : 'Somewhat uneven';
-    pair = { I, seI, delta, seDelta, band, capped, balance };
+    pair = { I, seI, delta, seDelta, band, uncapped, capped, capNote, balance };
   }
   const worst = Math.max(0, ...all.map((c) => STATE_RANK[c.state]));
   const constraintState = (Object.keys(STATE_RANK) as (keyof typeof STATE_RANK)[]).find((k) => STATE_RANK[k] === worst)!;

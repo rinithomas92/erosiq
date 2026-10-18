@@ -2,11 +2,11 @@
 // section 17 never reach scoring (Math v4 §4.4; architecture Controls "Safety items").
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../../content/generated/item-bank.v2.1.ts';
-import { SCORING_V4_0_0 } from '../../content/src/scoring.ts';
+import { LIVE_SCORING } from '../../content/src/scoring.ts';
 import { analyse, normalize, type ItemBank, type ParticipantSnapshot, type ScoringConfig, type StoredResponse } from '../src/index';
 
 // The Zod-validated content config must satisfy the engine's own config type.
-const cfg: ScoringConfig = SCORING_V4_0_0 as ScoringConfig;
+const cfg: ScoringConfig = LIVE_SCORING as ScoringConfig;
 const bank: ItemBank = new Map(ITEMS.map((i) => [i.id, i]));
 
 const r = (itemId: string, value: string | string[] | null, rowKey = '', code: StoredResponse['code'] = null): StoredResponse => ({ itemId, rowKey, value, code });
@@ -69,7 +69,7 @@ describe('analyse (architecture contract)', () => {
 
   it('scores two complete snapshots end to end', () => {
     const res = analyse({ a, b, config: cfg, itemBank: bank });
-    expect(res.scoringVersion).toBe('4.0.0');
+    expect(res.scoringVersion).toBe('4.0.1');
     expect(res.pair).not.toBeNull();
     expect(cfg.output.bands).toContain(res.pair!.band.lower);
     for (const d of ['INT', 'PSY', 'AFF', 'VAL', 'CON', 'SPI'] as const) expect(res.dimensions[d].band).not.toBeNull();

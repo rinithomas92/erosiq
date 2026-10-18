@@ -6,7 +6,8 @@
     ".": "./src/index.ts",
     "./item-bank": "./generated/item-bank.v2.1.ts",
     "./item-types": "./src/item-types.ts",
-    "./scoring": "./src/scoring.ts"
+    "./scoring": "./src/scoring.ts",
+    "./copy": "./src/copy.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

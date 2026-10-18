@@ -2,7 +2,7 @@
 // both engines read the same file, so this checks the config against the source-of-truth CSV.
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../generated/item-bank.v2.1.ts';
-import { SCORING_V4_0_0 as cfg } from '../src/scoring.ts';
+import { LIVE_SCORING as cfg, SCORING_V4_0_0, SCORING_V4_0_1 } from '../src/scoring.ts';
 import type { ItemDef } from '../src/item-types.ts';
 
 const byId = new Map<string, ItemDef>(ITEMS.map((i) => [i.id, i as ItemDef]));
@@ -12,9 +12,9 @@ const item = (id: string) => {
   return it;
 };
 
-describe('scoring config v4.0.0', () => {
+describe('scoring config (live: 4.0.1)', () => {
   it('validates against its schema and is stamped for questionnaire 2.1', () => {
-    expect(cfg.version).toBe('4.0.0');
+    expect(cfg.version).toBe('4.0.1');
     expect(cfg.questionnaireVersion).toBe('2.1');
   });
 
@@ -24,7 +24,8 @@ describe('scoring config v4.0.0', () => {
     expect(cfg.aggregation).toMatchObject({ lambda: 0.5, guardrailCoverage: 0.7, guardrailRho: 0.5, baseWeights: { core: 1, sec: 0.6, low: 0.3 } });
     expect(cfg.custom).toMatchObject({ rhoC: 0.5, piCap: 0.4 });
     expect(cfg.uncertainty.kappa).toBe(1.25);
-    expect(cfg.output.pairCutPoints).toEqual([0.786, 0.829]);
+    // D-033: oracle-calibrated random-pair p25/p75 (4.0.0 used the doc's 0.786/0.829).
+    expect(cfg.output.pairCutPoints).toEqual([0.768, 0.815]);
     expect(cfg.output.displayProbability).toBe(0.6);
     expect(cfg.output.balance).toEqual({ small: 0.05, large: 0.09, z: 1.28 });
     expect(cfg.constraints).toMatchObject({ scalarZ: 1.28, scalarCut: 0.35 });
@@ -74,5 +75,18 @@ describe('scoring config v4.0.0', () => {
     expect(item('6.1').rows?.find((r) => r.key === 'attention')?.attentionCheckExpects).toBe('Moderately');
     expect(item('14.1').rows?.find((r) => r.key === 'attention')?.attentionCheckExpects).toBe('Important');
     expect(cfg.attentionChecks).toEqual({ '6.1.attention': 0.5, '14.1.attention': 0.5 });
+  });
+
+  it('4.0.1 differs from the superseded 4.0.0 only in its version and pair cut-points (D-033)', () => {
+    const strip = (c: Record<string, unknown>) => {
+      const { version: _v, $comment: _c, ...rest } = c;
+      const output = { ...(rest.output as Record<string, unknown>) };
+      delete output.pairCutPoints;
+      delete output.$dimensionCutPointsSource;
+      delete output.$pairCutPointsSource;
+      return { ...rest, output };
+    };
+    expect(SCORING_V4_0_0.output.pairCutPoints).toEqual([0.786, 0.829]);
+    expect(strip(SCORING_V4_0_1)).toEqual(strip(SCORING_V4_0_0));
   });
 });

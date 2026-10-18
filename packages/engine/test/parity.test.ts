@@ -9,7 +9,7 @@ import { erfc, phi } from '../src/uncertainty';
 import type { ParticipantProfile, ScoringConfig } from '../src/types';
 
 const here = import.meta.dirname;
-const cfg = JSON.parse(readFileSync(path.join(here, '../../content/scoring/v4.0.0.json'), 'utf8')) as ScoringConfig;
+const cfg = JSON.parse(readFileSync(path.join(here, '../../content/scoring/v4.0.1.json'), 'utf8')) as ScoringConfig;
 const golden = JSON.parse(readFileSync(path.join(here, 'golden/vectors.json'), 'utf8')) as {
   scoringVersion: string;
   vectors: { name: string; a: ParticipantProfile; b: ParticipantProfile; expected: unknown }[];
