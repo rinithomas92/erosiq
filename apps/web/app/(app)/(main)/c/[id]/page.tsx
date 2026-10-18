@@ -91,7 +91,7 @@ export default async function ConnectionPage({ params }: Props) {
             <YourPart detail={c} name={name} />
           </div>
           <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-card border border-line bg-surface p-6">
-            <h2 className="text-title font-semibold">Where things are</h2>
+            <h2 className="font-display text-title font-medium">Where things are</h2>
             <Timeline steps={steps(c, name)} />
             <CancelConnection sessionId={c.id} />
           </aside>

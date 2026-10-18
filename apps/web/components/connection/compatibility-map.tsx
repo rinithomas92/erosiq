@@ -65,7 +65,7 @@ export function CompatibilityMap({ map, partnerName, sessionId }: { map: MapView
       </div>
 
       <section aria-labelledby="six" className="rounded-card border border-line bg-surface px-5 pt-3 pb-2 sm:px-7">
-        <h2 id="six" className="px-1 pt-3 text-title font-semibold">
+        <h2 id="six" className="px-1 pt-3 font-display text-title font-medium">
           Six dimensions
         </h2>
         <p className="px-1 pb-2 text-label text-muted">Same order, same style for every dimension. Select one to see what it measures.</p>

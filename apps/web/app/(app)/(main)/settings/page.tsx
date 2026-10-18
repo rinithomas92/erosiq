@@ -29,7 +29,7 @@ function Row({ title, detail, action }: { title: string; detail?: ReactNode; act
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="flex flex-col gap-2">
-      <h2 id={`${id}-h`} className="text-title font-semibold">
+      <h2 id={`${id}-h`} className="font-display text-title font-medium">
         {title}
       </h2>
       <div className="rounded-card border border-line bg-surface px-6">{children}</div>

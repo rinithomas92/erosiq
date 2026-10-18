@@ -17,7 +17,7 @@ const config: NextConfig = {
   transpilePackages: ['@erosiq/content', '@erosiq/engine'],
   serverExternalPackages: ['@react-pdf/renderer'],
   // The PDF route reads the brand font files at runtime (D-068).
-  outputFileTracingIncludes: { '/api/reports/[sessionId]/pdf': ['./node_modules/@fontsource/newsreader/files/*.woff', './node_modules/@fontsource/source-sans-3/files/*.woff'] },
+  outputFileTracingIncludes: { '/api/reports/[sessionId]/pdf': ['./node_modules/@fontsource/newsreader/files/*.woff', './node_modules/@fontsource/plus-jakarta-sans/files/*.woff'] },
   // TODO(Milestone 3+): enable typedRoutes once /auth, /home and the other app routes exist.
   typedRoutes: false,
   async headers() {

@@ -24,7 +24,7 @@ export default async function AdminPage() {
         <h1 className="font-display text-h1 font-normal">Admin</h1>
 
         <section aria-labelledby="beta" className="flex flex-col gap-3">
-          <h2 id="beta" className="text-title font-semibold">
+          <h2 id="beta" className="font-display text-title font-medium">
             Beta metrics (last 30 days)
           </h2>
           <table className="w-full text-left text-label">
@@ -52,7 +52,7 @@ export default async function AdminPage() {
         </section>
 
         <section aria-labelledby="funnel" className="flex flex-col gap-3">
-          <h2 id="funnel" className="text-title font-semibold">
+          <h2 id="funnel" className="font-display text-title font-medium">
             Funnel events (last 30 days)
           </h2>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -75,7 +75,7 @@ export default async function AdminPage() {
         </section>
 
         <section aria-labelledby="versions" className="flex flex-col gap-3">
-          <h2 id="versions" className="text-title font-semibold">
+          <h2 id="versions" className="font-display text-title font-medium">
             Scoring versions
           </h2>
           <ul className="flex flex-col gap-1 text-label">
@@ -89,7 +89,7 @@ export default async function AdminPage() {
         </section>
 
         <section aria-labelledby="quality" className="flex flex-col gap-3">
-          <h2 id="quality" className="text-title font-semibold">
+          <h2 id="quality" className="font-display text-title font-medium">
             Data quality (last {v.quality.days} days)
           </h2>
           <ul className="grid gap-2 text-label sm:grid-cols-2 lg:grid-cols-3">
@@ -109,7 +109,7 @@ export default async function AdminPage() {
 
         {v.role === 'admin' && (
           <section aria-labelledby="regen" className="flex flex-col gap-3">
-            <h2 id="regen" className="text-title font-semibold">
+            <h2 id="regen" className="font-display text-title font-medium">
               Regenerate a report
             </h2>
             <p className="text-label text-muted">Rebuilds both people’s reports from the frozen result with the current copy version. Nothing is re-scored.</p>
@@ -118,7 +118,7 @@ export default async function AdminPage() {
         )}
 
         <section aria-labelledby="audit" className="flex flex-col gap-3">
-          <h2 id="audit" className="text-title font-semibold">
+          <h2 id="audit" className="font-display text-title font-medium">
             Recent audit entries
           </h2>
           <ul className="flex flex-col gap-1 font-mono text-small">

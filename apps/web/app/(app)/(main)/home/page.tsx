@@ -35,7 +35,7 @@ export default async function HomePage() {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
       <section aria-labelledby="connections" className="flex min-w-0 flex-col gap-3">
         <h1 className="animate-fade-up font-display text-h1 font-normal">Hi {profile.firstName}</h1>
-        <h2 id="connections" className="text-title font-semibold">
+        <h2 id="connections" className="font-display text-title font-medium">
           Your connections
         </h2>
         {connections.length ? (
@@ -67,7 +67,7 @@ export default async function HomePage() {
         <Updates items={updates} />
         <section aria-labelledby="my-assessment" className="flex flex-col gap-3 rounded-card border border-line bg-surface p-6">
           <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">My assessment</p>
-          <h2 id="my-assessment" className="flex items-center gap-2 text-title font-semibold">
+          <h2 id="my-assessment" className="flex items-center gap-2 font-display text-title font-medium">
             <card.Icon aria-hidden className="size-5" strokeWidth={1.8} />
             {card.title}
           </h2>

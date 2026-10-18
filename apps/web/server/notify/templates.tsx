@@ -5,7 +5,7 @@ import { Body, Button, Container, Head, Heading, Html, Preview, Section, Text, r
 // tracking. Content rules (Notifications): a neutral line and a safe deep link; never a score or an answer.
 
 const C = { plum: '#48283F', ivory: '#FAF6F3', surface: '#FFFDFB', muted: '#634E5B', line: '#E6D6D3' };
-const font = "'Source Sans 3', 'Segoe UI', system-ui, -apple-system, sans-serif";
+const font = "'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif";
 
 function Shell({ preview, children }: { preview: string; children: React.ReactNode }) {
   return (

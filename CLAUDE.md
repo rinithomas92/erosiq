@@ -71,11 +71,13 @@ docs/decisions.md    every ambiguity we resolved, with doc refs
 - Zod strict schema on every action input. Secrets never in git; `.env.example` documents every variable.
 
 ## Design rules (Branding Specifics)
-- Tokens are copied verbatim from the doc's CSS (light + dark) into the Tailwind 4 theme. Never eyeball hexes.
-- Dark floor `#1C1219`; Deep Plum is never a background. Dark primary = Lifted Rose `#D998A9` with `#321C2C` label.
+- Light tokens are copied verbatim from the doc's CSS; dark neutrals are the warm near-black set in D-082. Never eyeball hexes.
+- Dark floor `#161214`; Deep Plum is never a background. Dark primary = Lifted Rose `#D998A9` with `#321C2C` label.
+  In dark mode rose is only the one primary button, selected answers, progress and the logo mark; everything else is neutral.
 - Theme follows the device; Settings has System / Light / Dark. Reports and PDFs are always light.
-- Fonts via next/font: Newsreader 400/500 (display, questions 28–32px), Source Sans 3 400/600/700 (UI; body 17px,
-  report 18px/1.6, labels 15px, min 14px), tabular numerals for scores. Widths: 1200 app, 680 question, 70ch report.
+- Fonts via next/font (D-082): Newsreader (display 40–64px, questions 28–32px, card/section titles 500 at 24px; optical
+  sizes; italic for at most one accent word per screen) and Plus Jakarta Sans 400–700 (UI; body 16px, report 17px/1.7,
+  labels 14px, min 14px), tabular numerals for scores. Headings 40px and up: letter-spacing -0.01em. Widths: 1200 app, 680 question, 70ch report.
 - Header: horizontal lockup at 40px, swaps to the dark file in dark mode. Logo files in `apps/web/public/brand/`
   are the approved SVGs; never redraw, recolour, stretch, shadow, outline or place the dark file on light.
 - One Plum primary button per view. Burgundy only on the Map upsell card and Unlock page; never on Plum.

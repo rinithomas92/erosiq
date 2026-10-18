@@ -35,7 +35,7 @@ export function CustomQuestionsCard({ initial }: { initial: CustomQuestionView[]
   return (
     <section aria-labelledby="custom" className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5 sm:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="custom" className="text-title font-semibold">
+        <h2 id="custom" className="font-display text-title font-medium">
           Your own questions (optional)
         </h2>
         <span className="text-label text-muted tabular">

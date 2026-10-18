@@ -90,7 +90,7 @@ export function UnlockPanel({ sessionId, partnerName, price, mode, initiallyUnlo
     const done = phase === 'unlocked';
     return (
       <section aria-live="polite" className="flex max-w-[640px] flex-col items-start gap-4 rounded-card border border-line bg-surface p-7 sm:p-9">
-        <span aria-hidden className="grid size-16 place-items-center rounded-full bg-mark text-page">
+        <span aria-hidden className="grid size-16 place-items-center rounded-full bg-mark text-page dark:bg-fg">
           <Check className="size-8" strokeWidth={2.4} />
         </span>
         <h1 className="font-display text-h1 font-normal">{done ? 'Reports unlocked for both of you' : 'Confirming your payment'}</h1>
@@ -116,7 +116,7 @@ export function UnlockPanel({ sessionId, partnerName, price, mode, initiallyUnlo
   return (
     <div className="flex flex-wrap items-start gap-7">
       <section aria-labelledby="w" className="min-w-0 flex-[999_1_480px] rounded-card border border-line bg-surface p-6 sm:p-8">
-        <h2 id="w" className="mb-2 text-title font-semibold">
+        <h2 id="w" className="mb-2 font-display text-title font-medium">
           What each of you gets
         </h2>
         <ul className="flex flex-col gap-2">
@@ -139,7 +139,7 @@ export function UnlockPanel({ sessionId, partnerName, price, mode, initiallyUnlo
         <p className="mt-3 text-label text-muted">Your report is written for you; {partnerName}’s is written for {partnerName}. Neither of you can open the other’s.</p>
       </section>
       <section aria-labelledby="o" className="flex min-w-0 flex-[1_1_360px] flex-col gap-4 rounded-card border-2 border-premium bg-surface p-6 sm:p-8">
-        <h2 id="o" className="text-title font-semibold">
+        <h2 id="o" className="font-display text-title font-medium">
           Order summary
         </h2>
         <div>

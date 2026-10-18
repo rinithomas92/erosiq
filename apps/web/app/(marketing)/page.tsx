@@ -110,7 +110,7 @@ export default function LandingPage() {
                 <span aria-hidden className="tabular grid size-9 place-items-center rounded-full border-[1.5px] border-fg text-label font-bold">
                   {i + 1}
                 </span>
-                <h3 className="text-title font-semibold">{s.title}</h3>
+                <h3 className="font-display text-title font-medium">{s.title}</h3>
                 <p className="text-muted">{s.body}</p>
               </li>
             ))}
@@ -128,7 +128,7 @@ export default function LandingPage() {
                 0{i + 1}
               </span>
               <div className="flex flex-col gap-1">
-                <h3 className="text-title font-semibold">{d.name}</h3>
+                <h3 className="font-display text-title font-medium">{d.name}</h3>
                 <p className="text-muted">{DIM_BLURBS[d.key]}</p>
               </div>
             </li>

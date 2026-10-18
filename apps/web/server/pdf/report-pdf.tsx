@@ -6,7 +6,7 @@ import type { ReportView } from '@/server/loaders/report';
 
 // The report as a PDF (technical architecture - mvp.md, "PDF"): the same sections and copy as the page,
 // always light, with version stamps and "descriptive, not predictive" in the footer. Streamed, never stored.
-// Fonts: Newsreader 400/500 and Source Sans 3 400/600/700 from Fontsource (Branding: Typography; D-068).
+// Fonts: Newsreader 400/500 and Plus Jakarta Sans 400/600/700 from Fontsource (D-068, D-082).
 
 // A plain path, not require.resolve: the bundler would otherwise try to bundle every font file. The files are
 // shipped with the PDF route through outputFileTracingIncludes (next.config.ts).
@@ -19,11 +19,11 @@ Font.register({
   ],
 });
 Font.register({
-  family: 'Source Sans 3',
+  family: 'Plus Jakarta Sans',
   fonts: [
-    { src: file('source-sans-3', 'source-sans-3-latin-400-normal'), fontWeight: 400 },
-    { src: file('source-sans-3', 'source-sans-3-latin-600-normal'), fontWeight: 600 },
-    { src: file('source-sans-3', 'source-sans-3-latin-700-normal'), fontWeight: 700 },
+    { src: file('plus-jakarta-sans', 'plus-jakarta-sans-latin-400-normal'), fontWeight: 400 },
+    { src: file('plus-jakarta-sans', 'plus-jakarta-sans-latin-600-normal'), fontWeight: 600 },
+    { src: file('plus-jakarta-sans', 'plus-jakarta-sans-latin-700-normal'), fontWeight: 700 },
   ],
 });
 Font.registerHyphenationCallback((w) => [w]);
@@ -34,11 +34,11 @@ const TINT = '#F3E6E2';
 
 const A4_HEIGHT = 841.89;
 const s = StyleSheet.create({
-  page: { backgroundColor: '#FFFDFB', color: PLUM, paddingTop: 48, paddingBottom: 84, paddingHorizontal: 56, fontFamily: 'Source Sans 3', fontSize: 11, lineHeight: 1.55 },
-  eyebrow: { fontSize: 8, letterSpacing: 1, color: MUTED, fontFamily: 'Source Sans 3', fontWeight: 700, marginBottom: 6 },
+  page: { backgroundColor: '#FFFDFB', color: PLUM, paddingTop: 48, paddingBottom: 84, paddingHorizontal: 56, fontFamily: 'Plus Jakarta Sans', fontSize: 11, lineHeight: 1.55 },
+  eyebrow: { fontSize: 8, letterSpacing: 1, color: MUTED, fontFamily: 'Plus Jakarta Sans', fontWeight: 700, marginBottom: 6 },
   h1: { fontFamily: 'Newsreader', fontSize: 28, lineHeight: 1.2, marginBottom: 8 },
   h2: { fontFamily: 'Newsreader', fontSize: 18, lineHeight: 1.3, marginTop: 18, marginBottom: 6 },
-  h3: { fontFamily: 'Source Sans 3', fontWeight: 700, fontSize: 11, marginTop: 8, marginBottom: 2 },
+  h3: { fontFamily: 'Plus Jakarta Sans', fontWeight: 700, fontSize: 11, marginTop: 8, marginBottom: 2 },
   muted: { color: MUTED, fontSize: 9 },
   p: { marginBottom: 6 },
   panel: { backgroundColor: TINT, borderWidth: 1.5, borderColor: PLUM, borderRadius: 8, padding: 10, marginBottom: 6 },

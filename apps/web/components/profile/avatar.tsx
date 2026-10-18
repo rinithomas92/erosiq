@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 const TILES: Record<string, string> = {
   'avatar-01': 'bg-blush text-fg',
   'avatar-02': 'bg-tint text-fg',
-  'avatar-03': 'bg-sel text-on-sel',
+  'avatar-03': 'bg-sel text-on-sel dark:bg-blush dark:text-fg',
   'avatar-04': 'bg-insight text-on-insight',
   'avatar-05': 'bg-surface text-fg border border-ctl',
 };

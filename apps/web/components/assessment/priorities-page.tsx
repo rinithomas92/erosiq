@@ -79,7 +79,7 @@ export function PrioritiesPage() {
       </section>
 
       <section aria-labelledby="review" className="flex flex-col gap-5 rounded-card border border-line bg-surface p-5 sm:p-7">
-        <h2 id="review" className="text-title font-semibold">
+        <h2 id="review" className="font-display text-title font-medium">
           {q152.text}
         </h2>
         {hasNonNegotiable(answers) && (

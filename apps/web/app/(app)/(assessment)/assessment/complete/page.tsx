@@ -15,7 +15,7 @@ export default async function AssessmentCompletePage() {
   if (s.status !== 'COMPLETED') redirect('/assessment');
   return (
     <main id="main" className="mx-auto flex max-w-[720px] flex-col items-start gap-5 px-4 py-14 sm:px-8 sm:py-20">
-      <span aria-hidden className="grid size-[72px] place-items-center rounded-full bg-mark text-page">
+      <span aria-hidden className="grid size-[72px] place-items-center rounded-full bg-mark text-page dark:bg-fg">
         <Check className="size-8" strokeWidth={2.4} />
       </span>
       <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">All 8 parts complete</p>

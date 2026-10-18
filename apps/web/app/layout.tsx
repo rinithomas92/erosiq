@@ -1,22 +1,22 @@
 import type { Metadata, Viewport } from 'next';
-import { Newsreader, Source_Sans_3 } from 'next/font/google';
+import { Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/theme/theme-provider';
 import './globals.css';
 
-// Branding: Typography. Newsreader 400/500 for display and questions; Source Sans 3 400/600/700 for UI.
+// Typography (D-082): Newsreader (variable, optical sizes, with italic) for display and questions; Plus Jakarta
+// Sans (variable weight) for UI. Self-hosted by next/font, with metric-matched fallbacks so nothing shifts.
 const newsreader = Newsreader({
-  subsets: ['latin'],
-  weight: ['400', '500'],
+  subsets: ['latin', 'latin-ext'],
   style: ['normal', 'italic'],
-  variable: '--font-newsreader',
+  axes: ['opsz'],
+  variable: '--font-display',
   display: 'swap',
 });
-const sourceSans = Source_Sans_3({
-  subsets: ['latin'],
-  weight: ['400', '600', '700'],
-  variable: '--font-source-sans',
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-ui',
   display: 'swap',
 });
 
@@ -37,7 +37,7 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#FAF6F3' },
-    { media: '(prefers-color-scheme: dark)', color: '#1C1219' },
+    { media: '(prefers-color-scheme: dark)', color: '#161214' },
   ],
 };
 
@@ -45,7 +45,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
-    <html lang="en-IN" suppressHydrationWarning className={`${newsreader.variable} ${sourceSans.variable}`}>
+    <html lang="en-IN" suppressHydrationWarning className={`${newsreader.variable} ${jakarta.variable}`}>
       <body className="min-h-dvh">
         <ThemeProvider nonce={nonce}>{children}</ThemeProvider>
       </body>

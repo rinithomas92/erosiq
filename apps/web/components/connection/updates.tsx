@@ -39,7 +39,7 @@ export function Updates({ items }: { items: Update[] }) {
       <ul className="flex flex-col gap-2">
         {items.map((u) => (
           <li key={u.id} className="flex items-start gap-2 text-label">
-            <span aria-hidden className={`mt-2 size-2 shrink-0 rounded-full ${u.unread ? 'bg-mark' : 'bg-transparent'}`} />
+            <span aria-hidden className={`mt-2 size-2 shrink-0 rounded-full ${u.unread ? 'bg-mark dark:bg-fg' : 'bg-transparent'}`} />
             {u.unread && <span className="sr-only">New: </span>}
             {u.href ? (
               <Link href={u.href} className="underline">

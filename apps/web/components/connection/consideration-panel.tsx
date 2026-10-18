@@ -25,7 +25,7 @@ export function ConsiderationPanel({
     >
       <TriangleAlert aria-hidden className="mt-0.5 size-7 shrink-0" strokeWidth={1.8} />
       <div className="flex flex-col gap-2.5">
-        <h3 className="text-title font-semibold">{title}</h3>
+        <h3 className="font-display text-title font-medium">{title}</h3>
         <div className="text-base">{children}</div>
         {footnote && <p className="text-label text-muted">{footnote}</p>}
       </div>

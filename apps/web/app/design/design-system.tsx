@@ -51,7 +51,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
   return (
     <section className="flex flex-col gap-4 border-t border-line pt-6">
       <div>
-        <h2 className="text-title font-semibold">{title}</h2>
+        <h2 className="font-display text-title font-medium">{title}</h2>
         {note && <p className="text-label text-muted">{note}</p>}
       </div>
       {children}
@@ -118,7 +118,7 @@ function Panel({ mode }: { mode: 'light' | 'dark' }) {
           </div>
         </Section>
 
-        <Section title="Typography" note="Newsreader for display and questions; Source Sans 3 for UI; tabular numerals for figures.">
+        <Section title="Typography" note="Newsreader for display and questions; Plus Jakarta Sans for UI; tabular numerals for figures.">
           <p className="font-display text-hero font-normal tracking-[-0.02em]">Together.</p>
           <p className="font-display text-question font-normal">I need conversations that go beyond small talk.</p>
           <p className="text-report">Report text is 18px at 1.6 line height, held to about seventy characters a line for calm reading.</p>

@@ -3,7 +3,8 @@
 /*
  * ErosIQ design tokens.
  * Source: ../important documents/ErosIQ — Branding Specifics.pdf, "CSS tokens, ready to paste" (p.8).
- * The two token blocks below are copied verbatim from the doc. `--sel-border` is the only addition:
+ * The light block is copied verbatim from the doc. The dark neutrals were retuned to a warm near-black
+ * (bg, surface, tint, blush, line, muted, ctl, sel-bg; docs/decisions.md D-082). `--sel-border` is the only addition:
  * the doc's Theme roles table (p.6) defines "Selected border" (#48283F / #D998A9) but the paste-ready
  * CSS omits it (docs/decisions.md D-007).
  */
@@ -14,7 +15,7 @@
   color-scheme: light;
 }
 .dark {
-  --bg:#1C1219;--surface:#251820;--tint:#30212B;--blush:#3D2B37;--text:#F4ECE8;--ink:#F4ECE8;--muted:#CDB9BE;--line:#3D2B37;--ctl:#86697A;--action:#D998A9;--on-action:#321C2C;--sel-bg:#4A2E3D;--sel-fg:#F4ECE8;--mark:#D998A9;--premium:#D47A90;--on-premium:#321C2C;--insight:#263029;--on-insight:#F4ECE8;--err:#F0A58F;--prog:#D998A9;
+  --bg:#161214;--surface:#1F1A1D;--tint:#282225;--blush:#342C30;--text:#F4ECE8;--ink:#F4ECE8;--muted:#BDB3B7;--line:#342C30;--ctl:#85797F;--action:#D998A9;--on-action:#321C2C;--sel-bg:#3B2A33;--sel-fg:#F4ECE8;--mark:#D998A9;--premium:#D47A90;--on-premium:#321C2C;--insight:#263029;--on-insight:#F4ECE8;--err:#F0A58F;--prog:#D998A9;
   --sel-border:#D998A9;
   color-scheme: dark;
 }
@@ -45,32 +46,35 @@
   --color-brand-sage: #849c8a;
   --color-brand-ink: #321c2c;
   --color-brand-lifted-rose: #d998a9;
-  --color-brand-night: #1c1219;
+  --color-brand-night: #161214;
 
   /* Type scale: nothing below 14px (Branding: Typography). */
   --text-*: initial;
   --text-small: 14px;
   --text-small--line-height: 1.45;
-  --text-label: 15px;
+  --text-label: 14px;
   --text-label--line-height: 1.4;
-  --text-base: 17px;
+  --text-base: 16px;
   --text-base--line-height: 1.5;
-  --text-report: 18px;
-  --text-report--line-height: 1.6;
+  --text-report: 17px;
+  --text-report--line-height: 1.7;
   --text-lead: 20px;
   --text-lead--line-height: 1.45;
-  --text-title: 21px;
-  --text-title--line-height: 1.3;
+  --text-title: 24px;
+  --text-title--line-height: 1.25;
   --text-h3: 24px;
   --text-h3--line-height: 1.25;
   --text-h2: 30px;
   --text-h2--line-height: 1.15;
   --text-h1: 40px;
   --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.01em;
   --text-display: 48px;
   --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.01em;
   --text-hero: 64px;
   --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -0.01em;
   --text-question: clamp(28px, 2.2vw + 20px, 32px);
   --text-question--line-height: 1.2;
 
@@ -125,8 +129,8 @@
   --color-err: var(--err);
   --color-prog: var(--prog);
 
-  --font-display: var(--font-newsreader), Georgia, serif;
-  --font-sans: var(--font-source-sans), system-ui, sans-serif;
+  /* --font-display (Newsreader) and --font-ui (Plus Jakarta Sans) come from next/font in app/layout.tsx. */
+  --font-sans: var(--font-ui), system-ui, sans-serif;
 }
 
 @layer base {
@@ -138,7 +142,7 @@
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -168,6 +172,12 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Not a theme key: a theme --font-display would emit a :root variable that refers to itself. */
+@utility font-display {
+  font-family: var(--font-display), Georgia, serif;
+  font-optical-sizing: auto;
 }
 
 /* Respect reduced motion fully. */

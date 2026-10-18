@@ -14,7 +14,7 @@ import { CustomQuestionsCard } from './custom-questions';
 function Card({ id, title, intro, children }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5 sm:p-7">
-      <h2 id={id} className="text-title font-semibold">
+      <h2 id={id} className="font-display text-title font-medium">
         {title}
       </h2>
       {intro && <div className="text-label text-muted">{intro}</div>}

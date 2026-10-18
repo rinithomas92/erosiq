@@ -81,11 +81,11 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
                 ) : (
                   <div key={`${b.id}-${i}`} className="flex flex-col gap-1">
                     {b.dimension && (
-                      <h3 className="mt-2 text-title font-semibold">
+                      <h3 className="mt-2 font-display text-title font-medium">
                         {b.dimension.name} <span className="text-label font-normal text-muted">· {b.dimension.band}</span>
                       </h3>
                     )}
-                    {b.title && s.blocks.length > 1 && b.title !== s.title && <h3 className="text-title font-semibold">{b.title}</h3>}
+                    {b.title && s.blocks.length > 1 && b.title !== s.title && <h3 className="font-display text-title font-medium">{b.title}</h3>}
                     <p className={b.id === 'DIM-LOW-CONFIDENCE' ? 'text-label text-muted' : undefined}>{b.text}</p>
                   </div>
                 ),

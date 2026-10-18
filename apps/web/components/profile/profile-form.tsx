@@ -119,7 +119,7 @@ export function ProfileForm({ defaults, mode }: { defaults: ProfileDefaults; mod
         </div>
 
         <section aria-labelledby={ids.avatars} className="flex flex-col gap-3">
-          <h2 id={ids.avatars} className="text-title font-semibold">Profile picture</h2>
+          <h2 id={ids.avatars} className="font-display text-title font-medium">Profile picture</h2>
           <p className="text-muted">Pick a colour for your initials. You can change this later.</p>
           <div role="radiogroup" aria-labelledby={ids.avatars} className="flex flex-wrap gap-3">
             {AVATAR_KEYS.map((k, i) => {

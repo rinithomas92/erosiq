@@ -268,7 +268,7 @@ export function YourPart({ detail, name }: { detail: ConnectionDetail; name: str
   return (
     <div className="flex flex-col gap-6">
       <section className={card} aria-labelledby="mine">
-        <h2 id="mine" className="text-title font-semibold">
+        <h2 id="mine" className="font-display text-title font-medium">
           Your assessment
         </h2>
         {part.assessment === 'submitted' ? (
@@ -292,7 +292,7 @@ export function YourPart({ detail, name }: { detail: ConnectionDetail; name: str
       </section>
 
       <section className={card} aria-labelledby="ctx">
-        <h2 id="ctx" className="text-title font-semibold">
+        <h2 id="ctx" className="font-display text-title font-medium">
           About this connection
         </h2>
         <p className="text-label text-muted">Only you see these answers. They’re never shown to {name} and never scored.</p>
@@ -301,7 +301,7 @@ export function YourPart({ detail, name }: { detail: ConnectionDetail; name: str
 
       {theirs.length > 0 && (
         <section className={card} aria-labelledby="theirs">
-          <h2 id="theirs" className="text-title font-semibold">
+          <h2 id="theirs" className="font-display text-title font-medium">
             {name}’s questions for you
           </h2>
           <p className="text-label text-muted">{CUSTOM_ANSWERER_DISCLOSURE.replace('{name}', name)}</p>

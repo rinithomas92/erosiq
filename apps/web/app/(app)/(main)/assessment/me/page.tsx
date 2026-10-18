@@ -49,7 +49,7 @@ export default async function MyAssessmentPage() {
 
       <div className="flex flex-wrap items-start gap-7">
         <section aria-labelledby="parts" className="min-w-0 flex-[999_1_520px] rounded-card border border-line bg-surface p-6 sm:p-8">
-          <h2 id="parts" className="mb-1 text-title font-semibold">
+          <h2 id="parts" className="mb-1 font-display text-title font-medium">
             {s.current ? `Current version ${s.current.versionNo} · updated ${date(s.current.submittedAt)}` : `Version ${s.draft!.versionNo} · in progress`}
           </h2>
           <p className="mb-2 text-label text-muted">
@@ -71,7 +71,7 @@ export default async function MyAssessmentPage() {
         </section>
 
         <section aria-labelledby="vh" className="flex min-w-0 flex-[1_1_360px] flex-col gap-3 rounded-card border border-line bg-surface p-6 sm:p-8">
-          <h2 id="vh" className="text-title font-semibold">
+          <h2 id="vh" className="font-display text-title font-medium">
             Version history
           </h2>
           <div className="overflow-x-auto">

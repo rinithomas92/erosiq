@@ -114,7 +114,7 @@ export function SectionComplete({ slug }: { slug: PartSlug }) {
   return (
     <AssessmentFrame part={slug}>
       <div className="flex flex-col gap-5 lg:pt-10">
-        <span aria-hidden className="grid size-16 place-items-center rounded-full bg-mark text-page">
+        <span aria-hidden className="grid size-16 place-items-center rounded-full bg-mark text-page dark:bg-fg">
           <Check className="size-[30px]" strokeWidth={2.4} />
         </span>
         <p className={eyebrow}>{i < DIMENSION_PARTS.length ? `Section ${i + 1} of ${DIMENSION_PARTS.length} complete` : `Part ${i + 1} of ${PARTS.length} complete`}</p>

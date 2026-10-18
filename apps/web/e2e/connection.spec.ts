@@ -103,7 +103,7 @@ test('invite, accept, both finish, both see the map', async ({ browser }, info) 
     // The brand fonts are embedded, not a built-in fallback (D-068).
     const fonts = (await pdf.body()).toString('latin1').match(/\/BaseFont \/\w+\+[\w-]+/g) ?? [];
     expect(fonts.some((f) => f.includes('Newsreader'))).toBe(true);
-    expect(fonts.some((f) => f.includes('SourceSans3'))).toBe(true);
+    expect(fonts.some((f) => f.includes('PlusJakartaSans'))).toBe(true);
   }
   await expectNoAxeViolations(invitee, 'report');
   await shot(invitee, 'report');
