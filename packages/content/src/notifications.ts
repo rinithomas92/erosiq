@@ -1,0 +1,14 @@
+// Notification copy (technical architecture - mvp.md, Notifications, PRD §23): fixed kinds, neutral wording,
+// no score or private detail. {name} is the other person's first name.
+
+export const NOTIFICATIONS = {
+  request_received: { text: '{name} wants to compare compatibility with you.', email: { subject: 'Someone wants to compare with you on ErosIQ', line: '{name} sent you a request on ErosIQ.' } },
+  partner_joined: { text: '{name} joined your connection.', email: null },
+  map_ready: { text: 'Your Compatibility Map with {name} is ready.', email: { subject: 'Your Compatibility Map is ready', line: 'Your shared Compatibility Map is ready to view.' } },
+  reports_unlocked: { text: 'Your personalised report with {name} is ready to read.', email: { subject: 'Your ErosIQ report is ready', line: 'Your personalised report is ready to read.' } },
+  payment_refunded: { text: 'A second payment for the same reports was refunded automatically.', email: { subject: 'Your duplicate payment was refunded', line: 'Your reports were already unlocked, so your second payment was refunded automatically.' } },
+  connection_ended: { text: 'A connection is no longer available.', email: null },
+  erasure_notice: { text: 'Your account will be deleted in 48 hours because it hasn’t been used for a year.', email: { subject: 'Your ErosIQ account will be deleted in 48 hours', line: 'Your account hasn’t been used for a year, so it will be deleted in 48 hours. Sign in before then to keep it.' } },
+} as const;
+
+export type NotificationKind = keyof typeof NOTIFICATIONS;

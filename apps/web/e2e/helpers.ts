@@ -57,3 +57,61 @@ export async function expectNoAxeViolations(page: Page, where: string) {
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(r.violations.map((v) => `${where} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 2).join(' | ')}`)).toEqual([]);
 }
+
+/** Answers every radio group on the screen with its third option (or last), or ticks the first checkbox. */
+export async function answerScreen(page: Page) {
+  const groups = page.locator('main [role="radiogroup"]');
+  const n = await groups.count();
+  if (n > 0) {
+    for (let g = 0; g < n; g++) {
+      const radios = groups.nth(g).getByRole('radio');
+      await radios.nth(Math.min(2, (await radios.count()) - 1)).click();
+    }
+    return;
+  }
+  await page.locator('main').getByRole('checkbox').first().click();
+}
+
+/** Answers one part's questions until its Section complete (or Needs) page. */
+export async function answerPart(page: Page, slug: string, onFirst?: () => Promise<void>) {
+  for (let i = 1; i < 80; i++) {
+    await expect(page).toHaveURL(new RegExp(`/assessment/${slug}/(\\d+|done|boundaries)$`));
+    if (/\/(done|boundaries)$/.test(page.url())) return;
+    if (i === 1 && onFirst) await onFirst();
+    await answerScreen(page);
+    const before = page.url();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await page.waitForURL((u) => u.toString() !== before);
+  }
+  throw new Error(`${slug}: too many questions`);
+}
+
+export const PARTS = ['intellectual', 'psychological', 'intimacy', 'values', 'conflict', 'spiritual', 'needs'] as const;
+
+/** Waits until every queued answer has been saved (a full page load drops anything unsaved). */
+export async function waitSaved(page: Page) {
+  await expect(page.getByRole('status').filter({ hasText: /^Saved$/ })).toBeVisible();
+}
+
+/** Completes and submits the whole assessment from wherever the person is. */
+export async function completeAssessment(page: Page) {
+  await page.goto('/assessment');
+  await page.getByRole('button', { name: /^(Begin|Continue where you left off)$/ }).click();
+  await expect(page).toHaveURL(/\/assessment\/\w+$/);
+  for (const slug of PARTS) {
+    if (!page.url().endsWith('/assessment')) await waitSaved(page);
+    await page.goto(`/assessment/${slug}`);
+    if (slug === 'intimacy') await page.getByRole('link', { name: 'I’m ready' }).click();
+    else await page.getByRole('link', { name: /^(Start|Continue) section$/ }).click();
+    await answerPart(page, slug);
+  }
+  const qualities = page.locator('section[aria-labelledby="qualities"] [role="radiogroup"]');
+  for (let i = 0; i < (await qualities.count()); i++) await qualities.nth(i).getByRole('radio').nth(2).click();
+  await page.getByRole('link', { name: 'Save and continue' }).click();
+  await expect(page).toHaveURL(/\/assessment\/priorities$/);
+  const ratings = page.getByRole('region', { name: 'How much should each area count in your results?' }).getByRole('radiogroup');
+  for (let i = 0; i < 7; i++) await ratings.nth(i).getByRole('radio', { name: 'Important', exact: true }).click();
+  await page.getByRole('radio', { name: 'Still accurate' }).click();
+  await page.getByRole('button', { name: 'Finish assessment' }).click();
+  await expect(page).toHaveURL(/\/assessment\/complete$/);
+}

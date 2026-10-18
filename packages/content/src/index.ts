@@ -6,3 +6,5 @@ export * from './events.ts';
 export * from './assessment.ts';
 export * from './branches.ts';
 export * from './custom-questions.ts';
+export * from './report.ts';
+export * from './notifications.ts';

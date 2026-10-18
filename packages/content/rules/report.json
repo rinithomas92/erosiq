@@ -1,0 +1,25 @@
+{
+  "$comment": "Report assembly rules (technical architecture - mvp.md, Reports step 2): json-logic over derived values only. Each rule returns a copy ID, a list of IDs, or null. Input shape: docs/decisions.md D-066 (pair, capped, dims.<KEY>.band = STRONG|MODERATE|SOME|NONE, dims.<KEY>.lowConfidence, priorities.even, align/worth lists, boundaries, custom, balance). Constraint wording is fixed copy chosen per consideration, never by these rules.",
+  "version": "2026-10-draft-1",
+  "rules": {
+    "summary": {
+      "if": [
+        { "var": "capped" },
+        ["SUM-CAP"],
+        { "!": { "var": "pair" } },
+        ["SUM-NONE"],
+        { "!=": [{ "var": "pair.lower" }, { "var": "pair.upper" }] },
+        ["SUM-RANGE"],
+        [{ "cat": ["SUM-", { "var": "pair.key" }] }]
+      ]
+    },
+    "perspective": ["PERSP-INTRO", { "if": [{ "var": "priorities.even" }, "PERSP-PRIORITIES-EVEN", "PERSP-PRIORITIES"] }],
+    "dimension": {
+      "if": [{ "==": [{ "var": "band" }, "NONE"] }, ["DIM-NONE"], { "var": "lowConfidence" }, [{ "cat": ["DIM-", { "var": "key" }, "-", { "var": "band" }] }, "DIM-LOW-CONFIDENCE"], [{ "cat": ["DIM-", { "var": "key" }, "-", { "var": "band" }] }]]
+    },
+    "align": { "if": [{ "var": "align.length" }, ["ALIGN-INTRO"], ["ALIGN-NONE"]] },
+    "worth": { "if": [{ "var": "worth.length" }, ["WORTH-INTRO"], ["WORTH-NONE"]] },
+    "boundaries": { "if": [{ "or": [{ "var": "boundaries.length" }, { "var": "custom.total" }] }, ["BND-INTRO"], ["BND-NONE"]] },
+    "combined": { "if": [{ "var": "balance" }, [{ "cat": ["BAL-", { "var": "balance" }] }, "CLOSE-01"], ["CLOSE-01"]] }
+  }
+}

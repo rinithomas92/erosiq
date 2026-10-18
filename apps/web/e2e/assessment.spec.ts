@@ -2,37 +2,12 @@
 // (technical architecture - mvp.md, Build plan step 4): autosave, branching, the sensitive notice,
 // needs and boundaries, custom questions, priorities with confirmation, submit and a new version.
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoAxeViolations, fillProfile, newEmail, signIn } from './helpers';
+import { answerPart as answerPartWith, expectNoAxeViolations, fillProfile, newEmail, PARTS, signIn } from './helpers';
 
 test.skip(!process.env.DATABASE_URL && !process.env.CI, 'needs the local database (pnpm db:up)');
 
-const PARTS = ['intellectual', 'psychological', 'intimacy', 'values', 'conflict', 'spiritual', 'needs'] as const;
-
-/** Answers every radio group on the screen with its third option (or last), or ticks the first checkbox. */
-async function answerScreen(page: Page) {
-  const groups = page.locator('main [role="radiogroup"]');
-  const n = await groups.count();
-  if (n > 0) {
-    for (let g = 0; g < n; g++) {
-      const radios = groups.nth(g).getByRole('radio');
-      await radios.nth(Math.min(2, (await radios.count()) - 1)).click();
-    }
-    return;
-  }
-  await page.locator('main').getByRole('checkbox').first().click();
-}
-
 async function answerPart(page: Page, slug: string, axe: boolean) {
-  for (let i = 1; i < 80; i++) {
-    await expect(page).toHaveURL(new RegExp(`/assessment/${slug}/(\\d+|done|boundaries)$`));
-    if (/\/(done|boundaries)$/.test(page.url())) return;
-    if (axe && i === 1) await expectNoAxeViolations(page, `${slug} question`);
-    await answerScreen(page);
-    const before = page.url();
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await page.waitForURL((u) => u.toString() !== before);
-  }
-  throw new Error(`${slug}: too many questions`);
+  await answerPartWith(page, slug, axe ? () => expectNoAxeViolations(page, `${slug} question`) : undefined);
 }
 
 test('complete the assessment, then start a new version', async ({ page }, info) => {

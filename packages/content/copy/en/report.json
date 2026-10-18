@@ -1,0 +1,55 @@
+{
+  "$comment": "Personalised report copy (technical architecture - mvp.md, Reports). Human-written, selected by the rules in packages/content/rules/report.json; nothing is generated. {placeholders} are filled only with derived words (first names, dimension names, band names, counts) — never numbers, scores or the other person's answers. DRAFT for product-owner review before launch (docs/decisions.md D-066).",
+  "version": "2026-10-draft-1",
+  "blocks": {
+    "SUM-STRONG": { "section": "summary", "title": "The overall picture", "text": "Across most of what you each described, your answers line up closely. That usually makes everyday life together feel easier to navigate, and it gives you a solid base for the conversations that still matter." },
+    "SUM-MODERATE": { "section": "summary", "title": "The overall picture", "text": "You line up well in some areas and differ in others. That mix is common between people who care about each other. This report shows where the common ground is and where it's worth understanding each other better." },
+    "SUM-SOME": { "section": "summary", "title": "The overall picture", "text": "Your answers differ in several areas that matter to you. That isn't a verdict on the two of you. It points to the places where talking things through, early and honestly, could help most." },
+    "SUM-RANGE": { "section": "summary", "title": "The overall picture", "text": "Your overall result sits between {lower} and {upper}. There isn't enough certainty to choose one, often because some questions were skipped or answered as unsure. The sections below are still worth reading area by area." },
+    "SUM-NONE": { "section": "summary", "title": "The overall picture", "text": "There weren't enough answers between you to place an overall result. The areas below that could be placed are still described." },
+    "SUM-CAP": { "section": "summary", "title": "Why your overall result shows Some alignment", "text": "One thing marked as non-negotiable may not line up, so your overall result is held at Some alignment, even where other areas line up more. Whatever the overall picture, it's worth talking this one through together." },
+
+    "PERSP-INTRO": { "section": "perspective", "title": "Your perspective", "text": "This part is written for you alone. {partner} reads their own version, and neither of you sees the other's answers." },
+    "PERSP-PRIORITIES": { "section": "perspective", "title": "What you said matters most", "text": "You told us {areas} matter most to you, so those areas count most in your results. Here is how they look between you: {bands}." },
+    "PERSP-PRIORITIES-EVEN": { "section": "perspective", "title": "What you said matters most", "text": "You rated the areas of a relationship fairly evenly, so each one counts about the same in your results." },
+
+    "DIM-INT-STRONG": { "section": "dimensions", "dimension": "INT", "text": "You enjoy similar kinds of conversation and bring a similar level of curiosity. Talking is likely to feel easy and engaging for both of you." },
+    "DIM-INT-MODERATE": { "section": "dimensions", "dimension": "INT", "text": "You share some conversational ground and differ in other ways, perhaps in how deep you like to go, or how much you enjoy disagreeing. Noticing what each of you finds energising helps." },
+    "DIM-INT-SOME": { "section": "dimensions", "dimension": "INT", "text": "You described quite different appetites for conversation and ideas. Neither style is better; it's worth talking about what keeps each of you interested and how you'll make room for both." },
+    "DIM-PSY-STRONG": { "section": "dimensions", "dimension": "PSY", "text": "You describe similar ways of handling feelings, reassurance and openness. Each of you seems likely to offer the kind of support the other looks for." },
+    "DIM-PSY-MODERATE": { "section": "dimensions", "dimension": "PSY", "text": "Some of your emotional needs and styles line up and some differ, for example in how much reassurance feels right or how you like to be supported when upset. Saying these needs out loud helps." },
+    "DIM-PSY-SOME": { "section": "dimensions", "dimension": "PSY", "text": "You described different ways of handling feelings and support. That's workable when both of you know what the other needs; it's worth asking each other directly." },
+    "DIM-AFF-STRONG": { "section": "dimensions", "dimension": "AFF", "text": "Your expectations around affection, closeness and intimacy are close to each other's." },
+    "DIM-AFF-MODERATE": { "section": "dimensions", "dimension": "AFF", "text": "Your expectations around affection and closeness overlap in some ways and differ in others. These things often shift over time, and gentle check-ins help." },
+    "DIM-AFF-SOME": { "section": "dimensions", "dimension": "AFF", "text": "You described different expectations around affection, closeness or intimacy. This is an area where kindness and clear, unhurried conversation matter most." },
+    "DIM-VAL-STRONG": { "section": "dimensions", "dimension": "VAL", "text": "Your values and plans for everyday life and the future — family, money, routines and commitment — line up closely." },
+    "DIM-VAL-MODERATE": { "section": "dimensions", "dimension": "VAL", "text": "You agree on some of the practical and long-term questions and differ on others. It helps to know which differences are preferences and which are firm." },
+    "DIM-VAL-SOME": { "section": "dimensions", "dimension": "VAL", "text": "You described different plans or priorities in some important practical areas. These are worth talking through openly, sooner rather than later." },
+    "DIM-CON-STRONG": { "section": "dimensions", "dimension": "CON", "text": "You describe similar ways of handling disagreement and repair, which tends to make difficult conversations easier to get through." },
+    "DIM-CON-MODERATE": { "section": "dimensions", "dimension": "CON", "text": "Your conflict styles fit in some ways and differ in others — for example in timing, space, or how you like to make up. Agreeing how you'll handle disagreements helps." },
+    "DIM-CON-SOME": { "section": "dimensions", "dimension": "CON", "text": "You described quite different ways of handling conflict. That's common, and it helps a lot to talk about it before a disagreement rather than during one." },
+    "DIM-SPI-STRONG": { "section": "dimensions", "dimension": "SPI", "text": "Religion, spirituality or meaning play a similar role in both of your lives." },
+    "DIM-SPI-MODERATE": { "section": "dimensions", "dimension": "SPI", "text": "You share some ground on religion, spirituality or meaning, and differ in places, such as practice or expectations of each other." },
+    "DIM-SPI-SOME": { "section": "dimensions", "dimension": "SPI", "text": "Religion, spirituality or meaning play quite different roles for each of you. Understanding what each of you would hope for in a partner here is a good conversation to have." },
+    "DIM-NONE": { "section": "dimensions", "text": "Not enough questions were answered here to describe this area." },
+    "DIM-LOW-CONFIDENCE": { "section": "dimensions", "text": "This description is less certain than the others because fewer questions were answered here, or some answers were unsure." },
+
+    "ALIGN-INTRO": { "section": "align", "title": "Where you align", "text": "These are the areas where your answers line up most: {areas}." },
+    "ALIGN-NONE": { "section": "align", "title": "Where you align", "text": "No single area stands out as closely aligned. That often means you'll find common ground in specific things rather than whole areas." },
+    "WORTH-INTRO": { "section": "worth", "title": "Worth understanding", "text": "These areas differ most between you: {areas}. Differences here aren't problems in themselves; they're the conversations most likely to help." },
+    "WORTH-NONE": { "section": "worth", "title": "Worth understanding", "text": "No area stands out as differing a lot. Smaller differences are still worth noticing as they come up." },
+
+    "BND-INTRO": { "section": "boundaries", "title": "Your boundaries", "text": "This part covers only what you marked as important or non-negotiable. {partner} sees their own boundaries, never yours." },
+    "BND-NONE": { "section": "boundaries", "title": "Your boundaries", "text": "Nothing you marked as important or non-negotiable looks like it conflicts with {partner}'s answers." },
+    "BND-HARD": { "section": "boundaries", "text": "You marked “{row}” as non-negotiable, and {partner}'s answers suggest this may not line up. It's kept outside your scores so it can't be averaged away. It's worth talking about directly and kindly; answers can be incomplete, and people's situations change." },
+    "BND-SOFT": { "section": "boundaries", "text": "You marked “{row}” as very important, and {partner}'s answers suggest it may not line up. It's worth a conversation about how much it matters to each of you." },
+    "BND-DISCUSS": { "section": "boundaries", "text": "For “{row}”, the answers don't settle it either way — one of you may be unsure, or the answers leave room. It's worth asking each other directly." },
+    "CUSTOM-SUMMARY": { "section": "boundaries", "text": "Of the questions you wrote for {partner}, {met} of {total} were answered the way you hoped." },
+    "CUSTOM-LIMIT": { "section": "boundaries", "text": "One or more of the questions you marked as a limit may not be met. It's worth raising together." },
+
+    "BAL-Balanced": { "section": "combined", "title": "The combined picture", "text": "You each fit what the other is looking for to a similar degree." },
+    "BAL-Somewhat uneven": { "section": "combined", "title": "The combined picture", "text": "One of you fits the other's preferences a little more closely than the other way round. It can help to ask each other what matters most and why." },
+    "BAL-Notably uneven": { "section": "combined", "title": "The combined picture", "text": "One of you fits the other's preferences noticeably more closely than the other way round. That's worth talking about openly, with curiosity rather than blame." },
+    "CLOSE-01": { "section": "combined", "text": "This report describes how your answers line up today. It is a starting point for a conversation, not a prediction of how things will go. People and circumstances change, and so can answers." }
+  }
+}

@@ -20,6 +20,8 @@ Public launch waits on each of these.
 | D-034 | Expert review of the proposed CAT matrices. |
 | D-041 | Decide whether to keep or drop the sexual-orientation field (nothing in the PRD or Math v4 scores or uses it). |
 | D-042 | Replace stand-in avatars (initials on brand-palette tiles) with approved artwork. |
+| D-066 | Review the drafted report copy (`packages/content/copy/en/report.json`). |
+| D-067 | Turn beta-free payments off and set Razorpay live keys. |
 
 ## Decisions
 
@@ -121,3 +123,11 @@ disagree, Math v4 wins.
 | D-063 | Invite links | 24 random bytes (base64url); only the SHA-256 is used for lookup. The token is also kept encrypted so its creator can copy the same link again. Single use, 14 days, rate-limited to 10 per hour. Signed-out invitees get a signed HTTP-only cookie (`eq_invite`, 1 day); `/welcome` and `/welcome/next` send them back to the accept screen after sign-in and profile setup, and `/auth` shows "You're joining [name]'s invitation". | architecture: "Invite context survives login" | Final |
 | D-064 | Gate | Runs after submit, after session answers and after joining. Step 1–4 (lock, check, freeze two snapshots with intention and median response time) in one system transaction; step 5 (engine, result, constraint flags, RESULTS_READY, events) in a second; any engine error marks the session FAILED and the connection page offers "Try again now". Constraint flags carry placeholder copy IDs (`BND-<row>-<state>`, `CUSTOM-<state>`) until the Milestone 6 copy library. | architecture: "The mutual-completion gate" | Final (copy IDs: Milestone 6) |
 | D-065 | Free map content | Stored in `results.dimension_bands`: pair band or range (with cap flag), the six bands with confidence, which areas have a consideration and whether any is a confirmed non-negotiable conflict, and each person's frozen version number. No owner, no 12.7 row, no directional value. The panel says "one of you" (D-049). The cap explanation reuses PAIR-CAP-01's sentence on the map too. | Math v4 §4.3, §5.4; D-040; D-049 | Final |
+
+## Milestone 6: reports and payments
+
+| ID | Topic | Decision | Source(s) | Status |
+| --- | --- | --- | --- | --- |
+| D-066 | Report copy and rules | Copy in `packages/content/copy/en/report.json` (version `2026-10-draft-1`), selected by json-logic rules in `packages/content/rules/report.json` over derived values only: pair band or range and cap, each dimension's band and low confidence, the owner's own priorities (top-rated areas), strongest and weakest areas, the owner's own considerations, the owner's custom-question aggregate ("n of m met") and balance. Fill-ins are first names, area and band names, the owner's own 12.7 row label, and counts — never a score. A report stores its copy IDs and fill-ins, so it renders the same forever. **The copy is a draft written to the brand rules; it needs product-owner review before launch.** | architecture: Reports; Math v4 §4.4 | Draft (launch blocker: copy review) |
+| D-067 | Payment modes | `PAYMENTS_ENABLED` not `true` → **beta-free**: Unlock creates an internal zero-amount order and the entitlement (architecture: closed beta has no payments). With Razorpay keys → **razorpay**: Orders API, Checkout, verified webhook, Refunds API for a duplicate. Enabled without keys and not on Vercel → **test-stub**: local orders and a "Pay (test mode)" button that sends a webhook signed with the local `RAZORPAY_WEBHOOK_SECRET` through the real handler. In razorpay and test-stub modes only the verified webhook unlocks. Beta-free must be off before public launch. | architecture: Payments, Build plan 8 | Final (beta-free: until launch) |
+| D-068 | PDF fonts | The PDF uses the built-in Times and Helvetica until the Newsreader and Source Sans 3 font files are bundled for `@react-pdf/renderer`. Colours, structure, copy and footer match the page. | Branding: Typography | Interim |

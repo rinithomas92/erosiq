@@ -39,6 +39,7 @@ import {
 import { writeOwnSessionAnswers, type SessionAnswerWrite } from '@/server/db/queries/sessions';
 import { freezeQuestion, ITEM_BANK, median, toParticipantSnapshot, type FrozenBoundary } from './engine-input';
 import { mapPayloadFromResult } from './map';
+import { notify } from './notify';
 
 // Sessions, invites and the mutual-completion gate (technical architecture - mvp.md: "Session, report
 // and payment lifecycle", "The mutual-completion gate", "Invite context survives login"). Only this
@@ -114,7 +115,7 @@ export type AcceptOutcome = { ok: true; sessionId: string } | { ok: false; reaso
 /** acceptInvite: binds the single-use link to this account (PRD §8.3) and joins the session. */
 export async function acceptInvite(userId: string, token: string): Promise<AcceptOutcome> {
   try {
-    const out = await withSystem({ action: 'session.invite_accepted', actorId: userId, targetType: 'invitation' }, async (tx): Promise<AcceptOutcome> => {
+    const out = await withSystem({ action: 'session.invite_accepted', actorId: userId, targetType: 'invitation' }, async (tx): Promise<AcceptOutcome | { ok: true; sessionId: string; inviterId: string }> => {
       const inv = await invitationByHash(tx, hashToken(token), true);
       if (!inv || inv.status !== 'PENDING' || inv.expiresAt < new Date()) return { ok: false, reason: 'unavailable' };
       if (inv.createdBy === userId) return { ok: false, reason: 'own-invite' };
@@ -123,9 +124,13 @@ export async function acceptInvite(userId: string, token: string): Promise<Accep
       if (!(await claimInvitation(tx, inv.id, userId))) return { ok: false, reason: 'unavailable' };
       if (!(await moveSession(tx, s.id, 'WAITING_FOR_JOIN', 'JOINED', { participantBId: userId, joinedAt: new Date() }))) return { ok: false, reason: 'unavailable' };
       await moveSession(tx, s.id, 'JOINED', 'WAITING_FOR_ASSESSMENT');
-      return { ok: true, sessionId: s.id };
+      return { ok: true, sessionId: s.id, inviterId: inv.createdBy };
     });
-    if (out.ok) await runCompletionGate(out.sessionId);
+    if (out.ok && 'inviterId' in out) {
+      await notify(out.inviterId, 'partner_joined', { sessionId: out.sessionId, otherId: userId });
+      await runCompletionGate(out.sessionId);
+      return { ok: true, sessionId: out.sessionId };
+    }
     return out;
   } catch (e) {
     // sessions_one_active_per_pair: these two people already have an active connection.
@@ -151,7 +156,8 @@ export async function declineInvite(token: string, viewerId: string | null): Pro
  * whether or not the ID exists (architecture: "ErosIQ ID"); the other person accepts from their Home.
  */
 export async function requestById(userId: string, erosId: string): Promise<{ ok: true } | { ok: false; reason: 'rate-limited' }> {
-  return withSystem({ action: 'session.id_lookup', actorId: userId, targetType: 'profile' }, async (tx) => {
+  let created: { sessionId: string; other: string } | null = null;
+  const out = await withSystem({ action: 'session.id_lookup', actorId: userId, targetType: 'profile' }, async (tx): Promise<{ ok: true } | { ok: false; reason: 'rate-limited' }> => {
     if ((await countRecentAudit(tx, userId, 'session.id_lookup', HOUR)) > ID_LOOKUP_LIMIT_PER_HOUR) return { ok: false, reason: 'rate-limited' };
     const other = await userIdByErosId(tx, erosId);
     if (other && other !== userId) {
@@ -159,6 +165,7 @@ export async function requestById(userId: string, erosId: string): Promise<{ ok:
         await tx.transaction(async (sp) => {
           const id = await insertSession(sp, userId, other);
           await moveSession(sp, id, 'INVITE_CREATED', 'WAITING_FOR_JOIN');
+          created = { sessionId: id, other };
         });
       } catch (e) {
         if (!isUniqueViolation(e)) throw e; // an active connection already exists: same answer
@@ -166,6 +173,9 @@ export async function requestById(userId: string, erosId: string): Promise<{ ok:
     }
     return { ok: true };
   });
+  const c = created as { sessionId: string; other: string } | null;
+  if (c) await notify(c.other, 'request_received', { sessionId: c.sessionId, otherId: userId });
+  return out;
 }
 
 /** The person asked by ID accepts or declines from Home. */
@@ -177,7 +187,11 @@ export async function answerRequest(userId: string, sessionId: string, accept: b
     await moveSession(tx, s.id, 'WAITING_FOR_JOIN', 'JOINED', { joinedAt: new Date() });
     return moveSession(tx, s.id, 'JOINED', 'WAITING_FOR_ASSESSMENT');
   });
-  if (ok && accept) await runCompletionGate(sessionId);
+  if (ok && accept) {
+    const s = await withSystem({ action: 'session.read', targetType: 'session', targetId: sessionId }, (tx) => getSession(tx, sessionId));
+    if (s) await notify(s.participantAId, 'partner_joined', { sessionId, otherId: userId });
+    await runCompletionGate(sessionId);
+  }
   return ok;
 }
 
@@ -337,13 +351,21 @@ const ENGINE_BUILD = () => process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.ENGI
 /** Step 5: READY_FOR_ANALYSIS (or FAILED, on retry) → ANALYZING → RESULTS_READY. Reruns give identical output. */
 export async function analyseSession(sessionId: string): Promise<GateOutcome> {
   try {
-    return await withSystem({ action: 'session.analyse', targetType: 'session', targetId: sessionId }, async (tx) => {
+    let people: [string, string] | null = null;
+    const out = await withSystem({ action: 'session.analyse', targetType: 'session', targetId: sessionId }, async (tx): Promise<GateOutcome> => {
       const s = await lockSession(tx, sessionId);
       if (!s || !s.participantBId) return 'not-ready';
       if (!(await moveSession(tx, sessionId, ['READY_FOR_ANALYSIS', 'FAILED'], 'ANALYZING'))) return 'already';
       await writeResult(tx, sessionId, s.participantAId, s.participantBId);
+      people = [s.participantAId, s.participantBId];
       return 'results';
     });
+    const p = people as [string, string] | null;
+    if (p) {
+      await notify(p[0], 'map_ready', { sessionId, otherId: p[1] });
+      await notify(p[1], 'map_ready', { sessionId, otherId: p[0] });
+    }
+    return out;
   } catch (e) {
     console.error('analysis failed', { sessionId, code: (e as { code?: string }).code, name: (e as Error).name });
     await withSystem({ action: 'session.analyse_failed', targetType: 'session', targetId: sessionId }, (tx) =>

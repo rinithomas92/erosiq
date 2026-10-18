@@ -17,6 +17,8 @@ import {
   sessionCustomAnswers,
   sessions,
   sessionSnapshots,
+  notifications,
+  user,
 } from '../schema';
 
 // Cross-user session work (technical architecture - mvp.md, "Session, report and payment lifecycle").
@@ -218,4 +220,13 @@ export async function declineInvitationRow(tx: Tx, invitationId: string): Promis
 export async function versionNoOf(tx: Tx, versionId: string): Promise<number> {
   const [v] = await tx.select({ n: assessmentVersions.versionNo }).from(assessmentVersions).where(eq(assessmentVersions.id, versionId)).limit(1);
   return v?.n ?? 0;
+}
+
+export async function insertNotification(tx: Tx, userId: string, kind: string, sessionId: string | null): Promise<void> {
+  await tx.insert(notifications).values({ userId, kind, sessionId });
+}
+
+export async function emailOf(tx: Tx, userId: string): Promise<string | null> {
+  const [u] = await tx.select({ email: user.email }).from(user).where(eq(user.id, userId)).limit(1);
+  return u?.email ?? null;
 }
