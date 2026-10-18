@@ -9,7 +9,7 @@ config({ path: path.resolve(import.meta.dirname, '../../../.env'), quiet: true }
 export const hasDb = Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL_SYSTEM && process.env.DATABASE_URL_AUTH);
 
 const pools: Record<string, Pool> = {};
-function pool(env: 'DATABASE_URL' | 'DATABASE_URL_SYSTEM' | 'DATABASE_URL_AUTH') {
+function pool(env: 'DATABASE_URL' | 'DATABASE_URL_SYSTEM' | 'DATABASE_URL_AUTH' | 'DATABASE_URL_OWNER') {
   return (pools[env] ??= new Pool({ connectionString: process.env[env], max: 4 }));
 }
 
@@ -105,4 +105,15 @@ export async function makeUser(name: string) {
 export async function cleanup() {
   await asSystem(`delete from "user" where id like $1`, [`${run}-%`], true);
   await asSystem(`delete from scoring_versions where id like $1 and status = 'draft'`, [`%${run}`]);
+  // Approved test versions can never be deleted through the app roles (EQ001), so they would pile up on /admin.
+  // The owner skips triggers for this one transaction to remove only this run's rows.
+  if (process.env.DATABASE_URL_OWNER) {
+    await inTx(
+      pool('DATABASE_URL_OWNER'),
+      async (c) => {
+        await c.query("set local session_replication_role = 'replica'");
+      },
+      (c) => c.query(`delete from scoring_versions where id like $1`, [`%-${run}`]),
+    );
+  }
 }

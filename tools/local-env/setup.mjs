@@ -21,7 +21,7 @@ const fill = {
 let text = readFileSync(env, 'utf8');
 const filled = [];
 for (const [k, make] of Object.entries(fill)) {
-  const re = new RegExp(`^${k}=\s*$`, 'm');
+  const re = new RegExp(`^${k}=[ \\t]*$`, 'm');
   if (re.test(text)) {
     text = text.replace(re, `${k}=${make()}`);
     filled.push(k);
