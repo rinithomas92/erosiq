@@ -1,4 +1,7 @@
+import { config as loadEnv } from 'dotenv';
 import { defineConfig, devices } from '@playwright/test';
+
+loadEnv({ quiet: true });
 
 // Smoke + accessibility on the built app. Screenshot runs (390/1280 × light/dark) use SCREENSHOTS=1.
 export default defineConfig({
@@ -17,7 +20,7 @@ export default defineConfig({
     command: 'pnpm exec next start -p 3100',
     url: 'http://localhost:3100',
     reuseExistingServer: !process.env.CI,
-    env: { ENABLE_DESIGN_PAGE: 'true' },
+    env: { ENABLE_DESIGN_PAGE: 'true', E2E_TESTING: '1', BETTER_AUTH_URL: 'http://localhost:3100', NEXT_PUBLIC_APP_URL: 'http://localhost:3100' },
     timeout: 120_000,
   },
 });

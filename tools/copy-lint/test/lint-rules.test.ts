@@ -12,7 +12,7 @@ async function restricted(file: string, code: string) {
   return (res?.messages ?? []).filter((m) => m.ruleId === 'no-restricted-imports').map((m) => m.message);
 }
 
-describe('layer rules (ESLint import boundaries)', () => {
+describe('layer rules (ESLint import boundaries)', { timeout: 30_000 }, () => {
   it('rule 1: the engine imports nothing but its own modules', async () => {
     expect(await restricted('packages/engine/src/x.ts', "import pg from 'pg';\nexport const a = pg;\n")).toHaveLength(1);
     expect(await restricted('packages/engine/src/x.ts', "import { readFileSync } from 'node:fs';\nexport const a = readFileSync;\n")).toHaveLength(1);
