@@ -19,6 +19,8 @@ Public launch waits on each of these.
 | D-008 | Replace the Landing time estimate with the closed beta's measured median. |
 | D-033 | Replace placeholder pair and dimension cut-points with permutation norms from real beta profiles. |
 | D-034 | Expert review of the proposed CAT matrices. |
+| D-041 | Review the proposed sexual-orientation options. |
+| D-042 | Replace the interim avatar set with real illustrations. |
 
 ## Decisions
 
@@ -74,3 +76,15 @@ disagree, Math v4 wins.
 | D-038 | Shared dimension SE and confidence | Shared SE(D_d) = mean of the two directional SEs (same conservative choice as SE(I)). Confidence uses the lower of the two coverages. The "Unsure > 30%" drop counts categorical answers in that dimension for both people. | Math v4 §5.1, Confidence | Final |
 | D-039 | Normal CDF | JavaScript has no `erf`, so both engines use the same erfc (series below 3, continued fraction above). It matches Python's `math.erfc` to 2e-16. | — | Final |
 | D-040 | Ties and display | Equal band probabilities resolve to the lower band, both for the most probable band and for its range neighbour. Hard-conflict capping sets the pair to the lowest band but keeps the uncapped probabilities for audit; the owning dimension's band is unchanged (§4.3). Considerations are reported per dimension using the row map in the config (a–g, m → Values & Lifestyle; h, i → Intimacy & Affection; j, k → Spiritual; l → Psychological). **Addition (18 Oct 2026):** when a hard conflict caps the pair band while the owning dimension's band stays higher, `pair.capNote` names that dimension and the report shows copy **PAIR-CAP-01** (`packages/content/copy/en/constraints.json`) next to the pair band. The copy passes the banned-phrase lint; `packages/engine/test/cap-note.test.ts` covers it. For a limit with no shared dimension, the uncapped pair band is the comparison. | Math v4 §4.3, §5.4 | Final (scoring 4.0.1) |
+
+## Milestone 3: identity
+
+| ID | Topic | Decision | Source(s) | Status |
+| --- | --- | --- | --- | --- |
+| D-041 | Sexual orientation options | Wireframe 03 leaves the select empty and no doc lists options. Proposed (optional, private, used only to word results): Straight, Gay, Lesbian, Bisexual, Pansexual, Asexual, Queer, Questioning, Self-describe, Prefer not to say (`packages/content/src/profile.ts`). | Branding wireframe 03 | **Proposed: needs review** |
+| D-042 | Avatars | No illustration artwork exists; wireframe 03 shows a person glyph per option. Interim set: the glyph on five brand surfaces (Blush, Tint, Rose, Sage, Surface), each with AA-contrast ink. Photo upload waits for R2. | Branding wireframe 03, architecture "Files" | Interim |
+| D-043 | Which "today" decides 18+ | The calendar date in India (launch market), in the app (`server/domain/identity.ts`) and the database trigger (migration 0002). UTC would refuse someone turning 18 today in IST for up to 5.5 hours. A 29 February birthday counts on 1 March in non-leap years. | architecture "18+ gate" | Final |
+| D-044 | Relationship intention options | Wireframe 03 already defines "What are you hoping for?": Something long-term · Exploring something new · Already together — want clarity · Not sure yet. The profile collects these (`INTENTION_OPTIONS`). Boundary row g's intention matrix is still **not** implemented; `docs/PROPOSALS.md` §2 is rebased on these options. | Branding wireframe 03; D-006 | Field: Final (wireframe). Row g matrix: pending D-006 |
+| D-045 | Sign-in abuse limits | 6-digit codes, 5-minute expiry, 3 attempts per code, stored hashed. 5 sends per email per hour (SHA-256 keyed, in Better Auth's rate_limit table) plus Better Auth's per-IP limit. Codes are emailed after the response returns, so timing never reveals whether an account exists. | architecture "Abuse limits" | Final |
+| D-046 | End-to-end test mode | `E2E_TESTING=1` (set only by `playwright.config.ts`) lets a production build use the local mail sink and skips the per-IP auth limit, so Playwright can sign up repeatedly. It throws if it ever sees `VERCEL_ENV`, so it can't switch on in a deployment. | — | Final |
+| D-047 | "Invite someone" before invites exist | Until Milestone 5's `createInvite`, the invite entry points show the person's ErosIQ ID and a QR code of the ID only, and say plainly that private links open in the next update. No placeholder link is shown. | Branding wireframe 18, architecture "ErosIQ ID" | Interim (Milestone 5) |
