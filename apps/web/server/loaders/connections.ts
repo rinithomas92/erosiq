@@ -8,6 +8,9 @@ import { getOwnAssessment } from '@/server/db/queries/assessment';
 import { getVisibleResult, listOwnConnections, ownSessionAnswers, type ConnectionRow } from '@/server/db/queries/sessions';
 import { questionsFor, type QuestionToAnswer } from '@/server/domain/sessions';
 import type { StoredMap } from '@/server/domain/map';
+import type { FreeResult } from '@/server/domain/scores';
+import { freeResultFor } from '@/server/domain/scores';
+import { isUnlocked } from '@/server/db/queries/reports';
 
 // Server-rendered connection data (Branding pages 17, 19–21). Partner data is limited to the display
 // card (first name, avatar); the map is the shared derived result; everything else is the caller's own.
@@ -102,6 +105,9 @@ const DIM_NAME: Record<string, string> = { ...Object.fromEntries(DIMENSIONS.map(
 
 export interface ConnectionDetail extends ConnectionView {
   map: MapView | null;
+  /** Math v5 free result (overall Index, consideration flag, signature anchors), the same for both people. */
+  free: FreeResult | null;
+  unlocked: boolean;
   /** The caller's part for this connection, while it is open. */
   part: {
     assessment: 'none' | 'in-progress' | 'submitted';
@@ -116,7 +122,10 @@ export async function getConnection(id: string): Promise<ConnectionDetail | null
   if (!row) return null;
   const base = view(row, user.id);
   let map: MapView | null = null;
+  let free: FreeResult | null = null;
+  let unlocked = false;
   if (row.state === 'RESULTS_READY') {
+    [free, unlocked] = await Promise.all([freeResultFor(user.id, id), isUnlocked(user.id, id)]);
     const r = await getVisibleResult(user.id, id);
     if (r) {
       const m = r.dimensionBands as StoredMap;
@@ -157,7 +166,7 @@ export async function getConnection(id: string): Promise<ConnectionDetail | null
       }),
     };
   }
-  return { ...base, map, part };
+  return { ...base, map, free, unlocked, part };
 }
 
 /** A signed view URL for one's own photo (pages can't import server/files directly). */

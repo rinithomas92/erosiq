@@ -2,7 +2,8 @@ import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import { DISTANCE_ITEMS, DISTANCE_TRIGGER, EVENTS, INVITE_EXPIRY_DAYS, SESSION_ITEMS } from '@erosiq/content';
 import { ITEMS_BY_ID } from '@erosiq/content/item-bank';
-import { analyse, type ScoringConfig } from '@erosiq/engine';
+import { analyseV5, freeResult, type Norms, type ScoringConfig } from '@erosiq/engine';
+import { LIVE_NORMS, SCORING_VERSIONS } from '@erosiq/content/scoring';
 import { decryptField, encryptField } from '@/server/crypto';
 import { withSystem } from '@/server/db/system';
 import type { Tx } from '@/server/db/client';
@@ -394,7 +395,11 @@ export async function analyseSession(sessionId: string): Promise<GateOutcome> {
   }
 }
 
-async function writeResult(tx: Tx, sessionId: string, aId: string, bId: string) {
+/**
+ * Math v5 computation order from the frozen snapshots: Layers 1–5 (with and without custom criteria), then
+ * Layer 6. Pure apart from reading the snapshots; also used to rebuild scores for results stored before v5.
+ */
+export async function computeV5(tx: Tx, sessionId: string, aId: string, bId: string, scoringId?: string) {
   const snaps = await snapshotsOf(tx, sessionId);
   const sa = snaps.find((x) => x.participantId === aId)!;
   const sb = snaps.find((x) => x.participantId === bId)!;
@@ -404,13 +409,21 @@ async function writeResult(tx: Tx, sessionId: string, aId: string, bId: string) 
     sessionAnswersBy(tx, sessionId, aId),
     sessionAnswersBy(tx, sessionId, bId),
   ]);
-  const config = (await liveScoring()) as unknown as ScoringConfig;
-  const result = analyse({
+  const live = await liveScoring();
+  const config = ((scoringId && SCORING_VERSIONS[scoringId as keyof typeof SCORING_VERSIONS]) || live) as unknown as ScoringConfig;
+  const v5 = analyseV5({
     a: toParticipantSnapshot(sa, ca.responses, ansA),
     b: toParticipantSnapshot(sb, cb.responses, ansB),
     config,
     itemBank: ITEM_BANK,
+    norms: LIVE_NORMS as unknown as Norms,
   });
+  return { v5, sa, sb, config };
+}
+
+async function writeResult(tx: Tx, sessionId: string, aId: string, bId: string) {
+  const { v5, sa, sb, config } = await computeV5(tx, sessionId, aId, bId);
+  const result = v5.engine;
   const [va, vb] = await Promise.all([versionNoOf(tx, sa.assessmentVersionId), versionNoOf(tx, sb.assessmentVersionId)]);
   const payload = mapPayloadFromResult(result, { [aId]: va, [bId]: vb });
   const resultId = await insertResult(tx, {
@@ -420,6 +433,9 @@ async function writeResult(tx: Tx, sessionId: string, aId: string, bId: string) 
     balanceBand: payload.balance ?? 'Not enough answers',
     dimensionBands: payload.stored,
     hasConsideration: payload.stored.considerations.length > 0,
+    sessionScores: v5.scores,
+    freeResult: v5.scores ? freeResult(v5.scores) : null,
+    normsVersion: v5.scores?.normsVersion ?? null,
     questionnaireVersionId: config.questionnaireVersion,
     scoringVersionId: config.version,
     engineBuild: ENGINE_BUILD(),

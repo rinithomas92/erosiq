@@ -3,6 +3,7 @@ import { NOTIFICATIONS, type NotificationKind } from '@erosiq/content';
 import { withSystem } from '@/server/db/system';
 import { emailOf, insertNotification, profileCard } from '@/server/db/mutations/sessions';
 import { sendStatusEmail } from '@/server/notify/email';
+import { isPlaceholderEmail } from '@/lib/auth-identifiers';
 
 // In-app notifications plus the emails the architecture lists (Notifications table). Called after the state
 // change has committed; a failed email never undoes anything (it's logged without content).
@@ -18,7 +19,8 @@ export async function notify(userId: string, kind: NotificationKind, opts: { ses
     });
     const e = NOTIFICATIONS[kind].email;
     // db:demo sets EROSIQ_SKIP_EMAIL: its people have made-up addresses (in-app updates are still written).
-    if (e && email && process.env.EROSIQ_SKIP_EMAIL !== '1') {
+    // Phone-only accounts carry a placeholder address that must never be mailed.
+    if (e && email && !isPlaceholderEmail(email) && process.env.EROSIQ_SKIP_EMAIL !== '1') {
       const link = `${appUrl()}${opts.sessionId ? `/c/${opts.sessionId}` : '/home'}`;
       await sendStatusEmail(email, kind, e.subject, e.line.replace('{name}', name), link);
     }

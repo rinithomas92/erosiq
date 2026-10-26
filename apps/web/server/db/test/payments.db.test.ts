@@ -14,6 +14,7 @@ const captured = (orderId: string, payId: string) => JSON.stringify({ event: 'pa
 
 describe.skipIf(!hasDb)('payments and reports', () => {
   beforeAll(() => {
+    delete process.env.PAYMENTS_MODE; // these cases exercise the PAYMENTS_ENABLED modes (D-091)
     process.env.PAYMENTS_ENABLED = 'true';
     delete process.env.RAZORPAY_KEY_ID;
     delete process.env.RAZORPAY_KEY_SECRET;

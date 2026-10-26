@@ -34,7 +34,7 @@ export function InviteLanding({
     start(async () => {
       const r = await acceptInvite({ token });
       if (r.ok) return router.push(`/c/${r.sessionId}`);
-      if (r.reason === 'sign-in') return router.push('/auth');
+      if (r.reason === 'sign-in') return router.push('/sign-in');
       if (r.reason === 'profile') return router.push('/welcome/profile');
       if (r.reason === 'already-connected') return setError(`You and ${inviterName} already have an open connection. You’ll find it on your home page.`);
       router.refresh();
@@ -96,6 +96,11 @@ export function InviteLanding({
                 Decline
               </Button>
             </div>
+            {/* Math v5 Layer 6.8 consent: accepting is the acknowledgement that directional scores are shown. */}
+            <p className="text-small text-muted">
+              If either of you unlocks the detailed report, you’ll each see how well you fit the other’s stated preferences, as scores. Your individual
+              answers, priorities and questions stay private.
+            </p>
             <p className="text-small text-muted">Only accept if {inviterName} sent this to you. Once accepted, this link can’t be used by anyone else.</p>
           </>
         )}

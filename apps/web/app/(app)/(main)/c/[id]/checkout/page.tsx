@@ -1,0 +1,33 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { z } from 'zod';
+import { MockCheckout } from '@/components/connection/mock-checkout';
+import { checkoutPage } from '@/server/loaders/payments';
+import { getConnection } from '@/server/loaders/connections';
+
+export const metadata: Metadata = { title: 'Checkout (test)' };
+export const dynamic = 'force-dynamic';
+
+/**
+ * Practice checkout for PAYMENTS_MODE=mock (D-091). Stands where Razorpay Checkout will open: shows the
+ * order and a "Pay (test)" button that settles it through the same path as a verified webhook.
+ */
+export default async function CheckoutPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ order?: string }> }) {
+  const [{ id }, { order }] = await Promise.all([params, searchParams]);
+  if (!z.uuid().safeParse(id).success) notFound();
+  const o = await checkoutPage(order);
+  if (o === 'not-mock') redirect(`/c/${id}/unlock`);
+  const c = await getConnection(id);
+  if (!o || o.sessionId !== id || !c || !order) notFound();
+  if (c.unlocked) redirect(`/c/${id}/report`);
+  const price = new Intl.NumberFormat('en-IN', { style: 'currency', currency: o.currency, maximumFractionDigits: 0 }).format(o.amountPaise / 100);
+  return (
+    <div className="flex flex-col gap-7">
+      <Link href={`/c/${id}/unlock`} className="self-start font-semibold underline">
+        ← Back
+      </Link>
+      <MockCheckout sessionId={id} orderId={order} price={price} partnerName={c.name ?? 'your partner'} />
+    </div>
+  );
+}

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { CompatibilityMap } from '@/components/connection/compatibility-map';
+import { FreeResultView } from '@/components/results/free-result';
 import { Analyzing, CancelConnection, InviteLinkCard, RequestCard, Timeline, YourPart } from '@/components/connection/connection-parts';
 import { Avatar } from '@/components/profile/avatar';
 import { requireProfile } from '@/server/auth/session';
@@ -59,7 +60,10 @@ export default async function ConnectionPage({ params }: Props) {
         </div>
       )}
 
-      {c.status === 'map-ready' && c.map && <CompatibilityMap map={c.map} partnerName={name} sessionId={c.id} />}
+      {c.status === 'map-ready' && c.free && (
+        <FreeResultView free={c.free} me={profile.firstName} them={name} sessionId={c.id} unlocked={c.unlocked} date={date(c.map?.createdAt ?? null)} />
+      )}
+      {c.status === 'map-ready' && !c.free && c.map && <CompatibilityMap map={c.map} partnerName={name} sessionId={c.id} />}
       {(c.status === 'analyzing' || c.status === 'failed') && <Analyzing name={name} failed={c.status === 'failed'} sessionId={c.id} />}
       {c.status === 'request-received' && <RequestCard sessionId={c.id} name={name} />}
 

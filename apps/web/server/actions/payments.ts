@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 import { getCurrentUser } from '@/server/auth/session';
-import { createPaymentOrder as create, simulateTestPayment as simulate, unlockState } from '@/server/domain/payments';
+import { createPaymentOrder as create, payMockOrder, simulateTestPayment as simulate, unlockState } from '@/server/domain/payments';
 import { generateReports } from '@/server/domain/report';
 
 // createPaymentOrder(sessionId) (technical architecture - mvp.md, API surface). The browser's checkout
@@ -12,7 +12,7 @@ const id = z.uuid();
 
 export type CreatePaymentOrderResult =
   | { ok: true; state: 'unlocked' }
-  | { ok: true; state: 'order'; mode: 'razorpay' | 'test-stub'; orderId: string; amountPaise: number; currency: string; keyId: string | null }
+  | { ok: true; state: 'order'; mode: 'razorpay' | 'test-stub' | 'mock'; orderId: string; amountPaise: number; currency: string; keyId: string | null }
   | { ok: false; reason: 'signed-out' | 'invalid' | 'not-ready' | 'failed' };
 
 export async function createPaymentOrder(input: { sessionId: string }): Promise<CreatePaymentOrderResult> {
@@ -53,4 +53,16 @@ export async function payWithTestMode(input: { orderId: string }): Promise<TestP
   if (!user || !p.success) return { ok: false };
   const r = await simulate(user.id, p.data);
   return { ok: r === 'unlocked' };
+}
+
+export type MockPayResult = { ok: boolean };
+
+/** PAYMENTS_MODE=mock only (D-091): the fake checkout's "Pay (test)" button. Settles through the same path
+ *  as a verified webhook. */
+export async function payWithMock(input: { orderId: string }): Promise<MockPayResult> {
+  const user = await getCurrentUser();
+  const p = z.object({ orderId: z.string().regex(/^order_mock_[0-9a-f]{20}$/) }).strict().safeParse(input);
+  if (!user || !p.success) return { ok: false };
+  const r = await payMockOrder(user.id, p.data.orderId);
+  return { ok: r === 'unlocked' || r === 'already-paid-refunded' };
 }

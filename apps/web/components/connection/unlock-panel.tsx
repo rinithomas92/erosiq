@@ -7,7 +7,7 @@ import { Check, CircleAlert, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createPaymentOrder, getUnlockStatus, payWithTestMode } from '@/server/actions/payments';
 
-type Mode = 'beta-free' | 'razorpay' | 'test-stub';
+type Mode = 'beta-free' | 'razorpay' | 'test-stub' | 'mock';
 type Phase = 'idle' | 'confirming' | 'unlocked' | 'failed';
 
 declare global {
@@ -64,6 +64,7 @@ export function UnlockPanel({ sessionId, partnerName, price, mode, initiallyUnlo
         setPhase('unlocked');
         return router.refresh();
       }
+      if (r.mode === 'mock') return router.push(`/c/${sessionId}/checkout?order=${r.orderId}`);
       if (r.mode === 'test-stub') {
         setPhase('confirming');
         const t = await payWithTestMode({ orderId: r.orderId });
@@ -121,11 +122,11 @@ export function UnlockPanel({ sessionId, partnerName, price, mode, initiallyUnlo
         </h2>
         <ul className="flex flex-col gap-2">
           {[
-            ['Your perspective', ' — how this connection lines up with what matters to you'],
-            ['Six deep-dives', ', one per dimension'],
-            ['Where you align', ' and what’s worth understanding'],
-            ['Your boundaries', ', explained without revealing anyone’s private answers'],
-            ['Read online or download as PDF', ''],
+            [`How well ${partnerName} fits what you’re looking for`, ', and how well you fit what they’re looking for'],
+            ['Six areas, scored both ways', ', with how sure each score is'],
+            ['Where you align', ' and what’s worth understanding, with the points behind each'],
+            ['Your must-haves and boundaries', ', checked without revealing anyone’s private answers'],
+            ['Every point explained', ': a step-by-step breakdown of your score'],
           ].map(([b, t]) => (
             <li key={b} className="flex gap-3">
               <Check aria-hidden className="mt-1 size-5 shrink-0" strokeWidth={2} />
@@ -161,9 +162,10 @@ export function UnlockPanel({ sessionId, partnerName, price, mode, initiallyUnlo
           </p>
         )}
         <Button variant="premium" onClick={pay} disabled={pending}>
-          {mode === 'beta-free' ? 'Unlock both reports' : mode === 'test-stub' ? 'Pay (test mode)' : phase === 'failed' ? 'Try again' : 'Continue to secure payment'}
+          {mode === 'beta-free' ? 'Unlock both reports' : mode === 'test-stub' ? 'Pay (test mode)' : mode === 'mock' ? 'Continue to checkout' : phase === 'failed' ? 'Try again' : 'Continue to secure payment'}
         </Button>
-        {mode !== 'beta-free' && (
+        {mode === 'mock' && <p className="text-small text-muted">Test mode: the next page is a practice checkout. No money is taken.</p>}
+        {(mode === 'razorpay' || mode === 'test-stub') && (
           <p className="flex gap-2 text-small text-muted">
             <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
             Payment is handled by Razorpay — UPI, cards or net banking. ErosIQ never sees your card or UPI details.

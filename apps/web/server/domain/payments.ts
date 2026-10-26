@@ -24,10 +24,42 @@ import { generateReports } from './report';
 //   razorpay   keys present: Razorpay Orders, Checkout and Refunds APIs.
 //   test-stub  enabled but no keys, never on Vercel: local orders, and a signed test webhook in place of
 //              Checkout, so the whole webhook path runs locally and in end-to-end tests.
+//   mock       PAYMENTS_MODE=mock (D-091): a fake checkout page with a "Pay (test)" button. The order and the
+//              entitlement go through the same settle() as a verified webhook; nothing is charged. Refused
+//              on a Vercel production deployment.
+// PAYMENTS_MODE (mock | razorpay | free) picks the mode explicitly; without it PAYMENTS_ENABLED decides as before.
+// The seam for real Razorpay is the PaymentProvider below: createOrder() plus the webhook into settle().
 
-export type PaymentsMode = 'beta-free' | 'razorpay' | 'test-stub';
+export type PaymentsMode = 'beta-free' | 'razorpay' | 'test-stub' | 'mock';
+
+/** Where a real provider plugs in: create an order for the session; confirmation arrives via settle(). */
+export interface PaymentProvider {
+  readonly mode: 'razorpay' | 'test-stub' | 'mock';
+  createOrder(input: { sessionId: string; payerId: string; amountPaise: number; currency: string }): Promise<{ orderId: string }>;
+}
+
+const PROVIDERS: Record<PaymentProvider['mode'], PaymentProvider> = {
+  razorpay: {
+    mode: 'razorpay',
+    // TODO(Razorpay go-live): Orders API in live mode, Checkout on the client, webhook into settle().
+    createOrder: async ({ sessionId, payerId, amountPaise, currency }) =>
+      razorpay<{ id: string }>('/orders', { amount: amountPaise, currency, receipt: sessionId.slice(0, 40), notes: { session_id: sessionId, payer_id: payerId } }).then((o) => ({ orderId: o.id })),
+  },
+  'test-stub': { mode: 'test-stub', createOrder: async () => ({ orderId: `order_test_${randomBytes(10).toString('hex')}` }) },
+  mock: { mode: 'mock', createOrder: async () => ({ orderId: `order_mock_${randomBytes(10).toString('hex')}` }) },
+};
 
 export function paymentsMode(): PaymentsMode {
+  const explicit = process.env.PAYMENTS_MODE?.trim();
+  if (explicit === 'mock') {
+    if (process.env.VERCEL_ENV === 'production') throw new Error('PAYMENTS_MODE=mock is not allowed on a production deployment');
+    return 'mock';
+  }
+  if (explicit === 'free') return 'beta-free';
+  if (explicit === 'razorpay') {
+    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) throw new Error('PAYMENTS_MODE=razorpay needs Razorpay keys');
+    return 'razorpay';
+  }
   if (process.env.PAYMENTS_ENABLED !== 'true') return 'beta-free';
   if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) return 'razorpay';
   if (process.env.VERCEL_ENV) throw new Error('PAYMENTS_ENABLED needs Razorpay keys on Vercel');
@@ -53,7 +85,7 @@ async function razorpay<T>(path: string, body: unknown): Promise<T> {
 export type OrderOutcome =
   | { state: 'unlocked' }
   | { state: 'not-ready' }
-  | { state: 'order'; mode: 'razorpay' | 'test-stub'; orderId: string; amountPaise: number; currency: string; keyId: string | null };
+  | { state: 'order'; mode: 'razorpay' | 'test-stub' | 'mock'; orderId: string; amountPaise: number; currency: string; keyId: string | null };
 
 /** createPaymentOrder(sessionId): returns the unlocked state if the pair has already paid; never a second order. */
 export async function createPaymentOrder(userId: string, sessionId: string): Promise<OrderOutcome> {
@@ -71,17 +103,7 @@ export async function createPaymentOrder(userId: string, sessionId: string): Pro
     }
     const existing = await openOrderFor(tx, sessionId, userId);
     if (existing) return { state: 'order', mode, orderId: existing.razorpayOrderId, amountPaise: existing.amountPaise, currency: existing.currency, keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? null };
-    const orderId =
-      mode === 'razorpay'
-        ? (
-            await razorpay<{ id: string }>('/orders', {
-              amount: REPORT_PRICE_PAISE,
-              currency: REPORT_CURRENCY,
-              receipt: sessionId.slice(0, 40),
-              notes: { session_id: sessionId, payer_id: userId },
-            })
-          ).id
-        : `order_test_${randomBytes(10).toString('hex')}`;
+    const { orderId } = await PROVIDERS[mode].createOrder({ sessionId, payerId: userId, amountPaise: REPORT_PRICE_PAISE, currency: REPORT_CURRENCY });
     await insertOrder(tx, { razorpayOrderId: orderId, sessionId, payerId: userId, amountPaise: REPORT_PRICE_PAISE });
     return { state: 'order', mode, orderId, amountPaise: REPORT_PRICE_PAISE, currency: REPORT_CURRENCY, keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? null };
   });
@@ -212,6 +234,27 @@ export async function simulateTestPayment(userId: string, orderId: string): Prom
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
   if (!secret) return 'not-allowed';
   return handleRazorpayWebhook(body, createHmac('sha256', secret).update(body).digest('hex'), `evt_test_${randomBytes(8).toString('hex')}`);
+}
+
+/**
+ * mock mode only: the fake checkout's "Pay (test)" button. Settles the payer's own open mock order through
+ * the same path as a verified webhook, so the entitlement, report generation and emails all run for real.
+ */
+export async function payMockOrder(userId: string, orderId: string): Promise<WebhookOutcome | 'not-allowed'> {
+  if (paymentsMode() !== 'mock' || !orderId.startsWith('order_mock_')) return 'not-allowed';
+  const own = await withSystem({ action: 'payment.mock_paid', actorId: userId, targetType: 'order', targetId: orderId }, (tx) => orderByRazorpayId(tx, orderId));
+  if (!own || own.payerId !== userId) return 'not-allowed';
+  return settle({ eventId: `mock:${orderId}`, event: 'payment.captured', sha: 'mock', orderId, paymentId: `pay_mock_${randomBytes(8).toString('hex')}` });
+}
+
+/** A mock order the caller may see on the fake checkout page: amount and session, never anyone else's. */
+export async function mockOrderFor(userId: string, orderId: string): Promise<{ sessionId: string; amountPaise: number; currency: string; status: string } | null> {
+  if (paymentsMode() !== 'mock' || !orderId.startsWith('order_mock_')) return null;
+  return withSystem({ action: 'payment.mock_read', actorId: userId, targetType: 'order', targetId: orderId }, async (tx) => {
+    const o = await orderByRazorpayId(tx, orderId);
+    if (!o || o.payerId !== userId || !o.sessionId) return null;
+    return { sessionId: o.sessionId, amountPaise: o.amountPaise, currency: o.currency, status: o.status };
+  });
 }
 
 /** The unlock state a participant may see: whether the pair is unlocked, never who paid. */

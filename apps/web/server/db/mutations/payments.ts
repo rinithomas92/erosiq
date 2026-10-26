@@ -67,7 +67,7 @@ export async function moveReportState(tx: Tx, sessionId: string, from: ('LOCKED'
 }
 
 export async function resultForReport(tx: Tx, sessionId: string) {
-  const [r] = await tx.select({ engineResult: results.engineResult, dimensionBands: results.dimensionBands }).from(results).where(eq(results.sessionId, sessionId)).limit(1);
+  const [r] = await tx.select({ engineResult: results.engineResult, dimensionBands: results.dimensionBands, sessionScores: results.sessionScores }).from(results).where(eq(results.sessionId, sessionId)).limit(1);
   return r ?? null;
 }
 
@@ -87,9 +87,9 @@ export async function flagsFor(tx: Tx, sessionId: string, ownerId: string) {
     .where(and(eq(constraintFlags.sessionId, sessionId), eq(constraintFlags.ownerId, ownerId)));
 }
 
-export async function upsertReport(tx: Tx, v: { sessionId: string; ownerId: string; copyIds: unknown; copyVersion: string }): Promise<void> {
+export async function upsertReport(tx: Tx, v: { sessionId: string; ownerId: string; copyIds: unknown; copyVersion: string; payload?: unknown }): Promise<void> {
   await tx
     .insert(reports)
     .values(v)
-    .onConflictDoUpdate({ target: [reports.sessionId, reports.ownerId], set: { copyIds: v.copyIds, copyVersion: v.copyVersion, generatedAt: new Date() } });
+    .onConflictDoUpdate({ target: [reports.sessionId, reports.ownerId], set: { copyIds: v.copyIds, copyVersion: v.copyVersion, payload: v.payload ?? null, generatedAt: new Date() } });
 }

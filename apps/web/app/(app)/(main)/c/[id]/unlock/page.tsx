@@ -7,7 +7,7 @@ import { UnlockPanel } from '@/components/connection/unlock-panel';
 import { getConnection } from '@/server/loaders/connections';
 import { unlockPage } from '@/server/loaders/payments';
 
-export const metadata: Metadata = { title: 'Unlock your reports' };
+export const metadata: Metadata = { title: 'Unlock your detailed reports' };
 export const dynamic = 'force-dynamic';
 
 const price = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(REPORT_PRICE_PAISE / 100);
@@ -23,12 +23,12 @@ export default async function UnlockPage({ params }: { params: Promise<{ id: str
   return (
     <div className="flex flex-col gap-7">
       <Link href={`/c/${id}`} className="self-start font-semibold underline">
-        ← Back to map
+        ← Back to your results
       </Link>
       {!unlocked && (
         <div className="flex flex-col gap-2">
           <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">You &amp; {name}</p>
-          <h1 className="font-display text-h1 font-normal">Unlock your personalised reports</h1>
+          <h1 className="font-display text-h1 font-normal">Unlock your detailed reports</h1>
         </div>
       )}
       <UnlockPanel sessionId={id} partnerName={name} price={price} mode={mode} initiallyUnlocked={unlocked} />

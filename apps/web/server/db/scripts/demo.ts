@@ -4,12 +4,14 @@
 //   jamie@demo.erosiq.local   a finished assessment; the other side of that connection
 //   riley@demo.erosiq.local   a finished assessment; has sent Alex a request by ErosIQ ID
 //   sam@demo.erosiq.local     signed up with a profile only: start the assessment from scratch
-// Sign in with any of them at /auth: the code is written to apps/web/.scratch/mail/<email>.json.
+// Sign in at /sign-in with the email (or Jamie's phone number) and the password DEMO_PASSWORD below.
+// Set PAYMENTS_MODE=mock in apps/web/.env to click through the practice checkout.
 // Re-running replaces the demo people.
 import { config } from 'dotenv';
 import path from 'node:path';
 import { Pool } from 'pg';
 import { randomBytes } from 'node:crypto';
+import { hashPassword } from 'better-auth/crypto';
 import { requireEnv, webRoot } from './shared';
 
 config({ path: path.join(webRoot, '.env'), quiet: true });
@@ -28,6 +30,10 @@ const { savePersonalQuestion } = await import('@/server/db/queries/custom-questi
 const { toWrite } = await import('@/server/assessment/custom');
 
 const auth = new Pool({ connectionString: requireEnv('DATABASE_URL_AUTH') });
+/** Local demo only. Recorded here so nobody has to ask for it. */
+const DEMO_PASSWORD = 'ErosIQ-demo-2026';
+const PHONES: Record<string, string> = { jamie: '+919800000002' };
+
 const PEOPLE = [
   { key: 'alex', name: 'Alex', intention: 'long-term', avatar: 'avatar-03', role: 'admin', seed: 1 },
   { key: 'jamie', name: 'Jamie', intention: 'long-term', avatar: 'avatar-01', role: 'user', seed: 2 },
@@ -40,7 +46,13 @@ async function person(p: (typeof PEOPLE)[number]) {
   const old = await auth.query<{ id: string }>('select id from "user" where email = $1', [email]);
   for (const r of old.rows) await deleteAccount(r.id);
   const id = `demo-${p.key}-${randomBytes(4).toString('hex')}`;
-  await auth.query('insert into "user" (id, name, email, email_verified, role) values ($1, $2, $3, true, $4)', [id, p.name, email, p.role]);
+  await auth.query('insert into "user" (id, name, email, email_verified, role, phone_number, phone_number_verified) values ($1, $2, $3, true, $4, $5, $6)', [
+    id, p.name, email, p.role, PHONES[p.key] ?? null, PHONES[p.key] ? false : null,
+  ]);
+  // A password (credential) account, exactly what Better Auth email/password sign-up creates.
+  await auth.query('insert into account (id, account_id, provider_id, user_id, password) values ($1, $2, $3, $4, $5)', [
+    `demo-acct-${randomBytes(6).toString('hex')}`, id, 'credential', id, await hashPassword(DEMO_PASSWORD),
+  ]);
   const erosId = `ER-${randomBytes(4).readUInt32BE(0).toString(32).toUpperCase().replace(/[ILOU]/g, 'X').padStart(5, '0').slice(-5)}`;
   await upsertOwnProfile(id, { firstName: p.name, dateOfBirth: '1994-06-15', gender: null, orientation: null, relationshipIntention: p.intention, avatarKey: p.avatar }, erosId, {
     terms: 'demo',
@@ -92,12 +104,11 @@ const spare = await sessions.createInvite(alex.id, 'A friend');
 
 await auth.end();
 console.log(`
-Demo data ready (local only). Sign in at http://localhost:3000/auth with:
+Demo data ready (local only). Sign in at http://localhost:3000/sign-in with password ${DEMO_PASSWORD}:
   ${alex.email}   admin · map ready with Jamie (unlock + report) · request from Riley · /admin
-  ${jamie.email}  map ready with Alex
+  ${jamie.email}  map ready with Alex (or phone ${PHONES.jamie})
   ${riley.email}  waiting for Alex to answer a request
   ${sam.email}    new: take the assessment from the start
-The 6-digit code for each sign-in is written to apps/web/.scratch/mail/<email>.json.
 An unused invite link from Alex (try it signed out, or as Sam): ${spare.ok ? spare.url : '(not created)'}
 `);
 process.exit(0);
