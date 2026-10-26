@@ -9,6 +9,7 @@ import { entitlementOf, flagsFor, moveReportState, resultForReport, snapshotFor,
 import { getSession, profileCard } from '@/server/db/mutations/sessions';
 import type { StoredMap } from './map';
 import { notify } from './notify';
+import { payloadFor, sessionScoresIn } from './scores';
 
 // Personalised report assembly (technical architecture - mvp.md, Reports): derived values in, copy IDs
 // out. Each person's report uses the shared result plus their own snapshot and their own considerations
@@ -105,7 +106,10 @@ async function buildFor(tx: Tx, sessionId: string, ownerId: string, partnerId: s
     flags: await flagsFor(tx, sessionId, ownerId),
     partner,
   });
-  await upsertReport(tx, { sessionId, ownerId, copyIds: entries, copyVersion: REPORT_COPY_VERSION });
+  // Math v5 Layer 6.8: the payload this person's report renders from, filtered here on the server.
+  const scores = await sessionScoresIn(tx, sessionId);
+  const payload = scores ? payloadFor(scores, direction === 'AB' ? 'A' : 'B') : null;
+  await upsertReport(tx, { sessionId, ownerId, copyIds: entries, copyVersion: REPORT_COPY_VERSION, payload });
 }
 
 /**

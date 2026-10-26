@@ -10,7 +10,7 @@ Answers: dict item_id -> value.
 import math
 
 R_BAR, RHO_ANCHOR, SIGMA_T = 0.35, 0.60, 0.18
-DELTA, DELTA_M, DEFF = 0.50, 0.40, 1.5
+DELTA, DELTA_M, DEFF = 0.50, 0.40, 1.25  # Math v5: design effect kappa = 1.25 (the supplied prototype still carries 1.5)
 TAU_MAX, TAU_RANGE, NS_TAU, DEF_TAU = 0.375, 0.25, 0.125, 0.25
 BASE = {"core": 1.0, "sec": 0.6, "low": 0.3}
 DIMS = ["INT", "PSY", "AFF", "CON", "VAL", "SPI", "PN"]

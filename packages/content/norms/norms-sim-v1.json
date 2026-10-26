@@ -1,0 +1,35 @@
+{
+  "$comment": "Math v5 Layer 6.1 launch placeholders [A]: reference families derived from the v4 simulation (3,000 random pairs). Replaced by the monthly norms rebuild on real profiles; a session stores the norms version it was scored with. Parameters under 'display' are the v5 parameter register values for Layer 6.",
+  "version": "norms-sim-v1",
+  "rhoDir": 0.5,
+  "O": { "mu": 0.8075, "sigma": 0.0368, "mse2": 0.000625 },
+  "I": { "mu": 0.8075, "sigma": 0.0319, "mse2": 0.000625 },
+  "dims": {
+    "INT": { "mu": 0.88, "sigma": 0.09, "mse2": 0.005625 },
+    "PSY": { "mu": 0.73, "sigma": 0.055, "mse2": 0.002025 },
+    "AFF": { "mu": 0.86, "sigma": 0.085, "mse2": 0.0025 },
+    "CON": { "mu": 0.76, "sigma": 0.065, "mse2": 0.0025 },
+    "VAL": { "mu": 0.8, "sigma": 0.075, "mse2": 0.000625 },
+    "SPI": { "mu": 0.7, "sigma": 0.15, "mse2": 0.0036 },
+    "PN": { "mu": 0.8, "sigma": 0.11, "mse2": 0.0025 }
+  },
+  "$facetMean": "Reference mean fit per facet (s-bar). Empty at launch: every facet uses facetMeanDefault until the first rebuild.",
+  "facetMean": {},
+  "facetMeanDefault": 0.75,
+  "$bandCutsI": "v5 §5.3: 25th/75th percentile of random pairs on I_std (Index 41 and 59 at these norms).",
+  "bandCutsI": [0.786, 0.829],
+  "$selectivity": "Distribution of selectivity baselines M_X. Needs a reference profile set (300+ real profiles); until then selectivity is not computed.",
+  "selectivity": { "mean": 0.8, "sd": 0.03 },
+  "$levTier": "Placeholder population for LEV tiers until norms_facets percentiles exist: the capacity prior (mu 0.65) with the true-score spread sigma_T 0.18.",
+  "levTier": { "mu": 0.65, "sd": 0.18 },
+  "display": {
+    "gateRp": 0.3,
+    "z": 1.28,
+    "fitStates": [0.9, 0.6, 0.3],
+    "levPercentiles": [70, 30],
+    "pnStates": { "met": 0.9, "partly": 0.5, "rho": 0.5 },
+    "aggMinFacets": 3,
+    "aggLevels": [0.67, 0.34],
+    "tentativeSE": 0.15
+  }
+}

@@ -20,3 +20,9 @@ export { normalize, NEVER_SCORED, SAFETY_ITEMS } from './normalize';
 export { acquiescence } from './measurement';
 export type { ItemBank, ItemBankEntry, ParticipantSnapshot, StoredResponse } from './normalize';
 export * from './types';
+
+// Math v5: Layer 6 (ErosIQ Index, attribution) and the per-person disclosure filter.
+export const ENGINE_V5_NAME = 'erosiq-engine-v5' as const;
+export { analyseV5, scoreV5, type V5Result } from './session';
+export * from './layer6';
+export * from './disclosure';

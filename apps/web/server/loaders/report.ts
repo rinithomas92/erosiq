@@ -1,4 +1,7 @@
 import 'server-only';
+import { ITEMS_BY_ID } from '@erosiq/content/item-bank';
+import type { ReportPayload } from '@/server/domain/scores';
+export type { AreaView, FacetAttribution, FreeResult, PublicScore, ReportPayload } from '@/server/domain/scores';
 import { DIMENSIONS, REPORT_COPY, REPORT_SECTIONS } from '@erosiq/content';
 import { requireProfile } from '@/server/auth/session';
 import { getOwnReport, isUnlocked } from '@/server/db/queries/reports';
@@ -57,4 +60,46 @@ export async function getMyReport(sessionId: string): Promise<{ state: 'locked' 
       }),
   }));
   return { state: 'ready', report: { sessionId, partnerName: c.name ?? 'your partner', firstName: profile.firstName, map: c.map, sections, copyVersion: r.copyVersion, generatedAt: r.generatedAt } };
+}
+
+// ---------------------------------------------------------------- Math v5 detailed report
+
+export interface ReportV5View {
+  sessionId: string;
+  me: string;
+  them: string;
+  payload: ReportPayload;
+  /** Labels for the reader's own 14.1 rows and 12.7 boundary rows (question text, not partner data). */
+  rowLabels: { pn: Record<string, string>; boundary: Record<string, string> };
+  generatedAt: Date;
+  date: string;
+}
+
+const labelsOf = (item: string) => Object.fromEntries((ITEMS_BY_ID.get(item as never)?.rows ?? []).map((r) => [r.key, r.label]));
+
+/** The caller's own v5 report payload, filtered on the server when it was generated (Layer 6.8). */
+export async function getMyReportV5(sessionId: string): Promise<{ state: 'locked' } | { state: 'generating' } | { state: 'ready'; report: ReportV5View } | null> {
+  const { user, profile } = await requireProfile();
+  const c = await getConnection(sessionId);
+  if (!c || !c.free) return null;
+  if (!(await isUnlocked(user.id, sessionId))) return { state: 'locked' };
+  let r = await getOwnReport(user.id, sessionId);
+  if (!r?.payload) {
+    await generateReports(sessionId);
+    r = await getOwnReport(user.id, sessionId);
+    if (!r?.payload) return { state: 'generating' };
+  }
+  const date = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(r.generatedAt);
+  return {
+    state: 'ready',
+    report: {
+      sessionId,
+      me: profile.firstName,
+      them: c.name ?? 'your partner',
+      payload: r.payload as ReportPayload,
+      rowLabels: { pn: labelsOf('14.1'), boundary: labelsOf('12.7') },
+      generatedAt: r.generatedAt,
+      date,
+    },
+  };
 }

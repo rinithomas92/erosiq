@@ -14,7 +14,8 @@ import type {
   SaveSessionAnswersResult,
   SimpleResult,
 } from './sessions';
-import type { CreatePaymentOrderResult, TestPaymentResult, UnlockStatusResult } from './payments';
+import type { CreatePaymentOrderResult, MockPayResult, TestPaymentResult, UnlockStatusResult } from './payments';
+import type { AccountCheckResult } from './auth';
 import type { AccountActionResult } from './account';
 
 /** Field names that must never appear in any action payload. */
@@ -53,6 +54,8 @@ const ACTIONS: {
   createPaymentOrder: AssertClean<CreatePaymentOrderResult>;
   getUnlockStatus: AssertClean<UnlockStatusResult>;
   payWithTestMode: AssertClean<TestPaymentResult>;
+  payWithMock: AssertClean<MockPayResult>;
+  checkAccount: AssertClean<AccountCheckResult>;
   account: AssertClean<AccountActionResult>;
 } = {
   saveProfile: true,
@@ -70,6 +73,8 @@ const ACTIONS: {
   createPaymentOrder: true,
   getUnlockStatus: true,
   payWithTestMode: true,
+  payWithMock: true,
+  checkAccount: true,
   account: true,
 };
 

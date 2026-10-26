@@ -5,10 +5,10 @@ import { paymentEntitlements, reports } from '../schema';
 
 // The caller's own report, under RLS: readable only by its owner and only once the pair is entitled.
 
-export async function getOwnReport(userId: string, sessionId: string): Promise<{ copyIds: unknown; copyVersion: string; generatedAt: Date } | null> {
+export async function getOwnReport(userId: string, sessionId: string): Promise<{ copyIds: unknown; copyVersion: string; generatedAt: Date; payload: unknown } | null> {
   return withUser(userId, async (tx) => {
     const [r] = await tx
-      .select({ copyIds: reports.copyIds, copyVersion: reports.copyVersion, generatedAt: reports.generatedAt })
+      .select({ copyIds: reports.copyIds, copyVersion: reports.copyVersion, generatedAt: reports.generatedAt, payload: reports.payload })
       .from(reports)
       .where(and(eq(reports.sessionId, sessionId), eq(reports.ownerId, userId)))
       .limit(1);

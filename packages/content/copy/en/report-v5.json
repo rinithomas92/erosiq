@@ -1,0 +1,154 @@
+{
+  "$comment": "Fixed, human-written copy for the v5 free result and detailed report (ErosIQ_Detailed_Report_Template_v1 §4). Selected by rules keyed on band, signature, facet, state and direction; never generated. Second person to the reader, partner by first name ({them}). Describes; never forecasts. Checked by the banned-phrase lint. Pending editorial review before launch.",
+  "version": "report-v5-en-1",
+
+  "map": {
+    "band": {
+      "STRONG": "A score of {score} means your answers line up more closely than most pairs on ErosIQ. A typical pair scores 50. This describes how your answers line up today; it isn’t a forecast of how things will go.",
+      "MODERATE": "A score of {score} puts you close to a typical pair on ErosIQ, which scores 50. You line up well in some areas and differ in others, which is common. This describes how your answers line up today; it isn’t a forecast of how things will go.",
+      "SOME": "A score of {score} means your answers differ more than most pairs on ErosIQ. A typical pair scores 50. That isn’t a verdict: it shows where talking things through could help most. It describes how your answers line up today, not how things will go.",
+      "RANGE": "A score of {score} sits between two bands, so we show both. A typical pair scores 50. This describes how your answers line up today; it isn’t a forecast of how things will go.",
+      "BAND_ONLY": "Your answers aren’t yet precise enough for an exact number, so we show the band. A typical pair scores 50. This describes how your answers line up today; it isn’t a forecast of how things will go."
+    },
+    "signature": "Your clearest common ground is in {a} and {b}.",
+    "signatureGeneric": "Your common ground is still taking shape: a few more answers in each area would sharpen this picture.",
+    "reportShows": "Your detailed reports show how well {them} fits what you’re looking for, how well you fit what {them} is looking for, all six areas scored both ways, and exactly which answers moved each score. Each of you gets your own report, written from your side.",
+    "capped": "Limited by a non-negotiable. Details are in your report.",
+    "consideration": "A consideration was flagged in {areas}. It sits outside the score; your reports explain it to whoever raised it.",
+    "what50": "What 50 means: a typical pair of ErosIQ users scores 50.",
+    "notPrediction": "This is a starting point for a conversation, not a prediction of how things will go."
+  },
+
+  "anchorPhrase": {
+    "INT": "conversation and ideas",
+    "PSY": "emotional connection and communication",
+    "AFF": "affection and intimacy",
+    "VAL": "shared values and lifestyle",
+    "CON": "how you handle disagreements",
+    "SPI": "spirituality and belief"
+  },
+
+  "dimScope": {
+    "INT": "How you each like to talk and think together: depth, curiosity, appetite for debate and shared interests.",
+    "PSY": "How you each show up emotionally: openness, responsiveness, the support you want and offer, closeness and how often you like to be in touch.",
+    "AFF": "Affection wanted and given, intimacy expectations, exclusivity, pacing and how you talk about intimacy.",
+    "CON": "How each of you behaves in a disagreement, how you repair afterwards, and what you each need while it’s happening.",
+    "VAL": "Children, core values, money, family involvement, home, roles, social life and the shape of everyday life.",
+    "SPI": "How much religion or spirituality shapes daily life, practice and what you expect of each other."
+  },
+  "levelDominated": "Much of this area is about what each of you brings, not how alike you are.",
+
+  "facetName": {
+    "depth": "Conversational depth", "curiosity": "Curiosity", "disagree": "Appetite for debate", "conv_modes": "Conversation styles", "interests": "Shared interests",
+    "support": "Support when upset", "openness": "Emotional openness", "responsive": "Responsiveness", "opencomm": "Open communication", "closeness": "Closeness and independence",
+    "reassurance": "Reassurance", "contact": "How often you’re in touch", "tone": "Communication tone", "comm_mode": "How you like to keep in touch", "attachment": "Reassurance and distance pattern",
+    "affection": "Affection wanted and given", "int_freq": "Intimacy frequency", "exclusivity": "Exclusivity", "int_comm": "Talking about intimacy", "pacing": "Pace of intimacy", "friend_norms": "Close outside friendships",
+    "pursue_withdraw": "Pursue and withdraw", "repair": "Repair and accountability", "nonattack": "Staying calm when angry", "timing": "When to talk it through",
+    "need_calm": "Your need: calm conversation", "need_reassure": "Your need: reassurance", "need_space": "Your need: space", "need_direct": "Your need: directness", "need_account": "Your need: accountability", "need_solution": "Your need: a solution", "need_understood": "Your need: feeling understood",
+    "children": "Children", "values_profile": "Core values", "money_handling": "Handling money", "living": "Living arrangement", "cohabiting": "Living together", "career": "Career priority", "roles": "Roles and household",
+    "workfam": "Work and family balance", "joint": "Making decisions together", "autonomy": "Independence as a couple", "social": "Social rhythm", "structure": "Structure and spontaneity", "fam_inv": "Family involvement",
+    "timeline": "Timeline", "money_arrangement": "Money arrangement", "money_style": "Spending and saving", "pets": "Pets",
+    "religiosity": "Religious practice", "partner_practice": "Partner’s practice", "belief_identity": "Belief identity", "upbringing": "Children’s religious upbringing"
+  },
+
+  "state": {
+    "AB": {
+      "ALIGNED": "{them}’s answers sit within what you said you’re looking for.",
+      "CLOSE": "Close to what you’re looking for, with a small gap.",
+      "DIFFERENT": "Noticeably different from what you described wanting.",
+      "FAR": "Quite far from what you said you’re looking for here. Worth understanding, not a fault on either side."
+    },
+    "SHARED": {
+      "ALIGNED": "You and {them} described this in much the same way.",
+      "CLOSE": "Mostly similar, with some difference between you.",
+      "DIFFERENT": "You and {them} described this differently.",
+      "FAR": "You and {them} described this very differently. Neither is wrong."
+    },
+    "PATTERN": {
+      "ALIGNED": "This pattern doesn’t show up between you.",
+      "CLOSE": "A mild version of the pattern: when things heat up, one of you tends to push to resolve it and the other to step back.",
+      "DIFFERENT": "A clear version of the pattern: when things heat up, one of you tends to push to resolve it and the other to step back.",
+      "FAR": "A strong version of the pattern: when things heat up, one of you tends to push to resolve it and the other to step back. It’s the one most worth knowing about."
+    },
+    "LEV_THEM": {
+      "STRENGTH": "{them} describes this as a clear strength.",
+      "TYPICAL": "{them} describes this at a typical level.",
+      "LESS_DEVELOPED": "{them} describes this as less developed for now."
+    },
+    "LEV_ME": {
+      "STRENGTH": "You describe this as a clear strength.",
+      "TYPICAL": "You describe this at a typical level.",
+      "LESS_DEVELOPED": "You describe this as less developed for now."
+    }
+  },
+  "stateLabel": { "ALIGNED": "Aligned", "CLOSE": "Close", "DIFFERENT": "Different", "FAR": "Far apart", "STRENGTH": "A clear strength", "TYPICAL": "Typical", "LESS_DEVELOPED": "Less developed" },
+  "tentative": "Early read:",
+
+  "aggregate": {
+    "MOST": "Most of what {them} looks for in this area lines up with how you described yourself.",
+    "SOME": "Some of what {them} looks for in this area lines up with how you described yourself.",
+    "FEW": "Few of the things {them} looks for in this area line up with how you described yourself yet."
+  },
+
+  "mutuality": {
+    "MUTUAL": "Mutual",
+    "MINE": "Your side is better met",
+    "MINE_NOTABLY": "Your side is notably better met",
+    "THEIRS": "{them}’s side is better met",
+    "THEIRS_NOTABLY": "{them}’s side is notably better met"
+  },
+  "mutualityLine": {
+    "MUTUAL": "You each fit what the other is looking for about equally here.",
+    "MINE": "Here {them} fits your preferences a little more than you fit theirs.",
+    "MINE_NOTABLY": "Here {them} fits your preferences noticeably more than you fit theirs.",
+    "THEIRS": "Here you fit {them}’s preferences a little more than {them} fits yours.",
+    "THEIRS_NOTABLY": "Here you fit {them}’s preferences noticeably more than {them} fits yours."
+  },
+
+  "priority": {
+    "HIGH_HIGH": "Strong where it matters most to you",
+    "HIGH_LOW": "Matters to you, worth understanding",
+    "LOW_HIGH": "A bonus",
+    "LOW_LOW": "Lower stakes for you"
+  },
+
+  "balance": {
+    "BALANCED": "Balanced. You each fit what the other is looking for about equally.",
+    "SOMEWHAT_UNEVEN.MINE_LESS": "Somewhat uneven. Some of what you’re looking for is less met than what {them} is looking for.",
+    "SOMEWHAT_UNEVEN.MINE_MORE": "Somewhat uneven. Some of what {them} is looking for is less met than what you’re looking for.",
+    "NOTABLY_UNEVEN.MINE_LESS": "Notably uneven. More of what you’re looking for is unmet than what {them} is looking for.",
+    "NOTABLY_UNEVEN.MINE_MORE": "Notably uneven. More of what {them} is looking for is unmet than what you’re looking for.",
+    "split": {
+      "STANDARDS": "The gap mostly reflects how specific each of your preferences is, not how well you fit each other.",
+      "FIT": "The gap mostly reflects how specifically you each fit the other’s preferences.",
+      "BOTH": "The gap comes partly from how specific each of your preferences is and partly from how you fit each other."
+    },
+    "noSelectivity": "How specific your preferences are compared with other ErosIQ users will appear once there are enough profiles to compare against."
+  },
+
+  "constraintState": {
+    "CLEAR": "Clear: nothing in {them}’s answers conflicts with this.",
+    "DISCUSS": "Worth discussing: {them}’s answers don’t settle this either way.",
+    "SOFT": "A consideration: this may not line up. It counts through your must-haves, not as a limit.",
+    "HARD": "A non-negotiable that may not line up. It sits outside the average and limits your overall score."
+  },
+  "constraintPartnerFlag": "{them} has a consideration in {areas}. Only {them} sees what it is.",
+  "severity": { "PREFER": "Prefer", "VERY_IMPORTANT": "Very important", "NON_NEGOTIABLE": "Non-negotiable", "CUSTOM": "Your own question" },
+
+  "pnState": { "MET": "Met", "PARTLY": "Partly met", "NOT_MET": "Not met", "NO_EVIDENCE": "Not enough evidence yet" },
+  "importance": { "0.25": "Nice to have", "0.5": "Important", "0.75": "Very important", "1": "Essential" },
+
+  "notes": {
+    "precisionGate": "Not precise enough for a number yet; more answers in this area would sharpen it.",
+    "notEnough": "Not enough answers in this area to score it.",
+    "priorityWeighting": "The overall isn’t a simple average of these: your priorities weight the areas, and each area is measured against its own typical range.",
+    "range": "The likely range shows where the score probably sits; a wider range means fewer answers to go on.",
+    "what50": "50 is a typical pair of ErosIQ users. It’s an index, not a percentage.",
+    "notPrediction": "ErosIQ describes how two sets of answers line up at one point in time. It can’t predict whether a relationship will work.",
+    "weakestLink": "One of you describes owning mistakes or staying calm when angry as less developed. Repair after disagreements is worth talking about together.",
+    "confidence": "Confidence reflects how many answers each score rests on and how consistent they are.",
+    "caution": "Some answers looked rushed or inconsistent, so confidence is one step lower than usual.",
+    "custom": "Your own questions: {met} of {total} answered the way you hoped.",
+    "waterfall": "Start from a typical pair, then each area pushes your score up or down by the points shown. The bars land exactly on your score."
+  }
+}

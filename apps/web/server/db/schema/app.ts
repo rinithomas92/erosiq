@@ -382,6 +382,11 @@ export const results = pgTable(
     /** Six shared dimension bands/ranges, confidence and consideration markers. */
     dimensionBands: jsonb('dimension_bands').notNull(),
     hasConsideration: boolean('has_consideration').notNull(),
+    /** Math v5 SessionScores (both perspectives, every internal value). Domain only: never granted to the app role. */
+    sessionScores: jsonb('session_scores'),
+    /** The free Compatibility Map (v5 Layer 6.9): overall Index, consideration flag, signature anchors. Readable by participants. */
+    freeResult: jsonb('free_result'),
+    normsVersion: text('norms_version'),
     questionnaireVersionId: text('questionnaire_version_id')
       .notNull()
       .references(() => questionnaireVersions.id),
@@ -429,6 +434,8 @@ export const reports = pgTable(
     ownerId: userRef('owner_id').notNull(),
     copyIds: jsonb('copy_ids').notNull(),
     copyVersion: text('copy_version').notNull(),
+    /** Math v5 Layer 6.8: this person's disclosure-filtered report payload (report_payloads in the v5 doc). */
+    payload: jsonb('payload'),
     generatedAt: ts('generated_at').notNull().defaultNow(),
   },
   (t) => [unique('reports_one_per_owner').on(t.sessionId, t.ownerId)],

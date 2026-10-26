@@ -95,3 +95,33 @@ export const LIVE_SCORING = SCORING_V4_1_0;
 
 /** The files exactly as stored in scoring_versions.config (before validation strips comment keys). */
 export const SCORING_VERSION_FILES: Readonly<Record<keyof typeof SCORING_VERSIONS, unknown>> = { '4.0.0': v400, '4.0.1': v401, '4.1.0': v410 };
+
+import normsSimV1 from '../norms/norms-sim-v1.json' with { type: 'json' };
+const family = z.strictObject({ mu: unit, sigma: pos, mse2: z.number().min(0) });
+const normsSchema = z
+  .object({
+    version: z.string(),
+    rhoDir: unit,
+    O: family,
+    I: family,
+    dims: z.strictObject({ INT: family, PSY: family, AFF: family, CON: family, VAL: family, SPI: family, PN: family }),
+    facetMean: z.record(z.string(), unit),
+    facetMeanDefault: unit,
+    bandCutsI: pair,
+    selectivity: z.strictObject({ mean: unit, sd: pos }),
+    levTier: z.strictObject({ mu: unit, sd: pos }),
+    display: z.strictObject({
+      gateRp: unit,
+      z: pos,
+      fitStates: z.tuple([unit, unit, unit]),
+      levPercentiles: z.tuple([z.number(), z.number()]),
+      pnStates: z.strictObject({ met: unit, partly: unit, rho: unit }),
+      aggMinFacets: z.number().int().positive(),
+      aggLevels: z.tuple([unit, unit]),
+      tentativeSE: pos,
+    }),
+  })
+  .passthrough();
+/** Math v5 Layer 6.1 norms versions. A session stores the version it was scored with. */
+export const NORMS_VERSIONS = { 'norms-sim-v1': normsSchema.parse(normsSimV1) } as const;
+export const LIVE_NORMS = NORMS_VERSIONS['norms-sim-v1'];
