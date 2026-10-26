@@ -42,3 +42,6 @@ export async function freeResultFor(userId: string, sessionId: string): Promise<
 }
 
 export type { AreaView, FacetAttribution, FreeResult, PublicScore, ReportPayload } from '@erosiq/engine';
+
+// Couple report v2 payload types, for the report UI (it never imports the engine itself).
+export type { CoupleArea, CouplePayload, FitState, PartnerNeedsRow, PersonScores, PrivatePayload } from '@erosiq/engine';

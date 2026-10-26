@@ -11,12 +11,13 @@ export default defineConfig({
   timeout: 120_000,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['html', { open: 'never' }], ['list']] : 'list',
-  use: { baseURL: 'http://localhost:3100', trace: 'retain-on-failure' },
+  use: { baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:3100', trace: 'retain-on-failure' },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
   ],
-  webServer: {
+  // E2E_BASE_URL points the run at a server that is already up (for example `next dev` on 3200); no server is started.
+  webServer: process.env.E2E_BASE_URL ? undefined : {
     command: 'pnpm exec next start -p 3100',
     url: 'http://localhost:3100',
     reuseExistingServer: !process.env.CI,

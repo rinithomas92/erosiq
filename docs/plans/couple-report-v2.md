@@ -124,3 +124,17 @@ Python `ErosIQ_reference_engine.py` (DEFF = 1.5) left untouched, as agreed.
 - Migration `0008_couple_reports.sql` (tables, RLS, immutability triggers), schema, mutations, `server/domain/couple-report.ts`, queries and loaders (404 on no row), flag `COUPLE_REPORT_V2` (default off).
 - Tests: `packages/engine/test/couple.test.ts` (deny-list keys, viewer-independent Together payload, same private shape, taint sentinels both directions, area order, aggregate rule, facet table reconciliation), `couple-reports.db.test.ts` (storage, RLS, immutability), safety trigger unit test.
 - Still to come in later phases: taint checks over rendered HTML (Phase 2) and PDF text (Phase 3); fixtures 1 to 10 as seeded data (Phase 2, with screenshots).
+
+## 9. Owner review of the five defaults (applied)
+1. No waterfall in Together: approved. Norm constants (mu, sigma, b, R-bar), internal values (D, O, I) and standard errors never reach the browser; the deny-list test now checks for them (`mu sigma b slope R rBar tau mse2 D O I SE seO`).
+2. Capped marker on both directions: approved. When the pair is capped the "average of the two arrows" sentence is replaced by `BIG.AVERAGE.CAPPED`; a render test confirms the false sentence never appears. No capping maths changed.
+3. Shared patterns show fit states only: approved.
+4. Level facets: each private facet table has one combined row, "What {partner} brings (combined)", with the summed points. Base plus points equals the area score (tested on every fixture).
+5. Safety: **no trigger.** Everyone gets the same fixed "Healthy relationships" note (`SAFETY.NOTE`, placeholder text marked needs review, no helpline names or numbers). Items 5.13 and 13.1 feed no score, payload field or copy rule. The trigger code, `SAFETY_TRIGGERS` and the response query were removed.
+
+## 10. Phase 2 notes
+- Copy library v2: `packages/content/src/couple-copy.ts` (keys by area and state generated in loops). Deviations from the prompt's key shapes, to keep the file reviewable: mutuality lines are `MUTUAL.{EVEN|LEANS|LEANS_CLEARLY}.{LABEL|LINE}` with a `{x}` slot for the named person (not one key per area), and facet names reuse the free result's wording (`FACET.{f}.NAME`). The lint test (`packages/content/test/couple-copy.test.ts`) checks banned words, sentence length, slots, mirrors, that every literal key used in report code exists, and that a missing key or slot throws instead of rendering blank.
+- Drawing layer: `apps/web/components/report/draw/` (scene primitives, token map with light hex for the PDF, screen renderer). Charts and illustrations are scene builders, so Phase 3 renders the same scenes with react-pdf `Svg`.
+- Pattern loops: Together shows the two shared patterns (pursue and withdraw, reassurance and distance) when their fit state is not in sync. "Support need vs style" and "closeness vs space" depend on one person's own targets, so they appear only in that person's Just for you tab.
+- Layer rule: the report UI imports types only through `@/server/loaders/couple-report`; fixtures live in `server/domain/couple-fixtures.ts` behind `server/loaders/couple-fixtures.ts`.
+- Preview and QA: `/design/report/1` to `/10` (dev only), `tools/qa/report-shots.mjs` (screenshots), `e2e/couple-report.spec.ts` (axe, console errors, no sideways scroll; run with `E2E_BASE_URL` against any running server).

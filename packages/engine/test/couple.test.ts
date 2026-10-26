@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { areaOrder, buildCouplePayload, buildPrivatePayload, type Person } from '../src/couple';
+import { areaOrder, buildCouplePayload, buildPrivatePayload } from '../src/couple';
 import { scoreV5 } from '../src/session';
 import type { FacetAttribution, Norms, SessionScores } from '../src/layer6';
 import { COMPONENTS, DIMS, type ScoringConfig } from '../src/types';
@@ -16,7 +16,6 @@ const norms = JSON.parse(readFileSync(path.join(root, 'norms/norms-sim-v1.json')
 const display = norms.display;
 const names = { A: 'Alex', B: 'Jamie' };
 const seeds = fc.tuple(fc.integer({ min: 1, max: 2 ** 31 - 1 }), fc.integer({ min: 1, max: 2 ** 31 - 1 }));
-const NONE: Record<Person, boolean> = { A: false, B: false };
 
 function scores(sa: number, sb: number): SessionScores | null {
   return scoreV5(makeProfile(sa, cfg), makeProfile(sb, cfg), cfg, norms).scores;
@@ -43,7 +42,9 @@ const allKeys = (x: unknown) => [...shape(x)].map((p) => p.split('.').pop()!.rep
 const DENY = [
   'weights', 'weight', 'priorityMap', 'priorities', 'quadrant', 'importance', 'partnerNeedsRows', 'rows', 'customMet', 'constraints',
   'severity', 'selectivityPercentile', 'percentile', 'omega', 'points', 'leverage', 'sBar', 'dimBase', 'waterfall', 'facets', 'safety',
-  'notices', 'lessDeveloped', 'raw', 'se', 'unclipped', 'rp', 'viewer',
+  'notices', 'lessDeveloped', 'raw', 'se', 'SE', 'unclipped', 'rp', 'viewer',
+  // norm constants and internal values: with these, displayed scores could be turned back into weights
+  'mu', 'sigma', 'b', 'slope', 'R', 'rBar', 'tau', 'mse2', 'D', 'O', 'I', 'seO', 'normConstants',
 ];
 
 describe('Together payload', () => {
@@ -97,13 +98,13 @@ describe('Together payload', () => {
 });
 
 describe('Just for you payload', () => {
-  it('has the same keys and shape for everyone, with or without boundaries or safety answers', () => {
+  it('has the same keys and shape for everyone, whatever the answers', () => {
     fc.assert(
-      fc.property(seeds, fc.boolean(), ([sa, sb], safetyB) => {
+      fc.property(seeds, ([sa, sb]) => {
         const s = scores(sa, sb);
         if (!s) return;
-        const a = buildPrivatePayload(s, 'A', NONE);
-        const b = buildPrivatePayload(s, 'B', { A: false, B: safetyB });
+        const a = buildPrivatePayload(s, 'A');
+        const b = buildPrivatePayload(s, 'B');
         const keysA = [...shape({ ...a, viewer: 0 })].filter((k) => !/\.(priorities|dimBase)\./.test(k)).sort();
         const keysB = [...shape({ ...b, viewer: 0 })].filter((k) => !/\.(priorities|dimBase)\./.test(k)).sort();
         // Arrays may be empty for one person; compare top-level keys and the always-present nested objects.
@@ -111,7 +112,6 @@ describe('Just for you payload', () => {
         expect(Object.keys(a.priorities).sort()).toEqual([...COMPONENTS].sort());
         expect(Object.keys(b.priorities).sort()).toEqual([...COMPONENTS].sort());
         for (const k of COMPONENTS) expect(Object.keys(a.priorities[k]).sort()).toEqual(Object.keys(b.priorities[k]).sort());
-        expect(Object.keys(a.safety)).toEqual(Object.keys(b.safety));
         expect(keysA.length).toBeGreaterThan(0);
         expect(keysB.length).toBeGreaterThan(0);
       }),
@@ -125,7 +125,7 @@ describe('Just for you payload', () => {
         const s = scores(sa, sb);
         if (!s) return;
         for (const [who, side] of [['A', 'ab'], ['B', 'ba']] as const) {
-          const p = buildPrivatePayload(s, who, NONE);
+          const p = buildPrivatePayload(s, who);
           expect(p.facets.some((f) => f.operator === 'LEV')).toBe(false);
           for (const k of COMPONENTS) {
             const sc = s.dimensions[k][side];
@@ -140,10 +140,9 @@ describe('Just for you payload', () => {
     );
   });
 
-  it('shows the safety notice only to the person who answered', () => {
+  it('carries no safety field, and safety copy never reaches the Together part', () => {
     const s = scores(31, 32)!;
-    expect(buildPrivatePayload(s, 'A', { A: true, B: false }).safety.notices).toEqual(['NOTICE.SAFETY']);
-    expect(buildPrivatePayload(s, 'B', { A: true, B: false }).safety.notices).toEqual([]);
+    expect(Object.keys(buildPrivatePayload(s, 'A'))).not.toContain('safety');
     expect(JSON.stringify(buildCouplePayload(s, names, display))).not.toContain('SAFETY');
   });
 });
@@ -189,7 +188,7 @@ describe('taint: private inputs of one person never reach the other', () => {
 
   it.each([['A', 'B'], ['B', 'A']] as const)('keeps %s’s sentinels out of %s’s Just-for-you payload', (owner, reader) => {
     const s = tainted();
-    const json = JSON.stringify(buildPrivatePayload(s, reader, { A: true, B: true }));
+    const json = JSON.stringify(buildPrivatePayload(s, reader));
     for (const t of sentinels[owner]) expect(json, t).not.toContain(t);
     expect(json).not.toContain(`__LEV_${owner}_LESS__`);
     // and the reader does get their own

@@ -4,12 +4,12 @@
 //                      both people. It carries no viewer argument on purpose.
 //  buildPrivatePayload one person's "Just for you" part. Every person gets the same keys and shape; empty
 //                      arrays and nulls stand in for "nothing here", so the tab never hints at a boundary or
-//                      a safety answer.
+//                      a safety answer. Items 5.13 and 13.1 feed no payload field at all.
 //
 // Privacy (Math v5 Layer 6.8 plus Prompt 1): the Together part never carries targets, importance ratings,
 // priority weights, Partner Needs rows, custom questions, declarations, severities, selectivity percentiles,
 // facet-level fulfilment detail, facet weights or points (a weight times a score gap can be solved for the
-// weight), "less developed" tiers or safety copy. Stricter than Layer 6.8 on purpose.
+// weight), "less developed" tiers, norm constants or internal values. Stricter than Layer 6.8 on purpose.
 import { publicScore, type PublicScore } from './disclosure';
 import type { BalanceBand, FacetAttribution, FitState, Grade, IndexScore, Mutuality, PartnerNeedsRow, PersonScores, Quadrant, SessionScores, Waterfall } from './layer6';
 import { COMPONENTS, type Component, type Dim } from './types';
@@ -31,6 +31,8 @@ export interface CoupleArea {
   aToB: PublicScore | null;
   bToA: PublicScore | null;
   together: PublicScore | null;
+  /** The area's band word(s), shown whenever the number is not. */
+  band: string | null;
   grade: Grade | null;
   mutuality: CoupleMutuality | null;
   /** A→B minus B→A, in index points. */
@@ -76,8 +78,6 @@ export interface PrivatePayload {
   dimBase: PersonScores['dimBase'];
   /** Own level facets in the "less developed" tier (the partner never sees these). */
   lessDeveloped: { facet: string; dimension: Component }[];
-  /** Copy keys of fixed, reviewed safety text. Non-empty only for the person who answered a safety item. */
-  safety: { notices: string[] };
 }
 
 const FULFILMENT = new Set(['FUL-M', 'FUL-NS', 'FUL-T', 'FUL-C', 'CAT-NS', 'DISC-A']);
@@ -132,6 +132,7 @@ export function buildCouplePayload(s: SessionScores, names: { A: string; B: stri
       aToB: pub(d.ab),
       bToA: pub(d.ba),
       together: pub(d.shared),
+      band: d.band,
       grade: d.grade,
       mutuality: mutualityNames(d.mutualityForA),
       gapPoints: d.gapPoints,
@@ -161,8 +162,8 @@ export function buildCouplePayload(s: SessionScores, names: { A: string; B: stri
   };
 }
 
-/** `safety[p]` is true when person p answered a safety item (5.13 or 13.1) in a way that shows the notice. */
-export function buildPrivatePayload(s: SessionScores, viewer: Person, safety: Record<Person, boolean>): PrivatePayload {
+/** The fixed "Healthy relationships" note (copy key SAFETY.NOTE) is shown to everyone and depends on no answer. */
+export function buildPrivatePayload(s: SessionScores, viewer: Person): PrivatePayload {
   const me = s.perPerson[viewer];
   const priorities = {} as PrivatePayload['priorities'];
   for (const k of COMPONENTS) priorities[k] = { quadrant: me.priorityMap[k] ?? null, weight: me.weights[k] ?? null };
@@ -185,6 +186,5 @@ export function buildPrivatePayload(s: SessionScores, viewer: Person, safety: Re
     waterfall: me.waterfall,
     dimBase: me.dimBase,
     lessDeveloped: s.perPerson[other(viewer)].facets.filter((f) => f.operator === 'LEV' && f.state === 'LESS_DEVELOPED').map((f) => ({ facet: f.facet, dimension: f.dimension })),
-    safety: { notices: safety[viewer] ? ['NOTICE.SAFETY'] : [] },
   };
 }
