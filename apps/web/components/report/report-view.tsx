@@ -1,5 +1,6 @@
 import { t } from '@erosiq/content';
 import type { CouplePayload, PrivatePayload } from '@/server/loaders/couple-report';
+import { buttonVariants } from '@/components/ui/button';
 import { CoupleReport } from './couple-report';
 import { PrivateTab } from './private-tab';
 import { ReportShell, type ChapterRef } from './report-shell';
@@ -41,6 +42,19 @@ export function ReportView({
         prev: 'Previous chapter',
         next: 'Next chapter',
       }}
+      extras={
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap gap-3">
+            <a href={`/api/reports/${sessionId}/pdf`} download className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
+              {t('DOWNLOAD.TOGETHER')}
+            </a>
+            <a href={`/api/reports/${sessionId}/pdf/private`} download className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
+              {t('DOWNLOAD.PRIVATE')}
+            </a>
+          </div>
+          <p className="text-small text-muted">{t('DOWNLOAD.HELP')}</p>
+        </div>
+      }
     />
   );
 }

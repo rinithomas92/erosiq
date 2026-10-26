@@ -17,7 +17,12 @@ const config: NextConfig = {
   transpilePackages: ['@erosiq/content', '@erosiq/engine'],
   serverExternalPackages: ['@react-pdf/renderer'],
   // The PDF route reads the brand font files at runtime (D-068).
-  outputFileTracingIncludes: { '/api/reports/[sessionId]/pdf': ['./node_modules/@fontsource/newsreader/files/*.woff', './node_modules/@fontsource/plus-jakarta-sans/files/*.woff'] },
+  outputFileTracingIncludes: Object.fromEntries(
+    ['/api/reports/[sessionId]/pdf', '/api/reports/[sessionId]/pdf/private'].map((route) => [
+      route,
+      ['./node_modules/@fontsource/newsreader/files/*.woff', './node_modules/@fontsource/plus-jakarta-sans/files/*.woff', './node_modules/@fontsource/noto-sans-devanagari/files/*.woff'],
+    ]),
+  ),
   // TODO(Milestone 3+): enable typedRoutes once /auth, /home and the other app routes exist.
   typedRoutes: false,
   // Dev only. The MCP server makes next dev append browser console output to .next/dev/logs, and on this

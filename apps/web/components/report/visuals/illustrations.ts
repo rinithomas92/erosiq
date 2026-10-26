@@ -136,7 +136,7 @@ export function coverScene(a: string, b: string): Scene {
     w,
     h,
     nodes: [
-      path('M70 118C110 30 210 30 250 118', { stroke: 'rose', sw: 5 }),
+      path('M104 52C140 18 180 18 216 52', { stroke: 'rose', sw: 5 }),
       circle(70, 78, 40, { fill: 'mark' }),
       text(70, 92, initial(a), 38, 'onMark', { anchor: 'middle', weight: 700 }),
       circle(250, 78, 40, { fill: 'blush', stroke: 'mark', sw: 3 }),
