@@ -97,3 +97,30 @@ Unit + property (copy lint, number consistency, payload builders, bill state mac
 1. **v5 conformance report** comes first and will list any disagreements for you to rule on before I change engine code.
 2. Python `ErosIQ_reference_engine.py` carries `DEFF = 1.5`; the TS engine is already at κ = 1.25 and the repo's oracle covers it. I will not touch the original reference file (it is hash-checked in CI); confirm that is fine.
 3. `@react-pdf` text extraction in tests needs one free dev dependency (`pdfjs-dist`). OK to add?
+
+## 8. Phase 1 results: v5 conformance check
+
+Compared `packages/engine/src/{layer6,disclosure,session}.ts` and the norms file field by field with the v5 "Backend reference" and `ErosIQ_layer6.py`. **No engine code was changed.**
+
+Matches v5: slope/Kelley formulas, likely range and precision gate, shared = mean of directions, caps at S(c25) - 1, balance band and gap, mutuality (0.05 / 0.09 / 1.28 SE), attribution and leverage, fit-state thresholds (0.90 / 0.60 / 0.30), Partner Needs states (0.90 / 0.50 / rho 0.50), signature, Python half-even rounding, κ = 1.25, and the golden pair (68 / 57 / 79, Conflict 74 and 45; `layer6.test.ts`, green).
+
+Differences, all additive or already documented, none needing a change:
+1. `SessionScores.perPerson[x].selectivityPercentile` and `balance.split` are **null** until a reference profile set exists (v5 6.4 needs M_X over 300+ profiles). The v5 contract types them as numbers. The couple report must handle null (the "standards vs fit" line is omitted).
+2. TS adds `band`, `unclipped`, `rp`, `dimBase`, `weights`, `weakestLink`, `considerationDims` and per-facet `se`; extra audit fields, never rendered.
+3. TS caps `lo` as well as `hi` (the Python caps `score` and `hi` only). Keeps lo ≤ hi.
+4. LEV tiers use a placeholder population (`levTier` in the norms file) until `norms_facets` percentiles exist.
+
+Python `ErosIQ_reference_engine.py` (DEFF = 1.5) left untouched, as agreed.
+
+### Decisions the prompt left open (defaults chosen; tell me if you disagree)
+1. **Waterfall in the Together part is not built.** The prompt asks for a dimension-level waterfall for both directions. Each step is `b_O × W_k × (D_k − μ_k)`, and D_k is recoverable from the displayed area score, so anyone could solve for the other person's priority weight W_k. That breaks rule 2. The Together payload therefore carries no waterfall; chapter 9 will build its picture from the two area scores only, unweighted. Each person's own waterfall is in their private part. If you want a weighted Together waterfall anyway, that is a privacy decision for you.
+2. **Capped marker is symmetrical.** When a hard conflict caps the pair, both directional scores carry the "limited by a non-negotiable" marker, so the page never shows whose limit it was.
+3. **Together shows fit states only for shared patterns**, not their points or weights (facet weights come from one person's importance ratings).
+4. **A person's facet table drops level (LEV) facets**; those describe the partner's traits, and their "less developed" tier is the partner's private. Their points are kept as one subtotal per area so the table still adds up. (Found by the taint test.)
+5. **Safety notice trigger** is a placeholder in `packages/content/src/couple.ts` (`SAFETY_TRIGGERS`): 5.13 answered "Very important" or "Non-negotiable", or 13.1 naming verbal humiliation, threats or physical violence. The reviewed copy text still has to be written. Needs your review.
+
+### Phase 1 deliverables (this commit)
+- `packages/engine/src/couple.ts`: `buildCouplePayload`, `buildPrivatePayload`, `areaOrder`.
+- Migration `0008_couple_reports.sql` (tables, RLS, immutability triggers), schema, mutations, `server/domain/couple-report.ts`, queries and loaders (404 on no row), flag `COUPLE_REPORT_V2` (default off).
+- Tests: `packages/engine/test/couple.test.ts` (deny-list keys, viewer-independent Together payload, same private shape, taint sentinels both directions, area order, aggregate rule, facet table reconciliation), `couple-reports.db.test.ts` (storage, RLS, immutability), safety trigger unit test.
+- Still to come in later phases: taint checks over rendered HTML (Phase 2) and PDF text (Phase 3); fixtures 1 to 10 as seeded data (Phase 2, with screenshots).

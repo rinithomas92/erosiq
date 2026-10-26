@@ -9,7 +9,9 @@ import { entitlementOf, flagsFor, moveReportState, resultForReport, snapshotFor,
 import { getSession, profileCard } from '@/server/db/mutations/sessions';
 import type { StoredMap } from './map';
 import { notify } from './notify';
+import { writeCoupleReports } from './couple-report';
 import { payloadFor, sessionScoresIn } from './scores';
+import { coupleReportV2 } from '@/server/flags';
 
 // Personalised report assembly (technical architecture - mvp.md, Reports): derived values in, copy IDs
 // out. Each person's report uses the shared result plus their own snapshot and their own considerations
@@ -126,6 +128,7 @@ export async function generateReports(sessionId: string): Promise<'ready' | 'loc
       if (!(await moveReportState(tx, sessionId, ['LOCKED', 'FAILED'], 'GENERATING'))) return s.reportState === 'GENERATING' ? 'ready' : 'locked';
       await buildFor(tx, sessionId, s.participantAId, s.participantBId, 'AB');
       await buildFor(tx, sessionId, s.participantBId, s.participantAId, 'BA');
+      if (coupleReportV2()) await writeCoupleReports(tx, sessionId, s.participantAId, s.participantBId);
       await moveReportState(tx, sessionId, ['GENERATING'], 'READY');
       fresh = [s.participantAId, s.participantBId];
       return 'ready';

@@ -26,3 +26,4 @@ export const ENGINE_V5_NAME = 'erosiq-engine-v5' as const;
 export { analyseV5, scoreV5, type V5Result } from './session';
 export * from './layer6';
 export * from './disclosure';
+export * from './couple';

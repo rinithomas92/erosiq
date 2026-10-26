@@ -9,3 +9,4 @@ export * from './custom-questions.ts';
 export * from './report.ts';
 export * from './notifications.ts';
 export * from './report-v5.ts';
+export * from './couple.ts';

@@ -441,6 +441,37 @@ export const reports = pgTable(
   (t) => [unique('reports_one_per_owner').on(t.sessionId, t.ownerId)],
 );
 
+// Couple report v2 (docs/plans/couple-report-v2.md): one Together report per session and one private report per
+// person, written once after the bill is paid and never changed. Each row is stamped with the template, copy
+// and illustration versions it was written with, so old sessions keep rendering as they were.
+export const coupleReports = pgTable('couple_reports', {
+  sessionId: uuid('session_id')
+    .primaryKey()
+    .references(() => sessions.id, { onDelete: 'cascade' }),
+  payload: jsonb('payload').notNull(),
+  templateVersion: text('template_version').notNull(),
+  copyVersion: text('copy_version').notNull(),
+  illustrationVersion: text('illustration_version').notNull(),
+  generatedAt: ts('generated_at').notNull().defaultNow(),
+});
+
+export const privateReports = pgTable(
+  'private_reports',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => sessions.id, { onDelete: 'cascade' }),
+    ownerId: userRef('owner_id').notNull(),
+    payload: jsonb('payload').notNull(),
+    templateVersion: text('template_version').notNull(),
+    copyVersion: text('copy_version').notNull(),
+    illustrationVersion: text('illustration_version').notNull(),
+    generatedAt: ts('generated_at').notNull().defaultNow(),
+  },
+  (t) => [unique('private_reports_one_per_owner').on(t.sessionId, t.ownerId)],
+);
+
 // ---------------------------------------------------------------- payments
 export const paymentOrders = pgTable('payment_orders', {
   id: uuid('id').primaryKey().defaultRandom(),
