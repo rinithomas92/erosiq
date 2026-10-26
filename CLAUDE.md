@@ -9,6 +9,8 @@ balance band, and a separate panel saying a consideration *exists* (never what i
 by either person (₹299 per pair) unlocks a personalised, human-written report for each of them. ErosIQ
 describes alignment between stated profiles; it never predicts whether a relationship will work.
 
+> Until deployment: local only, zero cost, no new services. Existing integrations (R2, Resend, Sentry) must do nothing, without crashing, when their env keys are missing. Dev server on port 3200.
+
 ## Docs (read-only, never copy into the repo)
 Path from repo root: `../important documents/`
 
@@ -17,7 +19,7 @@ Path from repo root: `../important documents/`
 | `user flow, brd, prd.pdf` | Aligned BRD/PRD/user-flow summary. **Product behaviour source of truth.** (Full PRD v1.0 is not in the folder; the § and OD refs in other docs point to it.) |
 | `technical architecture - mvp.md` | Stack, monorepo, layer rules, 24-table data model, state machine, completion gate, API, RLS, Razorpay, testing, build order, locked product decisions |
 | `ErosIQ — Branding Specifics.pdf` | Every pixel: logo, tokens, type, 26 pages and routes, wireframes, UX principles, components |
-| `ErosIQ_Mathematical_Architecture_v5.md` | The scoring maths (Layers 1–6), implemented exactly. v4 is retired |
+| `ErosIQ_Mathematical_Architecture_v5.md` | The scoring maths (Layers 1–6), implemented exactly. v5 is current (Layers 1–5 from v4; Layer 6 adds display scores, ranges, precision gate, attribution and the `SessionScores` contract); v4 is retired |
 | `ErosIQ_Detailed_Report_Template_v1.md` | Free result and paid report, page by page, and the copy rules |
 | `ErosIQ_reference_engine.py` | Python test oracle for the TS engine (copy in `tools/reference-engine/`) |
 | `ErosIQ_Questionnaire_v2.1_item_bank.csv` | Question source of truth (copy in `packages/content/`) |
@@ -68,7 +70,7 @@ docs/decisions.md    every ambiguity we resolved, with doc refs
 - 18+ gate on DOB, server-side; under-18 data is not kept.
 - Results are reproducible: frozen snapshots + questionnaire `2.1` / scoring `4.0.0` / engine git SHA.
   Immutable tables are protected by DB triggers.
-- Engine implements Math v4 exactly; never simplify to a weighted average. Parity with Python oracle to 1e-9.
+- Engine implements Math v5 exactly (Layers 1–5 from v4, plus Layer 6); never simplify to a weighted average. Once v5 is green the maths is frozen: golden pair 68 (60–76), 57 (46–68), 79 (71–86), Conflict 74 and 45. Parity with Python oracle to 1e-9.
 - Zod strict schema on every action input. Secrets never in git; `.env.example` documents every variable.
 
 ## Design rules (Branding Specifics)
