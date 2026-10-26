@@ -24,6 +24,7 @@
     "db:seed": "pnpm --filter @erosiq/web db:seed",
     "db:reset": "pnpm --filter @erosiq/web db:reset",
     "db:demo": "pnpm --filter @erosiq/web db:demo",
+    "jobs:daily": "pnpm --filter @erosiq/web jobs:daily",
     "format": "prettier --write .",
     "golden": "node tools/reference-engine/run.mjs golden.py vectors",
     "test:oracle": "node tools/reference-engine/run.mjs test_oracle.py",

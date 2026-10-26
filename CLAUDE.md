@@ -5,8 +5,7 @@ ErosIQ is a private compatibility assessment for two people who already know, ha
 are considering each other. It is **not** a dating app or marketplace: no discovery, chat, feed or location.
 Each person completes one reusable, versioned assessment privately. When both have finished a session, both
 see the same free **Compatibility Map**: one pair band, six dimension bands with confidence markers, a
-balance band, and a separate panel saying a consideration *exists* (never what it is). One verified payment
-by either person (₹299 per pair) unlocks a personalised, human-written report for each of them. ErosIQ
+balance band, and a separate panel saying a consideration *exists* (never what it is). One bill per session (₹299) is paid by either person in full, or half each; once it is paid the couple report opens for both: a Together part they both read and a Just for you part each person reads alone, with two PDF downloads. ErosIQ
 describes alignment between stated profiles; it never predicts whether a relationship will work.
 
 > Until deployment: local only, zero cost, no new services. Existing integrations (R2, Resend, Sentry) must do nothing, without crashing, when their env keys are missing. Dev server on port 3200.
@@ -33,7 +32,7 @@ pnpm workspaces · Next.js 16.4.x App Router (React 19, Server Actions, `proxy.t
 Tailwind CSS 4 + shadcn/ui (Radix) · React Hook Form + Zod · TanStack Query · Serwist PWA ·
 Drizzle ORM + `pg` Pool on Neon Postgres 17 (Singapore; local Docker Postgres in dev) · Better Auth 1.7.x
 (Google, email + password, phone + password; verification TODO, D-090) · Razorpay · Resend + React Email · Cloudflare R2 ·
-`@react-pdf/renderer` · `json-logic-js` · Vitest, fast-check, Playwright · Sentry · Vercel (`sin1`).
+`@react-pdf/renderer` (couple report PDFs, on request, never stored) · `json-logic-js` · Vitest, fast-check, Playwright · Sentry · Vercel (`sin1`).
 Never add: Redis, queues, GraphQL, a separate scoring service, Supabase, any generative AI.
 
 ## Layout
@@ -62,8 +61,11 @@ docs/decisions.md    every ambiguity we resolved, with doc refs
 - Non-negotiables sit outside the average. Free map shows only that a consideration exists for a dimension.
   Hard conflict caps the pair band at "Some alignment".
 - Safety items 5.13 and 13.1, free text 16.1 and section 17 are never scored.
-- Only a signature-verified Razorpay webhook unlocks reports (unique `payment_entitlements.session_id`).
-  The browser callback only triggers a refresh. Duplicate payment → auto refund.
+- Only a signature-verified webhook changes a bill (`session_bills`, locked row; unique `payment_entitlements.session_id`).
+  The browser callback only triggers a refetch. A duplicate or excess payment is refunded automatically, with a reason.
+- Couple report (docs/plans/couple-report-v2.md): `buildCouplePayload` is identical for both people; `buildPrivatePayload` has one shape
+  for everyone. Never send norm constants, raw internal values (D, O, I), standard errors, facet weights or points, or the other
+  person's tiers to the browser. Items 5.13 and 13.1 feed nothing; everyone gets the same fixed `SAFETY.NOTE`.
 - No AI/LLM in scoring or report text. All copy is human-written in `packages/content/copy`.
 - Banned in all copy (lint-enforced): "predicts", "guarantees", "diagnosis", "soulmate", "perfect match",
   "match" as a verdict. Results describe; they never predict.

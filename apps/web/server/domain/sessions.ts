@@ -222,6 +222,7 @@ export async function cancelSession(userId: string, sessionId: string): Promise<
     if (!s || (s.participantAId !== userId && s.participantBId !== userId)) return false;
     const ok = await moveSession(tx, s.id, ['INVITE_CREATED', 'WAITING_FOR_JOIN', 'JOINED', 'WAITING_FOR_ASSESSMENT'], 'CANCELLED', { endedAt: new Date() });
     if (ok) await cancelPendingInvitations(tx, s.id);
+    // No bill can exist before results (payment needs RESULTS_READY, which cancelling never reaches).
     return ok;
   });
 }

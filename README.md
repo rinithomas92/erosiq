@@ -49,3 +49,18 @@ That is a stale socket file left by an earlier crash. The workaround is to **ren
 3. Start Docker Desktop again and check `docker version`.
 
 Updating Docker Desktop fixes the underlying bug; until then, rename the files each time it happens.
+
+## The couple report and the session bill (local, free)
+
+The couple report, its two PDFs and the Split it / I'll cover it bill are on by default. With `PAYMENTS_MODE=mock` the checkout is a practice page (no money, no account, no key): it delivers a real signed webhook to the real handler, and its "Test switches" fail a payment, delay the webhook, send it twice or walk away. Change the price with `REPORT_PRICE_PAISE` (29900 is ₹299; each half is exactly half, and an odd price rounds the first half up).
+
+### Daily job
+
+```bash
+pnpm jobs:daily                         # today
+pnpm jobs:daily --now 2026-11-02T00:00:00Z   # pretend it is another moment, to test day 7 and day 30
+```
+
+It reconciles open payments, then sweeps half-paid bills: on day 7 after a half is paid it offers the payer "Pay the rest" or "Get my half back"; on day 30 it refunds the half and the bill starts again. It is safe to run any number of times. Nothing runs it for you locally.
+
+**At deploy time**, wire the same command to whatever scheduler you use, once a day: Vercel Cron (the existing `/api/cron/[job]` route already serves `reconcile-payments` and `bill-sweep` with the cron secret), a GitHub Actions schedule that runs `pnpm jobs:daily`, or the host's own cron. No scheduler is set up or needed now.

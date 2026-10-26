@@ -1,7 +1,9 @@
 import 'server-only';
 import { withSystem } from '@/server/db/system';
 import { connectionsOf, deleteUserCascade, erasureNoticeAt, inactiveUsers } from '@/server/db/mutations/accounts';
+import { refundHalfPaidBill } from './bills';
 import { notify } from './notify';
+import { flushRefunds } from './refunds';
 
 // DPDP duties (technical architecture - mvp.md, "DPDP Act duties"; product decision OD-20).
 // Deleting an account hard-deletes the profile, answers, custom questions, notifications and every
@@ -13,11 +15,14 @@ export async function deleteAccount(userId: string, reason: 'user' | 'inactivity
     { action: reason === 'user' ? 'account.deleted' : 'account.erased_inactive', actorId: reason === 'user' ? userId : null, targetType: 'user', targetId: userId },
     async (tx) => {
       const conns = await connectionsOf(tx, userId);
+      // A half that is in on a bill nobody finished goes back at once, before the connection disappears.
+      for (const c of conns) await refundHalfPaidBill(tx, c.sessionId);
       await deleteUserCascade(tx, userId);
       return [...new Set(conns.map((c) => c.partnerId).filter((p): p is string => Boolean(p)))];
     },
     { deletionRoutine: true },
   );
+  await flushRefunds();
   // The other person sees "this connection is no longer available" (OD-20); nothing about why.
   for (const p of partners) await notify(p, 'connection_ended');
 }

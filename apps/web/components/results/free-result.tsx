@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Lock, TriangleAlert } from 'lucide-react';
 import { DIMENSIONS, fillCopy, REPORT_V5 } from '@erosiq/content';
@@ -21,7 +22,7 @@ export function bandKey(f: Free): keyof typeof REPORT_V5.map.band {
  * band, likely range and confidence, a flag if a consideration exists, and three paragraphs of fixed copy
  * keyed on the band and the signature. No area scores here.
  */
-export function FreeResultView({ free, me, them, sessionId, unlocked, date }: { free: Free; me: string; them: string; sessionId: string; unlocked: boolean; date: string }) {
+export function FreeResultView({ free, me, them, sessionId, unlocked, date, billCard }: { free: Free; me: string; them: string; sessionId: string; unlocked: boolean; date: string; billCard?: ReactNode }) {
   const m = REPORT_V5.map;
   const o = free.overall;
   const anchors = free.anchors.map((a) => REPORT_V5.anchorPhrase[a as keyof typeof REPORT_V5.anchorPhrase]);
@@ -95,7 +96,7 @@ export function FreeResultView({ free, me, them, sessionId, unlocked, date }: { 
           </section>
         </div>
 
-        <aside aria-labelledby="unlock" className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 rounded-card border-2 border-premium bg-surface p-6 sm:p-7">
+        {billCard ?? <aside aria-labelledby="unlock" className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 rounded-card border-2 border-premium bg-surface p-6 sm:p-7">
           <h2 id="unlock" className="font-display text-title font-medium">
             {unlocked ? 'Your detailed reports are ready' : 'Unlock your detailed reports'}
           </h2>
@@ -112,7 +113,7 @@ export function FreeResultView({ free, me, them, sessionId, unlocked, date }: { 
             <Link href={unlocked ? `/c/${sessionId}/report` : `/c/${sessionId}/unlock`}>{unlocked ? 'Read your report' : 'See what’s in the reports'}</Link>
           </Button>
           <p className="text-small text-muted">Your report is written for you; {them}’s is written for {them}. Neither shows the other’s answers.</p>
-        </aside>
+        </aside>}
       </div>
 
       <p className="text-small text-muted">{m.notPrediction}</p>

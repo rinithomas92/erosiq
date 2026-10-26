@@ -8,6 +8,15 @@ import { notifications, sessions, user } from '../schema';
  * deletion routine flag (immutable rows refuse deletion otherwise). Domain-only (ESLint layer rule 2).
  */
 export async function deleteUserCascade(tx: Tx, userId: string): Promise<void> {
+  // Payment and refund records stay for a year with the payer and the session set to null (DPDP). Postgres can
+  // refuse to null the payer while the same row still points at a session the cascade has just removed, so the
+  // links are cleared first. The deleted person's own records lose both links; the partner's records lose only the session, so the
+  // partner is still named as the payer (a refund can still be sent to them and they are told).
+  for (const table of ['payment_orders', 'refunds'] as const) {
+    const t = sql.raw(table);
+    await tx.execute(sql`update ${t} set payer_id = null, session_id = null where payer_id = ${userId}`);
+    await tx.execute(sql`update ${t} set session_id = null where session_id in (select id from sessions where participant_a_id = ${userId} or participant_b_id = ${userId})`);
+  }
   await tx.delete(user).where(eq(user.id, userId));
 }
 

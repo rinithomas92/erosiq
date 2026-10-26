@@ -14,6 +14,7 @@ import {
 import { runInactivityErasure } from './account';
 import { generateReports, regenerateReports } from './report';
 import { analyseSession, runReminders } from './sessions';
+import { sweepBills } from './bills';
 import { reconcilePayments } from './payments';
 import { dataQuality } from './quality';
 
@@ -36,6 +37,7 @@ export const JOBS = {
     return { reports: ready, analysed };
   },
   'reconcile-payments': () => reconcilePayments(),
+  'bill-sweep': () => sweepBills(),
   'data-quality': () => dataQuality(),
   'inactivity-erasure': () => runInactivityErasure(),
   reminders: () => runReminders(),

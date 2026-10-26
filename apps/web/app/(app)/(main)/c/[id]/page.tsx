@@ -7,7 +7,9 @@ import { FreeResultView } from '@/components/results/free-result';
 import { Analyzing, CancelConnection, InviteLinkCard, RequestCard, Timeline, YourPart } from '@/components/connection/connection-parts';
 import { Avatar } from '@/components/profile/avatar';
 import { requireProfile } from '@/server/auth/session';
+import { BillCard } from '@/components/connection/bill-card';
 import { getConnection, photoUrlFor, type ConnectionDetail } from '@/server/loaders/connections';
+import { billFor } from '@/server/loaders/payments';
 
 export const metadata: Metadata = { title: 'Connection' };
 export const dynamic = 'force-dynamic';
@@ -40,6 +42,7 @@ export default async function ConnectionPage({ params }: Props) {
   const [{ profile }, c] = await Promise.all([requireProfile(), getConnection(id)]);
   if (!c) notFound();
   const name = c.name ?? (c.erosId ? c.erosId : 'the person you invited');
+  const bill = c.status === 'map-ready' && c.free ? await billFor(id) : null;
   const title = c.status === 'request-sent' ? `Request sent to ${c.erosId}` : c.name ? `You & ${c.name}` : 'Your invitation';
 
   return (
@@ -61,7 +64,7 @@ export default async function ConnectionPage({ params }: Props) {
       )}
 
       {c.status === 'map-ready' && c.free && (
-        <FreeResultView free={c.free} me={profile.firstName} them={name} sessionId={c.id} unlocked={c.unlocked} date={date(c.map?.createdAt ?? null)} />
+        <FreeResultView free={c.free} me={profile.firstName} them={name} sessionId={c.id} unlocked={c.unlocked} date={date(c.map?.createdAt ?? null)} billCard={bill ? <BillCard sessionId={c.id} bill={bill} meName={profile.firstName} partnerName={name} /> : undefined} />
       )}
       {c.status === 'map-ready' && !c.free && c.map && <CompatibilityMap map={c.map} partnerName={name} sessionId={c.id} />}
       {(c.status === 'analyzing' || c.status === 'failed') && <Analyzing name={name} failed={c.status === 'failed'} sessionId={c.id} />}

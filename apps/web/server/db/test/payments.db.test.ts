@@ -56,7 +56,7 @@ describe.skipIf(!hasDb)('payments and reports', () => {
     const s = await asSystem<{ report_state: string }>(`select report_state from sessions where id = $1`, [sessionId]);
     expect(s.rows[0]!.report_state).toBe('READY');
     for (const u of [a, b]) {
-      const r = await asUser<{ owner_id: string }>(u.id, `select owner_id from reports where session_id = $1`, [sessionId]);
+      const r = await asUser<{ owner_id: string }>(u.id, `select owner_id from private_reports where session_id = $1`, [sessionId]);
       expect(r.rows.map((x) => x.owner_id)).toEqual([u.id]);
     }
   });

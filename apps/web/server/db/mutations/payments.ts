@@ -1,7 +1,7 @@
 import 'server-only';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Tx } from '../client';
-import { constraintFlags, coupleReports, paymentEntitlements, paymentOrders, privateReports, reports, results, sessions, sessionSnapshots, webhookEvents } from '../schema';
+import { coupleReports, paymentEntitlements, paymentOrders, privateReports, results, sessions, webhookEvents } from '../schema';
 
 // Payment, entitlement and report rows (technical architecture - mvp.md, Payments; Reports). System role
 // only, from server/domain. The unique payment_entitlements.session_id is what makes "one unlock per pair"
@@ -14,7 +14,7 @@ export async function entitlementOf(tx: Tx, sessionId: string) {
   return e ?? null;
 }
 
-export async function insertOrder(tx: Tx, v: { razorpayOrderId: string; sessionId: string; payerId: string; amountPaise: number; status?: OrderRow['status'] }): Promise<OrderRow> {
+export async function insertOrder(tx: Tx, v: { razorpayOrderId: string; sessionId: string; payerId: string; amountPaise: number; share?: OrderRow['share']; status?: OrderRow['status'] }): Promise<OrderRow> {
   const [o] = await tx.insert(paymentOrders).values({ ...v, status: v.status ?? 'created' }).returning();
   return o!;
 }
@@ -69,29 +69,6 @@ export async function moveReportState(tx: Tx, sessionId: string, from: ('LOCKED'
 export async function resultForReport(tx: Tx, sessionId: string) {
   const [r] = await tx.select({ engineResult: results.engineResult, dimensionBands: results.dimensionBands, sessionScores: results.sessionScores }).from(results).where(eq(results.sessionId, sessionId)).limit(1);
   return r ?? null;
-}
-
-export async function snapshotFor(tx: Tx, sessionId: string, participantId: string) {
-  const [s] = await tx
-    .select()
-    .from(sessionSnapshots)
-    .where(and(eq(sessionSnapshots.sessionId, sessionId), eq(sessionSnapshots.participantId, participantId)))
-    .limit(1);
-  return s ?? null;
-}
-
-export async function flagsFor(tx: Tx, sessionId: string, ownerId: string) {
-  return tx
-    .select({ state: constraintFlags.state, dimension: constraintFlags.dimension, copyId: constraintFlags.copyId })
-    .from(constraintFlags)
-    .where(and(eq(constraintFlags.sessionId, sessionId), eq(constraintFlags.ownerId, ownerId)));
-}
-
-export async function upsertReport(tx: Tx, v: { sessionId: string; ownerId: string; copyIds: unknown; copyVersion: string; payload?: unknown }): Promise<void> {
-  await tx
-    .insert(reports)
-    .values(v)
-    .onConflictDoUpdate({ target: [reports.sessionId, reports.ownerId], set: { copyIds: v.copyIds, copyVersion: v.copyVersion, payload: v.payload ?? null, generatedAt: new Date() } });
 }
 
 // ---------------------------------------------------------------- couple report v2 (written once, immutable)

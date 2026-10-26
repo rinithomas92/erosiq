@@ -21,7 +21,7 @@ export default defineConfig({
     command: 'pnpm exec next start -p 3100',
     url: 'http://localhost:3100',
     reuseExistingServer: !process.env.CI,
-    env: { ENABLE_DESIGN_PAGE: 'true', E2E_TESTING: '1', BETTER_AUTH_URL: 'http://localhost:3100', NEXT_PUBLIC_APP_URL: 'http://localhost:3100' },
+    env: { ENABLE_DESIGN_PAGE: 'true', E2E_TESTING: '1', PAYMENTS_MODE: 'mock', MOCK_PAYMENT_DELAY_MS: '3000', BETTER_AUTH_URL: 'http://localhost:3100', NEXT_PUBLIC_APP_URL: 'http://localhost:3100' },
     timeout: 120_000,
   },
 });

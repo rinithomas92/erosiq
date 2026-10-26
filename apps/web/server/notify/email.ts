@@ -6,8 +6,9 @@ import { createElement } from 'react';
 import { e2eTestMode } from '@/server/test-mode';
 import { OtpEmail, renderEmail, StatusEmail } from './templates';
 
-// Email through Resend (architecture: "Email / files"). Without RESEND_API_KEY outside production, mail is
-// written to apps/web/.scratch/mail/ (git-ignored) so local sign-in and end-to-end tests work offline.
+// Email through a Notifier (architecture: "Email / files"): Resend when RESEND_API_KEY is set, otherwise the console
+// notifier, which logs the email it would send and writes it to apps/web/.scratch/mail/ (git-ignored) so local
+// sign-in and end-to-end tests work offline with no key and no account.
 
 interface Mail {
   to: string;
@@ -16,19 +17,35 @@ interface Mail {
   html: string;
 }
 
-async function send(mail: Mail, tag?: string): Promise<void> {
-  const key = process.env.RESEND_API_KEY;
-  if (key) {
+/** Where an email goes. Resend when a key is set; otherwise the console (and the local mail folder). No hosted service is needed to run. */
+export interface Notifier {
+  send(mail: Mail, tag?: string): Promise<void>;
+}
+
+export const resendNotifier = (key: string): Notifier => ({
+  async send(mail) {
     const from = process.env.EMAIL_FROM ?? 'ErosIQ <hello@erosiq.app>';
     const { error } = await new Resend(key).emails.send({ from, ...mail });
     if (error) throw new Error(`Resend: ${error.name}`);
-    return;
-  }
-  if (process.env.NODE_ENV === 'production' && !e2eTestMode()) throw new Error('RESEND_API_KEY is not set');
-  const dir = path.join(process.cwd(), '.scratch', 'mail');
-  await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, `${mail.to.toLowerCase()}${tag ? `.${tag}` : ''}.json`), JSON.stringify({ ...mail, at: new Date().toISOString() }, null, 2));
-  console.info(`[dev mail] ${mail.subject} → ${mail.to} (saved in .scratch/mail)`);
+  },
+});
+
+/** Logs the email it would send (recipient, subject, body) and keeps a copy in apps/web/.scratch/mail (git-ignored), which the sign-in tests read. */
+export const consoleNotifier: Notifier = {
+  async send(mail, tag) {
+    if (process.env.NODE_ENV === 'production' && !e2eTestMode()) throw new Error('RESEND_API_KEY is not set');
+    const dir = path.join(process.cwd(), '.scratch', 'mail');
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, `${mail.to.toLowerCase()}${tag ? `.${tag}` : ''}.json`), JSON.stringify({ ...mail, at: new Date().toISOString() }, null, 2));
+    console.info(`[dev mail] to: ${mail.to} | subject: ${mail.subject}
+${mail.text}`);
+  },
+};
+
+const notifier = (): Notifier => (process.env.RESEND_API_KEY ? resendNotifier(process.env.RESEND_API_KEY) : consoleNotifier);
+
+async function send(mail: Mail, tag?: string): Promise<void> {
+  return notifier().send(mail, tag);
 }
 
 /** Sign-in code. Contains no relationship detail. The text body keeps the "code is NNNNNN" phrase tests read. */

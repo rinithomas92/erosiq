@@ -12,10 +12,8 @@ describe.skipIf(!hasDb)('couple report v2 storage', () => {
   beforeAll(() => {
     delete process.env.PAYMENTS_MODE;
     process.env.PAYMENTS_ENABLED = 'false'; // closed beta: unlocking is free, reports are still generated
-    process.env.COUPLE_REPORT_V2 = '1';
   });
   afterAll(async () => {
-    delete process.env.COUPLE_REPORT_V2;
     await cleanup();
     await closePools();
   });

@@ -148,3 +148,13 @@ Python `ErosIQ_reference_engine.py` (DEFF = 1.5) left untouched, as agreed.
 - Download buttons sit under the tabs. File names: `ErosIQ-{NameA}-and-{NameB}-{SessionID}.pdf` and `ErosIQ-{Name}-private-{SessionID}.pdf` (names cleaned, Unicode letters kept).
 - Tests (`pdfjs-dist`, dev only): page count range, no blank pages, key numbers and names in the text, fonts embedded and none of the standard unembedded ones used, charts and area cards not cut across pages, taint checks on the text, route access rules. PDFs for every fixture are saved under `test-results/pdf/`. Render any of them to images with `node tools/qa/pdf-to-png.mjs <file.pdf>` and `node tools/qa/sheets.mjs`.
 - Dev-only: `/design/report/{1..10}/pdf` (and `?as=A`) makes the same PDF under the Next runtime, to prove font paths and bundling there.
+
+## 12. Phase 4 notes (the session bill)
+- One bill per session (`session_bills`, migration 0009): `paid_paise` only moves inside the verified-webhook transaction, under a row lock; `payment_orders.share` (HALF, FULL, REST); `nudges`; `refunds` with a reason (DUPLICATE, EXCESS, ABANDONED_HALF, SESSION_CANCELLED). The rules are pure functions in `server/domain/bill-math.ts` (unit tested); `server/domain/payments.ts` applies them, `bills.ts` is the person's view, nudges, "get my half back" and the sweep, `refunds.ts` carries refunds out after commit (row-locked, never twice, retried while the provider is down).
+- `PaymentProvider` wraps the existing Razorpay code, the local test stub and the mock. The mock delivers real signed webhooks, and its test switches cover a failed payment, a late webhook, the same webhook twice and walking away.
+- Daily job: `pnpm jobs:daily [--now ISO]` (reconcile payments, bill sweep, pending refunds; safe to run any number of times). Also served by `/api/cron/bill-sweep` for a scheduler at deploy time.
+- Screens: bill card on the map, `/c/[id]/unlock` (choose, confirming, waiting, your half needed, building, failed), Home banner and connection card states.
+- Found and fixed: deleting an account that has payment records failed (foreign-key ordering); fixed in `deleteUserCascade` with a test.
+
+## 13. Closing (done)
+Quality gate passed (see `docs/qa/couple-report-v2-qa.md`), so the feature flag and the old personal-report code are gone: the old report page, PDF, loader, copy blocks, rules and single-payment panel are deleted, and the couple report and the bill are the only path. The old `reports` table is left in the database, no longer written, until the owner confirms it can be dropped. No backfill was made (no real users): reseed from the fixtures (`pnpm db:demo`).

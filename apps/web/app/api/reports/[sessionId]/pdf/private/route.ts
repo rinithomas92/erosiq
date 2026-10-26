@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { getCurrentUser } from '@/server/auth/session';
-import { coupleReportV2 } from '@/server/flags';
 import { coupleReportAccess, loadCoupleReport, loadPrivateReport } from '@/server/loaders/couple-report';
 import { attachment, privateReportPdf } from '@/server/pdf/render';
 
@@ -11,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(_req: Request, ctx: { params: Promise<{ sessionId: string }> }) {
   const { sessionId } = await ctx.params;
-  if (!coupleReportV2() || !z.uuid().safeParse(sessionId).success) return new Response(null, { status: 404 });
+  if (!z.uuid().safeParse(sessionId).success) return new Response(null, { status: 404 });
   if (!(await getCurrentUser())) return new Response(null, { status: 401 });
   const access = await coupleReportAccess(sessionId);
   if (access === 'none') return new Response(null, { status: 404 });

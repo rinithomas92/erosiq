@@ -11,6 +11,7 @@ import type { StoredMap } from '@/server/domain/map';
 import type { FreeResult } from '@/server/domain/scores';
 import { freeResultFor } from '@/server/domain/scores';
 import { isUnlocked } from '@/server/db/queries/reports';
+import { billView } from '@/server/domain/bills';
 
 // Server-rendered connection data (Branding pages 17, 19–21). Partner data is limited to the display
 // card (first name, avatar); the map is the shared derived result; everything else is the caller's own.
@@ -40,6 +41,8 @@ export interface ConnectionView {
   erosId: string | null;
   createdAt: Date;
   joinedAt: Date | null;
+  /** Where the session bill stands for this person (map-ready connections only). */
+  bill?: 'CHOOSE' | 'I_PAID_HALF' | 'PARTNER_PAID_HALF' | 'PAID';
 }
 
 function statusOf(c: ConnectionRow, me: string): ConnectionStatus {
@@ -87,7 +90,8 @@ function view(c: ConnectionRow, me: string): ConnectionView {
 
 export const listConnections = cache(async (): Promise<ConnectionView[]> => {
   const { user } = await requireProfile();
-  return (await listOwnConnections(user.id)).map((c) => view(c, user.id));
+  const views = (await listOwnConnections(user.id)).map((c) => view(c, user.id));
+  return Promise.all(views.map(async (v) => (v.status === 'map-ready' ? { ...v, bill: (await billView(user.id, v.id))?.state } : v)));
 });
 
 export interface MapView {

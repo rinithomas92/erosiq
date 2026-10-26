@@ -59,6 +59,12 @@ export const invitationStatus = pgEnum('invitation_status', ['PENDING', 'ACCEPTE
 export const sessionAnswerKind = pgEnum('session_answer_kind', ['custom_question', 'session_question', 'section_17']);
 export const constraintState = pgEnum('constraint_state', ['DISCUSS', 'SOFT', 'HARD']);
 export const orderStatus = pgEnum('payment_order_status', ['created', 'paid', 'failed', 'expired', 'duplicate', 'refunded']);
+// Session bill (docs/plans/couple-report-v2.md, Phase 4): one bill per session, paid in one or two parts.
+export const billStatus = pgEnum('session_bill_status', ['UNPAID', 'HALF_PAID', 'PAID']);
+export const orderShare = pgEnum('payment_order_share', ['HALF', 'FULL', 'REST']);
+export const refundReason = pgEnum('refund_reason', ['DUPLICATE', 'EXCESS', 'ABANDONED_HALF', 'SESSION_CANCELLED']);
+export const refundStatus = pgEnum('refund_status', ['PENDING', 'DONE']);
+export const nudgeKind = pgEnum('nudge_kind', ['AUTO', 'MANUAL']);
 
 // ---------------------------------------------------------------- identity
 export const profiles = pgTable(
@@ -481,11 +487,63 @@ export const paymentOrders = pgTable('payment_orders', {
   /** Kept (set null on deletion) for one year of payment records (DPDP; architecture: Payments). */
   payerId: text('payer_id').references(() => user.id, { onDelete: 'set null' }),
   amountPaise: integer('amount_paise').notNull(),
+  /** Which part of the session bill this order pays (HALF: my half, FULL: all of it, REST: what is left after my half). */
+  share: orderShare('share').notNull().default('FULL'),
   currency: text('currency').notNull().default('INR'),
   status: orderStatus('status').notNull().default('created'),
   createdAt: created(),
   updatedAt: ts('updated_at').notNull().defaultNow(),
 });
+
+/** One bill per session. paid_paise only ever moves through the verified-webhook transaction, under a row lock. */
+export const sessionBills = pgTable('session_bills', {
+  sessionId: uuid('session_id')
+    .primaryKey()
+    .references(() => sessions.id, { onDelete: 'cascade' }),
+  pricePaise: integer('price_paise').notNull(),
+  paidPaise: integer('paid_paise').notNull().default(0),
+  status: billStatus('status').notNull().default('UNPAID'),
+  /** When the first part was captured: the clock for the day-7 offer and the day-30 refund. */
+  firstPaidAt: ts('first_paid_at'),
+  offerSentAt: ts('offer_sent_at'),
+  createdAt: created(),
+  updatedAt: ts('updated_at').notNull().defaultNow(),
+}, (t) => [check('session_bills_paid_range', sql`${t.paidPaise} >= 0 and ${t.paidPaise} <= ${t.pricePaise}`)]);
+
+/** "{name} paid their half" (AUTO, once) and the manual nudge (at most once per 24 hours, twice per bill). */
+export const nudges = pgTable(
+  'nudges',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => sessions.id, { onDelete: 'cascade' }),
+    fromUser: userRef('from_user').notNull(),
+    kind: nudgeKind('kind').notNull().default('MANUAL'),
+    sentAt: ts('sent_at').notNull().defaultNow(),
+  },
+  (t) => [index('nudges_session_idx').on(t.sessionId)],
+);
+
+/** Every refund, with its reason. Created in the same transaction as the decision; the provider call follows. */
+export const refunds = pgTable(
+  'refunds',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    orderId: uuid('order_id')
+      .notNull()
+      .references(() => paymentOrders.id),
+    sessionId: uuid('session_id').references(() => sessions.id, { onDelete: 'set null' }),
+    payerId: text('payer_id').references(() => user.id, { onDelete: 'set null' }),
+    amountPaise: integer('amount_paise').notNull(),
+    reason: refundReason('reason').notNull(),
+    status: refundStatus('status').notNull().default('PENDING'),
+    providerRefundId: text('provider_refund_id'),
+    createdAt: created(),
+    doneAt: ts('done_at'),
+  },
+  (t) => [index('refunds_order_idx').on(t.orderId), check('refunds_positive', sql`${t.amountPaise} > 0`)],
+);
 
 export const paymentEntitlements = pgTable('payment_entitlements', {
   id: uuid('id').primaryKey().defaultRandom(),

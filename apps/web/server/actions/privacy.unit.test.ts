@@ -14,7 +14,7 @@ import type {
   SaveSessionAnswersResult,
   SimpleResult,
 } from './sessions';
-import type { CreatePaymentOrderResult, MockPayResult, TestPaymentResult, UnlockStatusResult } from './payments';
+import type { BillStatusResult, CreatePaymentOrderResult, HalfBackResult, MockPayResult, NudgeActionResult, TestPaymentResult } from './payments';
 import type { AccountCheckResult } from './auth';
 import type { AccountActionResult } from './account';
 
@@ -52,9 +52,11 @@ const ACTIONS: {
   sessionSimple: AssertClean<SimpleResult>;
   saveSessionAnswers: AssertClean<SaveSessionAnswersResult>;
   createPaymentOrder: AssertClean<CreatePaymentOrderResult>;
-  getUnlockStatus: AssertClean<UnlockStatusResult>;
   payWithTestMode: AssertClean<TestPaymentResult>;
   payWithMock: AssertClean<MockPayResult>;
+  getBillStatus: AssertClean<BillStatusResult>;
+  nudgePartner: AssertClean<NudgeActionResult>;
+  getHalfBack: AssertClean<HalfBackResult>;
   checkAccount: AssertClean<AccountCheckResult>;
   account: AssertClean<AccountActionResult>;
 } = {
@@ -71,9 +73,11 @@ const ACTIONS: {
   sessionSimple: true,
   saveSessionAnswers: true,
   createPaymentOrder: true,
-  getUnlockStatus: true,
   payWithTestMode: true,
   payWithMock: true,
+  getBillStatus: true,
+  nudgePartner: true,
+  getHalfBack: true,
   checkAccount: true,
   account: true,
 };

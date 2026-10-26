@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Circle, CircleCheck, CircleDashed } from 'lucide-react';
+import { t } from '@erosiq/content';
 import { Button } from '@/components/ui/button';
 import { ErosIdChip } from '@/components/connection/eros-id-chip';
 import { InviteEntry } from '@/components/connection/invite-entry';
@@ -38,6 +39,14 @@ export default async function HomePage() {
         <h2 id="connections" className="font-display text-title font-medium">
           Your connections
         </h2>
+        {connections.filter((c) => c.bill === 'PARTNER_PAID_HALF').map((c) => (
+          <section key={`half-${c.id}`} aria-label="Your half needed" className="flex flex-wrap items-center justify-between gap-4 rounded-card border-2 border-premium bg-surface p-5">
+            <p className="min-w-0 flex-1 basis-[16rem] text-lead">{t('PAY.HALF.NEEDED', { partner: c.name ?? 'Your partner' })}</p>
+            <Button asChild variant="premium" size="sm">
+              <Link href={`/c/${c.id}/unlock`}>Pay my half</Link>
+            </Button>
+          </section>
+        ))}
         {connections.length ? (
           <ul className="flex flex-col gap-3">
             {connections.map((c) => (
@@ -106,7 +115,7 @@ function kindOf(c: ConnectionView, assessmentDone: boolean): ConnectionStatusKin
     case 'failed':
       return 'analyzing';
     case 'map-ready':
-      return 'map_ready';
+      return c.bill === 'CHOOSE' ? 'results_ready' : c.bill === 'I_PAID_HALF' ? 'waiting_half' : c.bill === 'PARTNER_PAID_HALF' ? 'partner_paid_half' : c.bill === 'PAID' ? 'story_ready' : 'map_ready';
     case 'declined':
       return 'declined';
     default:

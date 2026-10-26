@@ -11,6 +11,7 @@
     "db:migrate": "tsx server/db/scripts/migrate.ts",
     "db:seed": "tsx server/db/scripts/seed.ts",
     "db:reset": "tsx server/db/scripts/reset.ts",
+    "jobs:daily": "tsx --conditions=react-server --tsconfig tsconfig.json server/db/scripts/jobs-daily.ts",
     "db:demo": "tsx --conditions=react-server --tsconfig tsconfig.json server/db/scripts/demo.ts",
     "test:e2e": "playwright test"
   },

@@ -7,6 +7,10 @@ export const NOTIFICATIONS = {
   map_ready: { text: 'Your Compatibility Map with {name} is ready.', email: { subject: 'Your Compatibility Map is ready', line: 'Your shared Compatibility Map is ready to view.' } },
   reports_unlocked: { text: 'Your personalised report with {name} is ready to read.', email: { subject: 'Your ErosIQ report is ready', line: 'Your personalised report is ready to read.' } },
   payment_refunded: { text: 'A second payment for the same reports was refunded automatically.', email: { subject: 'Your duplicate payment was refunded', line: 'Your reports were already unlocked, so your second payment was refunded automatically.' } },
+  partner_paid_half: { text: '{name} paid their half of your couple report.', email: { subject: 'Your half of the couple report', line: '{name} paid their half of your couple report. You can add your half whenever you are ready.' } },
+  nudge: { text: '{name} would like to read your couple report with you.', email: { subject: 'A note about your couple report', line: '{name} would like to read your couple report with you. Your half is all that is left.' } },
+  half_offer: { text: 'Your half is still in. You can pay the rest, or take your half back.', email: { subject: 'Your half of the couple report', line: 'Your half is still in. You can pay the rest, or take your half back, whichever you prefer.' } },
+  half_refunded: { text: 'Your half was refunded.', email: { subject: 'Your half was refunded', line: 'Your half of the couple report was refunded in full.' } },
   reminder: {
     text: 'Your part of a connection with {name} is still open.',
     email: { subject: 'Your part is still open on ErosIQ', line: 'Your part of a connection with {name} is still open. You can pick up where you left off; this is the only reminder we send.' },

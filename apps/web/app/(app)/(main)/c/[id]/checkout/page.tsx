@@ -21,13 +21,13 @@ export default async function CheckoutPage({ params, searchParams }: { params: P
   const c = await getConnection(id);
   if (!o || o.sessionId !== id || !c || !order) notFound();
   if (c.unlocked) redirect(`/c/${id}/report`);
-  const price = new Intl.NumberFormat('en-IN', { style: 'currency', currency: o.currency, maximumFractionDigits: 0 }).format(o.amountPaise / 100);
+  const price = new Intl.NumberFormat('en-IN', { style: 'currency', currency: o.currency, minimumFractionDigits: o.amountPaise % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 }).format(o.amountPaise / 100);
   return (
     <div className="flex flex-col gap-7">
       <Link href={`/c/${id}/unlock`} className="self-start font-semibold underline">
         ← Back
       </Link>
-      <MockCheckout sessionId={id} orderId={order} price={price} partnerName={c.name ?? 'your partner'} />
+      <MockCheckout sessionId={id} orderId={order} price={price} partnerName={c.name ?? 'your partner'} share={o.share} />
     </div>
   );
 }

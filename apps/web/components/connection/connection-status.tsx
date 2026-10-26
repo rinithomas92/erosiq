@@ -15,6 +15,10 @@ export type ConnectionStatusKind =
   | 'analyzing'
   | 'map_ready'
   | 'reports_ready'
+  | 'results_ready'
+  | 'waiting_half'
+  | 'partner_paid_half'
+  | 'story_ready'
   | 'declined'
   | 'ended';
 
@@ -28,6 +32,10 @@ const STATUS: Record<ConnectionStatusKind, { icon: LucideIcon; text: (name: stri
   analyzing: { icon: CircleDashed, text: () => 'Both finished · putting your map together' },
   map_ready: { icon: Check, text: () => 'Compatibility Map ready · reports locked' },
   reports_ready: { icon: Check, text: () => 'Compatibility Map ready · reports unlocked' },
+  results_ready: { icon: Check, text: () => 'Your results are ready · Unlock' },
+  waiting_half: { icon: Hourglass, text: (n) => `Waiting for ${n}’s half · View` },
+  partner_paid_half: { icon: Clock, text: (n) => `${n} paid their half · Pay my half` },
+  story_ready: { icon: Check, text: () => 'Your story together is ready · Read' },
   declined: { icon: Minus, text: (n) => `${n} chose not to take part` },
   ended: { icon: Minus, text: () => 'This connection is no longer available' },
 };

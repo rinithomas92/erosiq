@@ -45,3 +45,9 @@ export const fmtGap = (n: number) => String(Math.abs(int(n)));
 export function num(n: number, what = 'value'): number {
   return finite(n, what);
 }
+
+/** Rupees from paise for prices on the payment screens: "₹299" or "₹149.50". Never a stray decimal. */
+export function fmtRupees(paise: number): string {
+  const p = int(paise);
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: p % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 }).format(p / 100);
+}

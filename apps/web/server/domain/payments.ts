@@ -1,5 +1,5 @@
 import 'server-only';
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { REPORT_CURRENCY, REPORT_PRICE_PAISE } from '@erosiq/content';
 import { withSystem } from '@/server/db/system';
 import {
@@ -12,42 +12,37 @@ import {
   recordWebhook,
   setOrderStatus,
 } from '@/server/db/mutations/payments';
+import { insertNudge, insertRefund, lockedBill, openOrdersOf, setOrderShareAmount, standingByPayer, updateBill } from '@/server/db/mutations/bills';
+import type { Tx } from '@/server/db/client';
 import { getSession } from '@/server/db/mutations/sessions';
 import { expireOrder, staleOrders } from '@/server/db/mutations/ops';
+import { amountFor, applyCapture, statusOf, type Share } from './bill-math';
 import { notify } from './notify';
+import { PROVIDERS, razorpayGet, signBody, webhookSecret, type MockOutcome } from './payment-provider';
+import { flushRefunds } from './refunds';
 import { generateReports } from './report';
 
-// Payments (technical architecture - mvp.md, "Payments"): the purchase belongs to the session; either
-// person pays once and both reports unlock. Only a signature-verified webhook unlocks anything — the
-// browser callback just refreshes. Three modes (D-067):
-//   beta-free  PAYMENTS_ENABLED is not "true": closed beta, reports are free (architecture: Build plan 8).
+// Payments (technical architecture - mvp.md, "Payments"; docs/plans/couple-report-v2.md, Phase 4). A session has
+// ONE bill. Either person pays all of it, or each pays half, in any order; the report opens for both the moment
+// the bill is paid. Only a signature-verified webhook changes a bill: the browser's success callback only
+// triggers a refetch. Modes (D-067, D-091):
+//   beta-free  PAYMENTS_ENABLED is not "true", or the price is 0: closed beta, reports are free.
 //   razorpay   keys present: Razorpay Orders, Checkout and Refunds APIs.
-//   test-stub  enabled but no keys, never on Vercel: local orders, and a signed test webhook in place of
-//              Checkout, so the whole webhook path runs locally and in end-to-end tests.
-//   mock       PAYMENTS_MODE=mock (D-091): a fake checkout page with a "Pay (test)" button. The order and the
-//              entitlement go through the same settle() as a verified webhook; nothing is charged. Refused
-//              on a Vercel production deployment.
-// PAYMENTS_MODE (mock | razorpay | free) picks the mode explicitly; without it PAYMENTS_ENABLED decides as before.
-// The seam for real Razorpay is the PaymentProvider below: createOrder() plus the webhook into settle().
+//   test-stub  enabled but no keys, never on Vercel: local orders and a signed test webhook.
+//   mock       PAYMENTS_MODE=mock: a practice checkout page. It delivers a real, signed webhook to the real
+//              handler, so the bill logic runs exactly as it would in production. Refused on Vercel production.
+// The seam for each is the PaymentProvider (payment-provider.ts).
 
 export type PaymentsMode = 'beta-free' | 'razorpay' | 'test-stub' | 'mock';
 
-/** Where a real provider plugs in: create an order for the session; confirmation arrives via settle(). */
-export interface PaymentProvider {
-  readonly mode: 'razorpay' | 'test-stub' | 'mock';
-  createOrder(input: { sessionId: string; payerId: string; amountPaise: number; currency: string }): Promise<{ orderId: string }>;
+/** The report price in paise: config REPORT_PRICE_PAISE (env, to try another price) or the product default. */
+export function reportPricePaise(): number {
+  const raw = process.env.REPORT_PRICE_PAISE;
+  if (raw === undefined || raw === '') return REPORT_PRICE_PAISE;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 0) throw new Error('REPORT_PRICE_PAISE must be a whole number of paise');
+  return n;
 }
-
-const PROVIDERS: Record<PaymentProvider['mode'], PaymentProvider> = {
-  razorpay: {
-    mode: 'razorpay',
-    // TODO(Razorpay go-live): Orders API in live mode, Checkout on the client, webhook into settle().
-    createOrder: async ({ sessionId, payerId, amountPaise, currency }) =>
-      razorpay<{ id: string }>('/orders', { amount: amountPaise, currency, receipt: sessionId.slice(0, 40), notes: { session_id: sessionId, payer_id: payerId } }).then((o) => ({ orderId: o.id })),
-  },
-  'test-stub': { mode: 'test-stub', createOrder: async () => ({ orderId: `order_test_${randomBytes(10).toString('hex')}` }) },
-  mock: { mode: 'mock', createOrder: async () => ({ orderId: `order_mock_${randomBytes(10).toString('hex')}` }) },
-};
 
 export function paymentsMode(): PaymentsMode {
   const explicit = process.env.PAYMENTS_MODE?.trim();
@@ -71,121 +66,160 @@ const isUnique = (e: unknown) => {
   return (err.code ?? err.cause?.code) === '23505';
 };
 
-async function razorpay<T>(path: string, body: unknown): Promise<T> {
-  const auth = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString('base64');
-  const r = await fetch(`https://api.razorpay.com/v1${path}`, {
-    method: 'POST',
-    headers: { authorization: `Basic ${auth}`, 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!r.ok) throw new Error(`Razorpay ${path} failed with ${r.status}`);
-  return (await r.json()) as T;
-}
-
 export type OrderOutcome =
   | { state: 'unlocked' }
   | { state: 'not-ready' }
-  | { state: 'order'; mode: 'razorpay' | 'test-stub' | 'mock'; orderId: string; amountPaise: number; currency: string; keyId: string | null };
+  | { state: 'not-allowed' }
+  | { state: 'order'; mode: 'razorpay' | 'test-stub' | 'mock'; orderId: string; share: Share; amountPaise: number; currency: string; keyId: string | null };
 
-/** createPaymentOrder(sessionId): returns the unlocked state if the pair has already paid; never a second order. */
-export async function createPaymentOrder(userId: string, sessionId: string): Promise<OrderOutcome> {
+/** What this person and their partner each have in, from the bill's standing (captured, not refunded) orders. */
+async function viewpointIn(tx: Tx, sessionId: string, userId: string, price: number, paid: number) {
+  const by = await standingByPayer(tx, sessionId);
+  const mine = by.filter((p) => p.payerId === userId).reduce((t, p) => t + p.amount, 0);
+  const theirs = by.filter((p) => p.payerId !== userId).reduce((t, p) => t + p.amount, 0);
+  return { price, paid, mine, theirs };
+}
+
+/**
+ * createPaymentOrder(sessionId, share): "my half" (HALF), "I'll cover it" (FULL) or "pay the rest" (REST). The
+ * server checks the share against the bill: HALF once per person, FULL only while nothing is paid, REST only by
+ * the person who paid their half. A bill that is already paid returns the unlocked state and makes nothing.
+ */
+export async function createPaymentOrder(userId: string, sessionId: string, share: Share = 'FULL'): Promise<OrderOutcome> {
   const mode = paymentsMode();
+  const price = reportPricePaise();
   const out = await withSystem({ action: 'payment.order', actorId: userId, targetType: 'session', targetId: sessionId }, async (tx): Promise<OrderOutcome> => {
     const s = await getSession(tx, sessionId);
     if (!s || (s.participantAId !== userId && s.participantBId !== userId)) return { state: 'not-ready' };
     if (s.state !== 'RESULTS_READY') return { state: 'not-ready' };
     if (await entitlementOf(tx, sessionId)) return { state: 'unlocked' };
-    if (mode === 'beta-free') {
-      // Closed beta: an internal zero-amount order stands in for payment (D-067).
+    if (mode === 'beta-free' || price === 0) {
+      // Closed beta: an internal zero-amount order stands in for payment (D-067). No choice screen, no bill.
       const o = await insertOrder(tx, { razorpayOrderId: `beta_${randomBytes(12).toString('hex')}`, sessionId, payerId: userId, amountPaise: 0, status: 'paid' });
       await insertEntitlement(tx, sessionId, o.id);
       return { state: 'unlocked' };
     }
-    const existing = await openOrderFor(tx, sessionId, userId);
-    if (existing) return { state: 'order', mode, orderId: existing.razorpayOrderId, amountPaise: existing.amountPaise, currency: existing.currency, keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? null };
-    const { orderId } = await PROVIDERS[mode].createOrder({ sessionId, payerId: userId, amountPaise: REPORT_PRICE_PAISE, currency: REPORT_CURRENCY });
-    await insertOrder(tx, { razorpayOrderId: orderId, sessionId, payerId: userId, amountPaise: REPORT_PRICE_PAISE });
-    return { state: 'order', mode, orderId, amountPaise: REPORT_PRICE_PAISE, currency: REPORT_CURRENCY, keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? null };
+    // Locking the bill here serialises this with any webhook for the same session.
+    const bill = await lockedBill(tx, sessionId, price);
+    const vp = await viewpointIn(tx, sessionId, userId, bill.pricePaise, bill.paidPaise);
+    const amount = amountFor(share, vp);
+    if (amount === null || amount <= 0) return { state: bill.status === 'PAID' ? 'unlocked' : 'not-allowed' };
+    const open = await openOrdersOf(tx, sessionId, userId);
+    const same = open.find((o) => o.share === share && o.amountPaise === amount);
+    // A different, unfinished order of mine is retired so only one stands.
+    for (const o of open) if (o !== same) await setOrderShareAmount(tx, o.id, 'expired');
+    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? null;
+    if (same) return { state: 'order', mode, orderId: same.razorpayOrderId, share, amountPaise: same.amountPaise, currency: same.currency, keyId };
+    const { orderId } = await PROVIDERS[mode].createOrder({ sessionId, payerId: userId, amountPaise: amount, currency: REPORT_CURRENCY });
+    await insertOrder(tx, { razorpayOrderId: orderId, sessionId, payerId: userId, amountPaise: amount, share });
+    return { state: 'order', mode, orderId, share, amountPaise: amount, currency: REPORT_CURRENCY, keyId };
   });
   if (out.state === 'unlocked') await generateReports(sessionId);
   return out;
 }
 
+/** True when the body was signed with the webhook secret (the real one, or the local one in mock and test modes). */
 export function verifySignature(rawBody: string, signature: string | null): boolean {
-  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-  if (!secret || !signature) return false;
-  const want = Buffer.from(createHmac('sha256', secret).update(rawBody).digest('hex'));
-  const got = Buffer.from(signature);
-  return got.length === want.length && timingSafeEqual(got, want);
+  return PROVIDERS[paymentsMode() === 'razorpay' ? 'razorpay' : 'mock'].verifyWebhook(rawBody, signature);
 }
 
 type WebhookPayload = { event?: string; payload?: { payment?: { entity?: { id?: string; order_id?: string; amount?: number } }; order?: { entity?: { id?: string } } } };
 
-export type WebhookOutcome = 'bad-signature' | 'duplicate-event' | 'ignored' | 'unlocked' | 'already-paid-refunded';
+export type WebhookOutcome = 'bad-signature' | 'duplicate-event' | 'ignored' | 'unlocked' | 'half-paid' | 'already-paid-refunded' | 'failed';
 
 /**
- * POST /api/webhooks/razorpay: verify → record the event id (a repeat stops here) → in one transaction mark
- * the order paid and insert the entitlement. A second payment for a pair that already unlocked hits the
- * unique session constraint and is refunded automatically.
+ * POST /api/webhooks/razorpay: verify the signature, then settle. The only door a payment goes through.
  */
 export async function handleRazorpayWebhook(rawBody: string, signature: string | null, eventIdHeader: string | null): Promise<WebhookOutcome> {
   if (!verifySignature(rawBody, signature)) return 'bad-signature';
   const body = JSON.parse(rawBody) as WebhookPayload;
   const pay = body.payload?.payment?.entity;
+  const sha = createHash('sha256').update(rawBody).digest('hex');
   return settle({
-    eventId: eventIdHeader ?? createHash('sha256').update(rawBody).digest('hex'),
+    eventId: eventIdHeader ?? sha,
     event: body.event ?? '',
-    sha: createHash('sha256').update(rawBody).digest('hex'),
+    sha,
     orderId: pay?.order_id ?? body.payload?.order?.entity?.id,
     paymentId: pay?.id,
+    amountPaise: pay?.amount,
   });
 }
 
 /**
- * The single place a payment becomes an entitlement: from a verified webhook, or from reconciliation after
- * asking Razorpay directly. Records the event id first, so the same event is never applied twice.
+ * The single place a payment changes a bill, from a verified webhook or from reconciliation after asking
+ * Razorpay directly. One transaction: record the event id (a repeat stops here), lock the order, lock the bill,
+ * add the captured amount, and if the bill is now paid insert the entitlement. A payment that crosses the price
+ * is refunded for the excess; one that arrives after the bill is paid, or a second half from the same person,
+ * is refunded whole. Refunds, report generation and notifications follow after the commit.
  */
-async function settle(e: { eventId: string; event: string; sha: string; orderId: string | undefined; paymentId: string | undefined }): Promise<WebhookOutcome> {
+async function settle(e: { eventId: string; event: string; sha: string; orderId: string | undefined; paymentId: string | undefined; amountPaise?: number }): Promise<WebhookOutcome> {
   const { eventId, event, sha, orderId, paymentId } = e;
-  let sessionToReport: string | null = null;
-  let refund: { orderId: string; paymentId: string; amount: number; payerId: string | null } | null = null;
+  // Set inside the transaction, read after it commits.
+  const after: { report: string | null; half: { sessionId: string; payerId: string } | null } = { report: null, half: null };
   const outcome = await withSystem<WebhookOutcome>({ action: 'payment.webhook', targetType: 'order', targetId: orderId ?? undefined }, async (tx): Promise<WebhookOutcome> => {
     if (!(await recordWebhook(tx, eventId, event, sha))) return 'duplicate-event';
-    if ((event !== 'order.paid' && event !== 'payment.captured') || !orderId) {
+    const paidEvent = event === 'order.paid' || event === 'payment.captured';
+    if ((!paidEvent && event !== 'payment.failed') || !orderId) {
       await markWebhookProcessed(tx, eventId);
       return 'ignored';
     }
     const order = await orderByRazorpayId(tx, orderId, true);
     if (!order || !order.sessionId) return 'ignored';
+    if (event === 'payment.failed') {
+      await setOrderStatus(tx, order.id, ['created'], 'failed');
+      await markWebhookProcessed(tx, eventId);
+      return 'failed';
+    }
     if (order.status !== 'created' && order.status !== 'expired') {
+      // The same payment delivered again under another event id: nothing changes.
       await markWebhookProcessed(tx, eventId);
       return order.status === 'paid' ? 'unlocked' : 'ignored';
     }
-    // A payment that lands after the nightly job expired its order still counts.
+    const sessionId = order.sessionId;
+    const bill = await lockedBill(tx, sessionId, reportPricePaise());
+    const standing = await standingByPayer(tx, sessionId);
+    const payerAlreadyPaidPart = standing.some((p) => p.payerId === order.payerId && p.amount > 0);
+    const amount = e.amountPaise && e.amountPaise > 0 ? e.amountPaise : order.amountPaise;
+    const d = applyCapture({ price: bill.pricePaise, paid: bill.paidPaise, amount, share: order.share, payerAlreadyPaidPart });
+
+    // The order: a refund-whole payment is a duplicate (its refund follows); anything else stands as paid.
     await setOrderStatus(tx, order.id, ['created', 'expired'], 'paid', paymentId);
-    try {
-      await tx.transaction((sp) => insertEntitlement(sp, order.sessionId!, order.id));
-      sessionToReport = order.sessionId;
-      await markWebhookProcessed(tx, eventId);
-      return 'unlocked';
-    } catch (err) {
-      if (!isUnique(err)) throw err;
+    if (d.refundAll > 0) {
       await setOrderStatus(tx, order.id, ['paid'], 'duplicate');
-      refund = { orderId: order.id, paymentId: paymentId ?? '', amount: order.amountPaise, payerId: order.payerId };
+      await insertRefund(tx, { orderId: order.id, sessionId, payerId: order.payerId, amountPaise: d.refundAll, reason: 'DUPLICATE' });
       await markWebhookProcessed(tx, eventId);
       return 'already-paid-refunded';
     }
+    if (d.refundExcess > 0) await insertRefund(tx, { orderId: order.id, sessionId, payerId: order.payerId, amountPaise: d.refundExcess, reason: 'EXCESS' });
+
+    const wasEmpty = bill.paidPaise === 0;
+    await updateBill(tx, sessionId, { paidPaise: d.paid, status: d.status, ...(wasEmpty && d.paid > 0 ? { firstPaidAt: new Date() } : {}) });
+    if (d.status === 'PAID') {
+      try {
+        await tx.transaction((sp) => insertEntitlement(sp, sessionId, order.id));
+      } catch (err) {
+        if (!isUnique(err)) throw err; // already entitled: the bill lock makes this a can't-happen, kept as a guard
+      }
+      after.report = sessionId;
+    } else if (wasEmpty && order.payerId) {
+      await insertNudge(tx, { sessionId, fromUser: order.payerId, kind: 'AUTO' });
+      after.half = { sessionId, payerId: order.payerId };
+    }
+    await markWebhookProcessed(tx, eventId);
+    return d.status === 'PAID' ? 'unlocked' : 'half-paid';
   });
-  if (refund) await refundDuplicate(refund);
-  if (sessionToReport) await generateReports(sessionToReport);
+  await flushRefunds();
+  if (after.half) await notifyPartnerPaidHalf(after.half.sessionId, after.half.payerId);
+  if (after.report) await generateReports(after.report);
   return outcome;
 }
 
-async function razorpayGet<T>(path: string): Promise<T> {
-  const auth = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString('base64');
-  const r = await fetch(`https://api.razorpay.com/v1${path}`, { headers: { authorization: `Basic ${auth}` } });
-  if (!r.ok) throw new Error(`Razorpay ${path} failed with ${r.status}`);
-  return (await r.json()) as T;
+/** The one automatic notification: "{name} paid their half", to the partner. */
+async function notifyPartnerPaidHalf(sessionId: string, payerId: string): Promise<void> {
+  const s = await withSystem({ action: 'payment.half_notice', targetType: 'session', targetId: sessionId }, (tx) => getSession(tx, sessionId));
+  if (!s) return;
+  const partner = s.participantAId === payerId ? s.participantBId : s.participantAId;
+  if (partner) await notify(partner, 'partner_paid_half', { sessionId, otherId: payerId });
 }
 
 /**
@@ -199,11 +233,11 @@ export async function reconcilePayments(now = new Date()): Promise<{ checked: nu
   let expired = 0;
   for (const o of open) {
     if (paymentsMode() === 'razorpay' && !o.razorpayOrderId.startsWith('beta_')) {
-      const r = await razorpayGet<{ items: { id: string; status: string }[] }>(`/orders/${o.razorpayOrderId}/payments`).catch(() => ({ items: [] }));
+      const r = await razorpayGet<{ items: { id: string; status: string; amount?: number }[] }>(`/orders/${o.razorpayOrderId}/payments`).catch(() => ({ items: [] }));
       const captured = r.items.find((p) => p.status === 'captured');
       if (captured) {
-        const out = await settle({ eventId: `reconcile:${captured.id}`, event: 'payment.captured', sha: 'reconciled', orderId: o.razorpayOrderId, paymentId: captured.id });
-        if (out === 'unlocked' || out === 'already-paid-refunded') completed++;
+        const out = await settle({ eventId: `reconcile:${captured.id}`, event: 'payment.captured', sha: 'reconciled', orderId: o.razorpayOrderId, paymentId: captured.id, amountPaise: captured.amount });
+        if (out === 'unlocked' || out === 'half-paid' || out === 'already-paid-refunded') completed++;
         continue;
       }
     }
@@ -212,14 +246,16 @@ export async function reconcilePayments(now = new Date()): Promise<{ checked: nu
       expired++;
     }
   }
+  await flushRefunds();
   return { checked: open.length, completed, expired };
 }
 
-/** Duplicate payment → automatic refund (architecture: Payments step 5), with an audit entry. */
-async function refundDuplicate(r: { orderId: string; paymentId: string; amount: number; payerId: string | null }) {
-  if (paymentsMode() === 'razorpay' && r.paymentId) await razorpay(`/payments/${r.paymentId}/refund`, { amount: r.amount });
-  await withSystem({ action: 'payment.refund_duplicate', targetType: 'order', targetId: r.orderId }, (tx) => setOrderStatus(tx, r.orderId, ['duplicate'], 'refunded'));
-  if (r.payerId) await notify(r.payerId, 'payment_refunded');
+const capturedBody = (orderId: string, amount: number, paymentId: string) =>
+  JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: paymentId, order_id: orderId, amount } } } });
+
+/** Delivers a signed webhook to the real handler, as the provider would. */
+async function deliver(body: string, eventId: string): Promise<WebhookOutcome> {
+  return handleRazorpayWebhook(body, signBody(body), eventId);
 }
 
 /**
@@ -229,31 +265,50 @@ async function refundDuplicate(r: { orderId: string; paymentId: string; amount: 
 export async function simulateTestPayment(userId: string, orderId: string): Promise<WebhookOutcome | 'not-allowed'> {
   if (paymentsMode() !== 'test-stub' || process.env.VERCEL_ENV || !orderId.startsWith('order_test_')) return 'not-allowed';
   const own = await withSystem({ action: 'payment.test_simulated', actorId: userId, targetType: 'order', targetId: orderId }, (tx) => orderByRazorpayId(tx, orderId));
-  if (!own || own.payerId !== userId) return 'not-allowed';
-  const body = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: `pay_test_${randomBytes(8).toString('hex')}`, order_id: orderId, amount: own.amountPaise } } } });
-  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-  if (!secret) return 'not-allowed';
-  return handleRazorpayWebhook(body, createHmac('sha256', secret).update(body).digest('hex'), `evt_test_${randomBytes(8).toString('hex')}`);
+  if (!own || own.payerId !== userId || !webhookSecret()) return 'not-allowed';
+  return deliver(capturedBody(orderId, own.amountPaise, `pay_test_${randomBytes(8).toString('hex')}`), `evt_test_${randomBytes(8).toString('hex')}`);
 }
 
+export const MOCK_DELAY_MS = Number(process.env.MOCK_PAYMENT_DELAY_MS ?? 4000);
+
 /**
- * mock mode only: the fake checkout's "Pay (test)" button. Settles the payer's own open mock order through
- * the same path as a verified webhook, so the entitlement, report generation and emails all run for real.
+ * mock mode only: the practice checkout. Every outcome goes through the real webhook handler with a valid
+ * signature, so the entitlement, refunds, report generation and notifications all run for real.
+ *   success    one delivery        fail       a payment.failed event      delay      the webhook arrives later
+ *   duplicate  the same event twice and the same payment again under a new event id    abandon   nothing arrives
  */
-export async function payMockOrder(userId: string, orderId: string): Promise<WebhookOutcome | 'not-allowed'> {
+export async function payMockOrder(userId: string, orderId: string, outcome: MockOutcome = 'success'): Promise<WebhookOutcome | 'delayed' | 'abandoned' | 'not-allowed'> {
   if (paymentsMode() !== 'mock' || !orderId.startsWith('order_mock_')) return 'not-allowed';
   const own = await withSystem({ action: 'payment.mock_paid', actorId: userId, targetType: 'order', targetId: orderId }, (tx) => orderByRazorpayId(tx, orderId));
   if (!own || own.payerId !== userId) return 'not-allowed';
-  return settle({ eventId: `mock:${orderId}`, event: 'payment.captured', sha: 'mock', orderId, paymentId: `pay_mock_${randomBytes(8).toString('hex')}` });
+  const payId = `pay_mock_${randomBytes(8).toString('hex')}`;
+  const ok = capturedBody(orderId, own.amountPaise, payId);
+  switch (outcome) {
+    case 'abandon':
+      return 'abandoned';
+    case 'fail':
+      return deliver(JSON.stringify({ event: 'payment.failed', payload: { payment: { entity: { id: payId, order_id: orderId } } } }), `mock:fail:${orderId}`);
+    case 'delay':
+      setTimeout(() => void deliver(ok, `mock:${orderId}`).catch(() => undefined), MOCK_DELAY_MS);
+      return 'delayed';
+    case 'duplicate': {
+      const first = await deliver(ok, `mock:${orderId}`);
+      await deliver(ok, `mock:${orderId}`); // same event id: ignored
+      await deliver(ok, `mock:${orderId}:again`); // same payment, new event id: changes nothing
+      return first;
+    }
+    default:
+      return deliver(ok, `mock:${orderId}`);
+  }
 }
 
 /** A mock order the caller may see on the fake checkout page: amount and session, never anyone else's. */
-export async function mockOrderFor(userId: string, orderId: string): Promise<{ sessionId: string; amountPaise: number; currency: string; status: string } | null> {
+export async function mockOrderFor(userId: string, orderId: string): Promise<{ sessionId: string; amountPaise: number; currency: string; status: string; share: Share } | null> {
   if (paymentsMode() !== 'mock' || !orderId.startsWith('order_mock_')) return null;
   return withSystem({ action: 'payment.mock_read', actorId: userId, targetType: 'order', targetId: orderId }, async (tx) => {
     const o = await orderByRazorpayId(tx, orderId);
     if (!o || o.payerId !== userId || !o.sessionId) return null;
-    return { sessionId: o.sessionId, amountPaise: o.amountPaise, currency: o.currency, status: o.status };
+    return { sessionId: o.sessionId, amountPaise: o.amountPaise, currency: o.currency, status: o.status, share: o.share };
   });
 }
 
@@ -265,3 +320,5 @@ export async function unlockState(userId: string, sessionId: string): Promise<{ 
     return { unlocked: Boolean(await entitlementOf(tx, sessionId)), reportState: s.reportState };
   });
 }
+
+export { openOrderFor, statusOf };

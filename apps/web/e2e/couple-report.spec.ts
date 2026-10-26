@@ -55,3 +55,25 @@ test('tabs, chapter links and the remembered chapter work, and nothing breaks wi
   await page.getByRole('tab', { name: 'Together' }).click();
   expect(errors.filter((e) => !/blocked/.test(e))).toEqual([]);
 });
+
+// The payment screens (dev previews with made-up bills): accessibility, no console errors, no sideways scroll.
+const PAY = ['choose', 'waiting', 'waiting-cooldown', 'half-needed', 'confirming', 'failed', 'building', 'gift', 'ready', 'card-choose', 'card-waiting', 'card-half-needed', 'card-paid'];
+for (const scheme of ['light', 'dark'] as const) {
+  test.describe(`payment screens, ${scheme}`, () => {
+    test.use({ colorScheme: scheme });
+    for (const state of PAY) {
+      test(`${state}: no serious accessibility issues, no console errors, no sideways scroll`, async ({ page }) => {
+        const errors: string[] = [];
+        page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
+        page.on('pageerror', (e) => errors.push(String(e)));
+        // The footer links to /privacy, /method and /terms, which do not exist yet (before this work); their prefetches 404.
+        page.on('response', (r) => r.status() >= 400 && !/\/(privacy|method|terms)\b/.test(r.url()) && errors.push(`${r.status()} ${r.url()}`));
+        await page.goto(`/design/pay/${state}`, { waitUntil: 'load' });
+        await page.waitForTimeout(800);
+        expect(await serious(page)).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+        expect(errors).toEqual([]);
+      });
+    }
+  });
+}
