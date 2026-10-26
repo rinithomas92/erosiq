@@ -30,7 +30,7 @@ export function OpenDraftButton({
         if (!hasDraft) {
           setBusy(true);
           const r = await startAssessment();
-          if (!r.ok) return router.push('/auth');
+          if (!r.ok) return router.push('/sign-in');
         }
         router.push(href);
         router.refresh();

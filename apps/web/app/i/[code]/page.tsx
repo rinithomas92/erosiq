@@ -21,7 +21,7 @@ export default async function InvitationPage({ params }: Props) {
       Home
     </Link>
   ) : (
-    <Link href="/auth" className="rounded-full px-3 py-2.5 text-label font-semibold underline hover:bg-tint">
+    <Link href="/sign-in" className="rounded-full px-3 py-2.5 text-label font-semibold underline hover:bg-tint">
       Log in
     </Link>
   );
@@ -44,7 +44,7 @@ export default async function InvitationPage({ params }: Props) {
               <Link href="/">Learn about ErosIQ</Link>
             </Button>
             <Button asChild variant="secondary">
-              <Link href={signedIn ? '/home' : '/auth'}>{signedIn ? 'Go to home' : 'Log in'}</Link>
+              <Link href={signedIn ? '/home' : '/sign-in'}>{signedIn ? 'Go to home' : 'Sign in'}</Link>
             </Button>
           </div>
         </main>

@@ -3,6 +3,9 @@ import { Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/theme/theme-provider';
+import { SiteFooter } from '@/components/shell/site-footer';
+import { SiteHeader } from '@/components/shell/site-header';
+import { SkipLink } from '@/components/shell/skip-link';
 import './globals.css';
 
 // Typography (D-082): Newsreader (variable, optical sizes, with italic) for display and questions; Plus Jakarta
@@ -46,8 +49,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     <html lang="en-IN" suppressHydrationWarning className={`${newsreader.variable} ${jakarta.variable}`}>
-      <body className="min-h-dvh">
-        <ThemeProvider nonce={nonce}>{children}</ThemeProvider>
+      <body className="flex min-h-dvh flex-col">
+        <ThemeProvider nonce={nonce}>
+          {/* One header and one footer on every page, signed in or not (D-092). */}
+          <SkipLink />
+          <SiteHeader />
+          <div className="flex flex-1 flex-col">{children}</div>
+          <SiteFooter />
+        </ThemeProvider>
       </body>
     </html>
   );

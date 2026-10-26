@@ -19,7 +19,7 @@ export function AssessmentIntro({ hasDraft }: { hasDraft: boolean }) {
     if (hasDraft) return router.push(`/assessment/${resume.slug}`);
     setBusy(true);
     const r = await startAssessment();
-    if (!r.ok) return router.push('/auth');
+    if (!r.ok) return router.push('/sign-in');
     router.push(`/assessment/${PARTS[0]!.slug}`);
     router.refresh();
   }

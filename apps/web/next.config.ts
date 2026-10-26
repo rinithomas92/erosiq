@@ -20,6 +20,9 @@ const config: NextConfig = {
   outputFileTracingIncludes: { '/api/reports/[sessionId]/pdf': ['./node_modules/@fontsource/newsreader/files/*.woff', './node_modules/@fontsource/plus-jakarta-sans/files/*.woff'] },
   // TODO(Milestone 3+): enable typedRoutes once /auth, /home and the other app routes exist.
   typedRoutes: false,
+  // Dev only. The MCP server makes next dev append browser console output to .next/dev/logs, and on this
+  // machine that write triggers a recompile and a full page reload on every load (an endless refresh loop).
+  experimental: { mcpServer: false },
   async headers() {
     // Files and API responses only; pages get theirs from proxy.ts (two CSP headers would both apply).
     return [

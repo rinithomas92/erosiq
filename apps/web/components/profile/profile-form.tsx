@@ -58,7 +58,7 @@ export function ProfileForm({ defaults, mode }: { defaults: ProfileDefaults; mod
         await authClient.signOut().catch(() => {});
         setUnderage(true);
       } else if (r.reason === 'signed-out') {
-        router.push('/auth');
+        router.push('/sign-in');
       } else {
         setErrors(r.fieldErrors);
       }

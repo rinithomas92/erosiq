@@ -84,7 +84,7 @@ export default function LandingPage() {
           </p>
           <div className="animate-fade-up flex flex-col gap-3 sm:flex-row" style={fade(180)}>
             <Button asChild>
-              <Link href="/auth">Get started — it’s free</Link>
+              <Link href="/sign-up">Get started — it’s free</Link>
             </Button>
             <Button asChild variant="secondary">
               <a href="#how">See how it works</a>

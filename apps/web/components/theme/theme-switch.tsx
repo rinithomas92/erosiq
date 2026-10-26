@@ -23,7 +23,7 @@ export function ThemeSwitch() {
         Appearance
       </p>
       <Segmented label="Appearance" options={OPTIONS} value={mounted ? theme : undefined} onChange={setTheme} />
-      <p className="text-small text-muted">Reports and PDFs always use the light theme.</p>
+      <p className="text-small text-muted">The sun/moon button in the header switches too. PDF downloads use the light theme.</p>
     </div>
   );
 }

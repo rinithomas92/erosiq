@@ -4,13 +4,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Logo } from '@/components/brand/logo';
 import { isPartComplete, PARTS, partIndex, type PartSlug } from '@/lib/assessment/flow';
 import { cn } from '@/lib/utils';
 import { useOptionalEditor } from './editor-provider';
 import { SavedIndicator } from './progress';
 
-/** Focused assessment header (wireframes 08–15): logo, autosave state, Save & exit. */
+/** Assessment bar under the site header (wireframes 08–15; D-092): autosave state and Save & exit. */
 export function AssessmentHeader({ exitLabel = 'Save & exit' }: { exitLabel?: string }) {
   const editor = useOptionalEditor();
   const router = useRouter();
@@ -19,11 +18,9 @@ export function AssessmentHeader({ exitLabel = 'Save & exit' }: { exitLabel?: st
     router.push('/home');
   }
   return (
-    <header className="border-b border-line bg-page">
-      <div className="mx-auto flex h-[72px] max-w-app items-center justify-between gap-4 px-4 sm:px-8">
-        <Link href="/home" aria-label="ErosIQ home" className="rounded-md">
-          <Logo height={40} priority />
-        </Link>
+    <div className="border-b border-line bg-surface">
+      <div className="mx-auto flex min-h-12 max-w-app items-center justify-between gap-4 px-4 py-1 sm:px-8">
+        <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Your assessment</p>
         <div className="flex items-center gap-5">
           {editor && <SavedIndicator state={editor.status} />}
           <button type="button" onClick={exit} className="min-h-11 rounded-full px-2 font-semibold underline underline-offset-4 hover:bg-tint">
@@ -31,7 +28,7 @@ export function AssessmentHeader({ exitLabel = 'Save & exit' }: { exitLabel?: st
           </button>
         </div>
       </div>
-    </header>
+    </div>
   );
 }
 

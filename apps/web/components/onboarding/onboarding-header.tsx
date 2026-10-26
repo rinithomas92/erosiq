@@ -1,17 +1,14 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Logo } from '@/components/brand/logo';
 
-/** Focused header for sign-in and setup (wireframes 02–04): logo plus one quiet right-hand item. */
+/**
+ * Step bar for sign-up setup, invites and admin (wireframes 02–04). The site header above it is the same on
+ * every page (D-092); this bar only carries the page's one quiet right-hand item.
+ */
 export function OnboardingHeader({ right }: { right?: ReactNode }) {
+  if (!right) return null;
   return (
-    <header className="border-b border-line bg-page">
-      <div className="mx-auto flex h-[72px] max-w-app items-center justify-between gap-4 px-4 sm:px-8">
-        <Link href="/" aria-label="ErosIQ home" className="rounded-md">
-          <Logo height={40} priority />
-        </Link>
-        {right}
-      </div>
-    </header>
+    <div className="border-b border-line bg-surface">
+      <div className="mx-auto flex min-h-12 max-w-app items-center justify-end gap-4 px-4 py-1.5 sm:px-8">{right}</div>
+    </div>
   );
 }

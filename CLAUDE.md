@@ -17,7 +17,8 @@ Path from repo root: `../important documents/`
 | `user flow, brd, prd.pdf` | Aligned BRD/PRD/user-flow summary. **Product behaviour source of truth.** (Full PRD v1.0 is not in the folder; the § and OD refs in other docs point to it.) |
 | `technical architecture - mvp.md` | Stack, monorepo, layer rules, 24-table data model, state machine, completion gate, API, RLS, Razorpay, testing, build order, locked product decisions |
 | `ErosIQ — Branding Specifics.pdf` | Every pixel: logo, tokens, type, 26 pages and routes, wireframes, UX principles, components |
-| `ErosIQ_Mathematical_Architecture_v4.md` | The scoring maths, implemented exactly |
+| `ErosIQ_Mathematical_Architecture_v5.md` | The scoring maths (Layers 1–6), implemented exactly. v4 is retired |
+| `ErosIQ_Detailed_Report_Template_v1.md` | Free result and paid report, page by page, and the copy rules |
 | `ErosIQ_reference_engine.py` | Python test oracle for the TS engine (copy in `tools/reference-engine/`) |
 | `ErosIQ_Questionnaire_v2.1_item_bank.csv` | Question source of truth (copy in `packages/content/`) |
 
@@ -29,7 +30,7 @@ Ambiguities are resolved toward privacy + PRD and logged in `docs/decisions.md`.
 pnpm workspaces · Next.js 16.4.x App Router (React 19, Server Actions, `proxy.ts`) · TypeScript 5.x strict ·
 Tailwind CSS 4 + shadcn/ui (Radix) · React Hook Form + Zod · TanStack Query · Serwist PWA ·
 Drizzle ORM + `pg` Pool on Neon Postgres 17 (Singapore; local Docker Postgres in dev) · Better Auth 1.7.x
-(Google, email OTP; phone OTP at launch) · Razorpay · Resend + React Email · Cloudflare R2 ·
+(Google, email + password, phone + password; verification TODO, D-090) · Razorpay · Resend + React Email · Cloudflare R2 ·
 `@react-pdf/renderer` · `json-logic-js` · Vitest, fast-check, Playwright · Sentry · Vercel (`sin1`).
 Never add: Redis, queues, GraphQL, a separate scoring service, Supabase, any generative AI.
 
@@ -53,8 +54,8 @@ docs/decisions.md    every ambiguity we resolved, with doc refs
 - A partner's raw answers, priorities, boundaries, custom-question answers and section 17 answers never appear in
   any payload sent to the other person. Enforced by RLS (`erosiq_app` role, `FORCE ROW LEVEL SECURITY`,
   `set_config('erosiq.user_id', …, true)`) **and** a CI test over every action's return type.
-- Directional scores (A→B, B→A), Δ sign, weights and facet fits stay internal.
-- Bands only, never a percentage or number. Pair: Strong / Moderate / Some alignment (or a two-band range).
+- Math v5 (D-089): the free result shows only the overall ErosIQ Index ("68 / 100", never %), its band, range, confidence and a consideration flag. Directional and area scores are paid only, and each payload is filtered server-side by Layer 6.8. A score that fails the precision gate shows its band, never a number.
+- Bands: Pair: Strong / Moderate / Some alignment (or a two-band range).
   Balance: Balanced / Somewhat uneven / Notably uneven. Dimension below coverage floor: "not enough answers".
 - Non-negotiables sit outside the average. Free map shows only that a consideration exists for a dimension.
   Hard conflict caps the pair band at "Some alignment".
@@ -74,7 +75,7 @@ docs/decisions.md    every ambiguity we resolved, with doc refs
 - Light tokens are copied verbatim from the doc's CSS; dark neutrals are the warm near-black set in D-082. Never eyeball hexes.
 - Dark floor `#161214`; Deep Plum is never a background. Dark primary = Lifted Rose `#D998A9` with `#321C2C` label.
   In dark mode rose is only the one primary button, selected answers, progress and the logo mark; everything else is neutral.
-- Theme follows the device; Settings has System / Light / Dark. Reports and PDFs are always light.
+- Theme follows the device; the header sun/moon toggle and Settings change it (D-092). Reports follow the theme; PDFs are light.
 - Fonts via next/font (D-082): Newsreader (display 40–64px, questions 28–32px, card/section titles 500 at 24px; optical
   sizes; italic for at most one accent word per screen) and Plus Jakarta Sans 400–700 (UI; body 16px, report 17px/1.7,
   labels 14px, min 14px), tabular numerals for scores. Headings 40px and up: letter-spacing -0.01em. Widths: 1200 app, 680 question, 70ch report.
@@ -85,7 +86,7 @@ docs/decisions.md    every ambiguity we resolved, with doc refs
 - Consideration panel = Tint bg, Plum border, triangle icon. Error red `#A12C3A` only for fixable errors.
 - No red/green verdicts, no colour-only signals, no shadows (use surface steps), no confetti, no emoji in UI.
 - Rose `#C98295` is never text on Ivory.
-- Nav: Home · My assessment · Invite someone (primary) · Account. Nothing else.
+- One header and footer everywhere (D-092). Signed out: How it works · Who we are · Pricing · Sign in · Sign up. Signed in: Home · My assessment · Who we are · Invite someone · account menu.
 - Mobile-first: answer rows ≥56px, 48px pill buttons, visible 3px focus ring, no horizontal scroll at 360px.
 - Questions: one per screen, five stacked options (never a slider), keys 1–5 + Enter on desktop,
   "Question n of N", autosave "Saved", Save & exit, sensitive notice before Intimacy & Affection.
