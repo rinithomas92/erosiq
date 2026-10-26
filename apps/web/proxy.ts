@@ -32,7 +32,7 @@ export function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
   if (PROTECTED.some((p) => path === p.replace(/\/$/, '') || path.startsWith(p.endsWith('/') ? p : `${p}/`)) && !getSessionCookie(req)) {
     const url = req.nextUrl.clone();
-    url.pathname = '/auth';
+    url.pathname = '/sign-in';
     url.search = '';
     return NextResponse.redirect(url);
   }

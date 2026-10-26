@@ -20,7 +20,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 /** Pages that need a signed-in user. */
 export async function requireUser(): Promise<CurrentUser> {
   const u = await getCurrentUser();
-  if (!u) redirect('/auth');
+  if (!u) redirect('/sign-in');
   return u;
 }
 

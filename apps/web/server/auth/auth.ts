@@ -2,17 +2,21 @@ import 'server-only';
 import { betterAuth } from 'better-auth';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
-import { emailOTP } from 'better-auth/plugins';
+import { emailOTP, phoneNumber } from 'better-auth/plugins';
+import { normalizePhone, PASSWORD_MAX, PASSWORD_MIN } from '@/lib/auth-identifiers';
 import { after } from 'next/server';
 import { authAdapter } from '@/server/db/auth-adapter';
 import { consumeQuota } from '@/server/db/queries/rate-limit';
 import { sendOtpEmail } from '@/server/notify/email';
 import { e2eTestMode } from '@/server/test-mode';
 
-// Better Auth (technical architecture - mvp.md, "Authentication and identity").
-// Beta: Google + email OTP (D-013). Phone OTP arrives at public launch:
-// TODO(technical architecture §Authentication "Phone OTP"; public launch): phone-number plugin with
-// signUpOnVerification and MSG91 after DLT registration.
+// Better Auth (technical architecture - mvp.md, "Authentication and identity"), D-090: Google, email +
+// password and phone number + password. Sign-up never waits for a code.
+// TODO(verification): email verification (emailAndPassword.requireEmailVerification + sendVerificationEmail)
+// and phone verification (phoneNumber plugin sendOTP via MSG91 after DLT registration, requireVerification)
+// are not switched on yet. Until they are, an email address or phone number is not proven to belong to the
+// person who typed it, so nothing may trust it as verified.
+// The email-OTP plugin stays registered only for the end-to-end test helpers; the UI no longer uses codes.
 
 const OTP_SENDS_PER_HOUR = 5;
 const HOUR_MS = 60 * 60 * 1000;
@@ -44,12 +48,20 @@ function build() {
     trustedOrigins: (request) => (process.env.NODE_ENV === 'production' ? [] : [loopbackOrigin(request)]),
     database: authAdapter(),
     socialProviders: google,
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: PASSWORD_MIN,
+      maxPasswordLength: PASSWORD_MAX,
+      autoSignIn: true,
+      requireEmailVerification: false,
+    },
     user: {
       additionalFields: { role: { type: 'string', input: false, defaultValue: 'user' } },
     },
     account: {
-      // Google and email OTP for the same verified address are one person, not two accounts.
-      accountLinking: { enabled: true, trustedProviders: ['google', 'email-otp'] },
+      // Google is not auto-linked to an existing password account: that account's email is unverified, and
+      // linking would hand a Google user's sign-in to whoever created the password account first.
+      accountLinking: { enabled: true, trustedProviders: ['email-otp'] },
     },
     session: {
       // Expires after 30 days of inactivity; refreshed at most daily.
@@ -63,9 +75,16 @@ function build() {
       customRules: {
         '/email-otp/send-verification-otp': { window: 3600, max: OTP_SENDS_PER_HOUR },
         '/sign-in/email-otp': { window: 300, max: 10 },
+        '/sign-in/email': { window: 300, max: 20 },
+        '/sign-in/phone-number': { window: 300, max: 20 },
+        '/sign-up/email': { window: 3600, max: 20 },
       },
     },
     advanced: {
+      // The login failure (D-090): Better Auth couldn't resolve a client IP, so every visitor shared one
+      // rate-limit bucket and after 5 code requests in an hour nobody could sign in. Vercel sets these headers
+      // itself (a client can't spoof them there); locally they are absent and all requests share one bucket.
+      ipAddress: { ipAddressHeaders: ['x-real-ip', 'x-forwarded-for'] },
       useSecureCookies: process.env.NODE_ENV === 'production',
       defaultCookieAttributes: { sameSite: 'lax', httpOnly: true },
     },
@@ -89,6 +108,14 @@ function build() {
         sendVerificationOTP: async ({ email, otp }) => {
           after(() => sendOtpEmail(email, otp));
         },
+      }),
+      phoneNumber({
+        // Password sign-in only for now: no codes are sent (see the TODO at the top).
+        sendOTP: () => {
+          throw new APIError('NOT_IMPLEMENTED', { message: 'Phone verification is not available yet.' });
+        },
+        phoneNumberValidator: (p) => normalizePhone(p) === p,
+        requireVerification: false,
       }),
       nextCookies(),
     ],
