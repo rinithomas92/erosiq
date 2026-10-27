@@ -7,7 +7,7 @@ Order: Sweetheart, Moonlit, Plush picnic, Rainy café, Golden boardwalk, Cloud n
 - [x] Sweetheart (scene, pair, prop, ambient, 7 moments, tile, copy; mobile banner via PairBanner)
 - [x] Moonlit (scene, camp prop, boat pair, ambient, 7 moments, tile, copy; old dark palette gone)
 - [x] Plush picnic (scene, basket, daisies, teddy+kitten pair, 7 moments, tile, copy)
-- [ ] Rainy café
+- [x] Rainy café (window, rain, fairy lights, counter, mugs pair, plant/books/croissant prop, 7 moments, tile; seasonal variants by date: monsoon chai glasses + heavier rain, winter cocoa + snow, otherwise coffee)
 - [ ] Golden boardwalk
 - [ ] Cloud nine
 - [ ] Velvet Rose
