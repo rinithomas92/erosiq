@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
-import { MomentPage } from '@/components/theme/theme-slots';
+import { MomentPage, PairBanner } from '@/components/theme/theme-slots';
 import { ThemePicker } from '@/components/theme/theme-picker';
 import { getCurrentUser } from '@/server/auth/session';
 import { isThemeId, THEME_KEY } from '@/themes';
@@ -19,6 +19,7 @@ export default async function VibePage({ searchParams }: { searchParams: Promise
   return (
     <main id="main" className="mx-auto flex w-full max-w-app flex-1 flex-col items-center gap-6 px-4 py-8 sm:px-8 sm:py-12">
       <MomentPage />
+      <PairBanner />
       <div className="flex w-full max-w-3xl flex-col items-center gap-2 rounded-card border border-line bg-surface px-6 py-6 text-center">
         <h1 className="font-display text-h1 heading-weight">Choose your vibe</h1>
         <p className="max-w-prose text-lead text-muted">Pick the look that feels right for you. You can change it any time, and your partner picks their own.</p>
