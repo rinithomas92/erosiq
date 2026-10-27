@@ -5,7 +5,7 @@ Order: Sweetheart, Moonlit, Plush picnic, Rainy café, Golden boardwalk, Cloud n
 
 - [x] Step 0: foundation (light/dark removed, 7 token blocks, slots, picker, `theme` column + migration `0010_user_theme.sql`, first-visit gate)
 - [x] Sweetheart (scene, pair, prop, ambient, 7 moments, tile, copy; mobile banner via PairBanner)
-- [ ] Moonlit
+- [x] Moonlit (scene, camp prop, boat pair, ambient, 7 moments, tile, copy; old dark palette gone)
 - [ ] Plush picnic
 - [ ] Rainy café
 - [ ] Golden boardwalk
