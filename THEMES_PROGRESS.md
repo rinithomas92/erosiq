@@ -9,7 +9,7 @@ Order: Sweetheart, Moonlit, Plush picnic, Rainy café, Golden boardwalk, Cloud n
 - [x] Plush picnic (scene, basket, daisies, teddy+kitten pair, 7 moments, tile, copy)
 - [x] Rainy café (window, rain, fairy lights, counter, mugs pair, plant/books/croissant prop, 7 moments, tile; seasonal variants by date: monsoon chai glasses + heavier rain, winter cocoa + snow, otherwise coffee)
 - [x] Golden boardwalk (sunset, sea, pier + Ferris wheel (60 s turn), sand heart + footprints pair, cotton candy prop, 7 moments, tile)
-- [ ] Cloud nine
+- [x] Cloud nine (sky, rainbow, paper plane, cloud floor prop, balloons pair, 7 moments, tile; one heart only)
 - [ ] Velvet Rose
 
 ## Assumptions
