@@ -53,9 +53,9 @@ function Hero() {
       <Stars />
       <path d="M300 30A26 26 0 1 0 334 68 22 22 0 0 1 300 30Z" fill={C.moon} />
       <Lake />
-      <g transform="translate(200 160)" style={anim('ml-bob', '6s', 'ease-in-out infinite')}>
+      <g transform="translate(200 160)"><g style={anim('ml-bob', '6s', 'ease-in-out infinite')}>
         <Boat />
-      </g>
+      </g></g>
     </Svg>
   );
 }
@@ -65,10 +65,10 @@ function SectionComplete() {
   return (
     <Svg>
       <Stars />
-      <g transform="translate(200 90)" style={anim('ml-shootm', '2.6s', 'ease-out both')}>
+      <g transform="translate(200 90)"><g style={anim('ml-shootm', '2.6s', 'ease-out both')}>
         <path d="M-70 -30L-6 -3" stroke={C.moon} strokeWidth="5" strokeLinecap="round" />
         <Sparkle r={14} fill={C.moon} />
-      </g>
+      </g></g>
       <Lake />
     </Svg>
   );
@@ -79,10 +79,10 @@ function InviteSent() {
   return (
     <Svg>
       <Stars />
-      <g transform="translate(200 190)" style={anim('ml-up', '4s', 'ease-in 0.2s both')}>
+      <g transform="translate(200 190)"><g style={anim('ml-up', '4s', 'ease-in 0.2s both')}>
         <rect x="-20" y="-26" width="40" height="52" rx="12" fill={C.lantern} />
         <circle cy="0" r="34" fill={C.lantern} opacity="0.16" />
-      </g>
+      </g></g>
       <Lake />
     </Svg>
   );
@@ -94,9 +94,9 @@ function Waiting() {
     <Svg>
       <Stars />
       <Lake />
-      <g transform="translate(200 160)" style={anim('ml-bob', '6s', 'ease-in-out infinite')}>
+      <g transform="translate(200 160)"><g style={anim('ml-bob', '6s', 'ease-in-out infinite')}>
         <Boat right={false} />
-      </g>
+      </g></g>
     </Svg>
   );
 }
@@ -136,9 +136,9 @@ function Results() {
       </g>
       <path d="M150 70L200 40L250 70" stroke={C.star} strokeWidth="2" fill="none" style={{ opacity: 0, ...anim('ml-appear', '1s', 'ease-out 1.8s both') }} />
       <Lake />
-      <g transform="translate(200 160)" style={anim('ml-glow', '4s', 'ease-in-out infinite')}>
+      <g transform="translate(200 160)"><g style={anim('ml-glow', '4s', 'ease-in-out infinite')}>
         <Boat />
-      </g>
+      </g></g>
     </Svg>
   );
 }
@@ -149,10 +149,10 @@ function Empty() {
     <Svg>
       <Stars />
       <Lake />
-      <g transform="translate(220 140)" style={anim('ml-fly', '8s', 'ease-in-out infinite')}>
+      <g transform="translate(220 140)"><g style={anim('ml-fly', '8s', 'ease-in-out infinite')}>
         <circle r="14" fill={C.firefly} opacity="0.2" />
         <circle r="5" fill={C.firefly} />
-      </g>
+      </g></g>
     </Svg>
   );
 }
