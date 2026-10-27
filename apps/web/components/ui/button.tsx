@@ -10,7 +10,7 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'border-action bg-action text-on-action hover:opacity-92',
+        primary: 'btn-primary bg-foil border-action text-on-action hover:opacity-92',
         secondary: 'border-ctl bg-transparent text-fg hover:bg-tint',
         premium: 'border-premium bg-premium text-on-action hover:opacity-92',
         quiet: 'border-transparent bg-transparent text-fg underline underline-offset-4 hover:bg-tint',

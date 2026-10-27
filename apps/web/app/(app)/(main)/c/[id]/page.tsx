@@ -58,7 +58,7 @@ export default async function ConnectionPage({ params }: Props) {
             {c.avatarKey && <Avatar avatarKey={c.avatarKey} name={c.name} size={56} photoUrl={c.photoUrl} className="-ml-5 border-[3px] border-page" />}
           </span>
           <div>
-            <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Connection</p>
+            <p className="text-small font-bold ui-label">Connection</p>
             <h1 className="font-display text-h1 font-normal">{title}</h1>
           </div>
         </div>

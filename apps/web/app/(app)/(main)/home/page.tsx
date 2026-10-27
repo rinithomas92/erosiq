@@ -78,7 +78,7 @@ export default async function HomePage() {
       <aside className="flex min-w-0 flex-col gap-5">
         <Updates items={updates} />
         <section aria-labelledby="my-assessment" className="flex flex-col gap-3 rounded-card border border-line bg-surface p-6">
-          <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">My assessment</p>
+          <p className="text-small font-bold ui-label">My assessment</p>
           <h2 id="my-assessment" className="flex items-center gap-2 font-display text-title font-medium">
             <card.Icon aria-hidden className="size-5" strokeWidth={1.8} />
             {card.title}
@@ -89,7 +89,7 @@ export default async function HomePage() {
           </Button>
         </section>
         <section aria-labelledby="eros-id" className="flex flex-col gap-3 rounded-card border border-line bg-surface p-6">
-          <h2 id="eros-id" className="text-small font-bold tracking-[0.08em] text-muted uppercase">
+          <h2 id="eros-id" className="text-small font-bold ui-label">
             Your ErosIQ ID
           </h2>
           <div className="self-start">

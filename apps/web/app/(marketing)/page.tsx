@@ -73,7 +73,7 @@ export default function LandingPage() {
       <section className="mx-auto grid max-w-app items-center gap-12 px-4 pt-12 pb-20 sm:px-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16 lg:pt-24 lg:pb-28">
         <div className="flex min-w-0 flex-col gap-6">
           <ThemeMoment name="hero" caption={false} className="hidden items-start lg:flex" />
-          <p className="animate-fade-up text-small font-bold tracking-[0.08em] text-muted uppercase" style={fade(0)}>
+          <p className="animate-fade-up text-small font-bold ui-label" style={fade(0)}>
             Private compatibility for two people who know each other
           </p>
           <h1
@@ -165,13 +165,13 @@ export default function LandingPage() {
       <section id="pricing" className="mx-auto flex max-w-app scroll-mt-20 flex-col gap-12 px-4 py-20 sm:px-8 lg:py-24">
         <div className="grid gap-5 md:grid-cols-2">
           <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-7">
-            <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Free</p>
+            <p className="text-small font-bold ui-label">Free</p>
             <h3 className="font-display text-h2 font-normal">Compatibility Map</h3>
             <p className="text-muted">Overall band, six dimension bands, and whether an important consideration exists.</p>
           </div>
           {/* Plum border, not Burgundy: Burgundy is reserved for the Map upsell and Unlock (D-009). */}
           <div className="flex flex-col gap-3 rounded-card border-2 border-fg bg-surface p-7">
-            <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">
+            <p className="text-small font-bold ui-label">
               <span className="tabular">{price}</span> · one purchase, both of you
             </p>
             <h3 className="font-display text-h2 font-normal">Personalised reports</h3>

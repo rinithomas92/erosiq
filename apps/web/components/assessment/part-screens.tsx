@@ -21,7 +21,7 @@ export const PART_ICONS: Record<PartSlug, LucideIcon> = {
   priorities: Check,
 };
 
-const eyebrow = 'text-small font-bold tracking-[0.08em] text-muted uppercase';
+const eyebrow = 'text-small font-bold ui-label';
 
 function firstScreen(slug: PartSlug, hasQuestions: boolean) {
   if (slug === 'priorities') return '/assessment/priorities';

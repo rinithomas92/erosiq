@@ -1,6 +1,6 @@
 // Milestone 3 identity flow against a production build and the local database (architecture: "End to end").
 import { expect, test } from '@playwright/test';
-import { expectNoAxeViolations, fillProfile, newEmail, readCode, signIn, typeCode } from './helpers';
+import { expectNoAxeViolations, fillProfile, newEmail, readCode, signIn, typeCode, THEME_IDS_E2E, themeState } from './helpers';
 
 test.describe.configure({ mode: 'serial' });
 test.skip(!process.env.DATABASE_URL && !process.env.CI, 'needs the local database (pnpm db:up)');
@@ -81,10 +81,10 @@ test('under-18s are turned away and nothing is kept', async ({ page }) => {
   await expect(page).toHaveURL(/\/auth$/);
 });
 
-for (const scheme of ['light', 'dark'] as const) {
+for (const scheme of THEME_IDS_E2E) {
   test(`identity screens have no axe violations (${scheme})`, async ({ page }) => {
     test.setTimeout(180_000);
-    await page.emulateMedia({ colorScheme: scheme });
+    await page.context().addCookies(themeState(scheme).cookies);
     const axe = (where: string) => expectNoAxeViolations(page, where);
     await page.goto('/auth');
     await axe('auth');

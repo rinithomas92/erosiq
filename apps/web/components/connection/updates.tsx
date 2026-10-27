@@ -17,7 +17,7 @@ export function Updates({ items }: { items: Update[] }) {
   return (
     <section aria-labelledby="updates" className="flex flex-col gap-3 rounded-card border border-line bg-surface p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="updates" className="text-small font-bold tracking-[0.08em] text-muted uppercase">
+        <h2 id="updates" className="text-small font-bold ui-label">
           Updates{unread ? ` · ${unread} new` : ''}
         </h2>
         {unread > 0 && (

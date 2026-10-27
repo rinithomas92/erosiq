@@ -20,7 +20,7 @@ export function AssessmentHeader({ exitLabel = 'Save & exit' }: { exitLabel?: st
   return (
     <div className="border-b border-line bg-surface">
       <div className="mx-auto flex min-h-12 max-w-app items-center justify-between gap-4 px-4 py-1 sm:px-8">
-        <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Your assessment</p>
+        <p className="text-small font-bold ui-label">Your assessment</p>
         <div className="flex items-center gap-5">
           {editor && <SavedIndicator state={editor.status} />}
           <button type="button" onClick={exit} className="min-h-11 rounded-full px-2 font-semibold underline underline-offset-4 hover:bg-tint">
@@ -42,7 +42,7 @@ export function ProgressRail({ current }: { current: PartSlug }) {
         Part {ci + 1} of {PARTS.length} · <span className="text-fg">{PARTS[ci]!.title}</span>
       </p>
       <nav aria-label="Assessment progress" className="hidden w-[260px] shrink-0 flex-col gap-0.5 lg:flex">
-        <p className="px-3 pb-2 text-small font-bold tracking-[0.08em] text-muted uppercase">Assessment</p>
+        <p className="px-3 pb-2 text-small font-bold ui-label">Assessment</p>
         <ol className="flex flex-col gap-0.5">
           {PARTS.map((p, i) => {
             const done = editor ? isPartComplete(p.slug, editor.ctx) : false;

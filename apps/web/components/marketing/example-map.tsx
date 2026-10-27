@@ -21,7 +21,7 @@ export function ExampleMap() {
       className="flex flex-col gap-5 rounded-card bg-tint p-5 sm:p-7"
     >
       <div className="flex flex-col gap-2">
-        <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Example · Compatibility Map</p>
+        <p className="text-small font-bold ui-label">Example · Compatibility Map</p>
         <p className="font-display text-h2 leading-tight font-normal sm:text-[34px]">Moderate to Strong alignment</p>
         <p className="text-label text-muted">Balanced · a starting point for a conversation</p>
       </div>

@@ -14,4 +14,33 @@
   --radius-card: 4px; --radius-panel: 4px; --radius-control: 3px; --radius-button: 2px;
   --label-transform: uppercase; --label-tracking: 0.22em;
   --heading-weight: 400; --progress-style: line;
+  --primary-fill: linear-gradient(135deg, #ecd49a 0%, #d4af6a 45%, #b8924a 100%); /* gold foil */
+}
+
+/* Velvet Rose touches that are not colours: gold hairline cards, spaced-capital buttons, a quiet Back link. */
+[data-theme='velvet-rose'] .rounded-card.border-line {
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+}
+[data-theme='velvet-rose'] .btn-primary {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 14px;
+}
+[data-theme='velvet-rose'] .btn-back {
+  border-color: transparent;
+  background: none;
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 14px;
+  color: var(--label);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+[data-theme='velvet-rose'] [role='radio'][data-state='checked'] {
+  border-width: 1.5px;
+}
+[data-theme='velvet-rose'] .subline {
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
 }

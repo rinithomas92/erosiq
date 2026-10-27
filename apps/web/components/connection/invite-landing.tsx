@@ -63,7 +63,7 @@ export function InviteLanding({
         <div className="flex items-center gap-4">
           <Avatar avatarKey={inviterAvatar} name={inviterName} size={72} />
           <div>
-            <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Private invitation</p>
+            <p className="text-small font-bold ui-label">Private invitation</p>
             <h1 className="font-display text-h2 font-normal sm:text-[38px] sm:leading-tight">{inviterName} invited you to compare compatibility</h1>
           </div>
         </div>

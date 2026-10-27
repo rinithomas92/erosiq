@@ -69,7 +69,7 @@ export function PrioritiesPage() {
   return (
     <AssessmentFrame part="priorities" wide>
       <div className="flex flex-col gap-2">
-        <p className="text-small font-bold tracking-[0.08em] text-muted uppercase"><span className="hidden lg:inline">Part 8 of 8 · </span>Last step</p>
+        <p className="text-small font-bold ui-label"><span className="hidden lg:inline">Part 8 of 8 · </span>Last step</p>
         <h1 className="font-display text-h1 font-normal">How much does each area matter to you?</h1>
         <p className="text-muted">Several can be equally important — this isn’t a ranking. Your choices are private and shape how your results are weighted.</p>
       </div>

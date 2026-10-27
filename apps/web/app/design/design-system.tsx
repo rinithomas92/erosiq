@@ -88,7 +88,7 @@ function Panel({ theme }: { theme: ThemeId }) {
   return (
     <div data-theme={theme} className="min-w-0">
       <div className="flex flex-col gap-8 rounded-card border border-line bg-page p-5 text-fg sm:p-8">
-        <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">{THEMES[theme].name} theme</p>
+        <p className="text-small font-bold ui-label">{THEMES[theme].name} theme</p>
 
         <Section title="Logo" note="Approved SVGs from the final logo kit. The header lockup is 40px tall and swaps with the theme.">
           <div className="flex flex-wrap items-end gap-8">
@@ -257,7 +257,7 @@ export function DesignSystem() {
     <>
       <main className="mx-auto flex max-w-[1400px] flex-col gap-8 px-4 pt-10 pb-28 sm:px-8 md:pb-16">
         <div className="flex flex-col gap-4">
-          <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Development only</p>
+          <p className="text-small font-bold ui-label">Development only</p>
           <h1 className="font-display text-h1 font-normal">ErosIQ design system</h1>
           <p className="max-w-[70ch] text-muted">
             Every token and component in Sweetheart and Moonlit, side by side, built from Branding Specifics. The header above is

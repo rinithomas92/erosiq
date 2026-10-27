@@ -28,7 +28,7 @@ export default function AboutPage() {
   return (
     <div className="mx-auto flex max-w-app flex-col gap-12 px-4 py-14 sm:px-8 sm:py-20">
       <section className="flex max-w-[70ch] flex-col gap-4">
-        <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Who we are</p>
+        <p className="text-small font-bold ui-label">Who we are</p>
         <h1 className="font-display text-h1 font-normal">A calmer way to understand a connection</h1>
         <p className="text-lead text-muted">
           ErosIQ is a private compatibility assessment for two people who already know each other, have matched, or are thinking about

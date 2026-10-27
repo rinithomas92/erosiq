@@ -45,12 +45,12 @@ export function QuestionScreen({ slug, q }: { slug: PartSlug; q: number }) {
         {title}, question {index} of {total}
       </h1>
       <QuestionProgress section={title} current={index} total={total} />
-      {optional && <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Optional</p>}
+      {optional && <p className="text-small font-bold ui-label">Optional</p>}
       <div key={it.id} className="animate-fade-in">
         <ItemInput it={it} answers={answers} onSet={onSet} onContinue={canNext ? next : undefined} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <Button variant="secondary" onClick={back}>
+        <Button variant="secondary" className="btn-back" onClick={back}>
           Back
         </Button>
         <div className="flex flex-wrap items-center gap-3">

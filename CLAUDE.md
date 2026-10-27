@@ -76,17 +76,14 @@ docs/decisions.md    every ambiguity we resolved, with doc refs
 - Zod strict schema on every action input. Secrets never in git; `.env.example` documents every variable.
 
 ## Design rules (Branding Specifics)
-- Light tokens are copied verbatim from the doc's CSS; dark neutrals are the warm near-black set in D-082. Never eyeball hexes.
-- Dark floor `#161214`; Deep Plum is never a background. Dark primary = Lifted Rose `#D998A9` with `#321C2C` label.
-  In dark mode rose is only the one primary button, selected answers, progress and the logo mark; everything else is neutral.
-- Theme follows the device; the header sun/moon toggle and Settings change it (D-092). Reports follow the theme; PDFs are light.
+- Themes (spec: `important documents/ErosIQ — Theme System Spec.pdf`): seven `[data-theme]` blocks in `apps/web/styles/themes/*.css` (Sweetheart, Plush picnic, Rainy café, Golden boardwalk, Cloud nine, Moonlit, Velvet Rose). There is no light/dark mode. Never eyeball hexes; every colour comes from a theme token. First visit goes to `/vibe` (Choose your vibe) before anything else; the choice is saved in the `erosiq-theme` cookie and localStorage, and in `user.theme` once signed in (the account wins). Screens use only the slots in `components/theme/theme-slots.tsx`; theme art lives in `apps/web/themes/<id>/`. Reports follow Sweetheart (`data-theme="sweetheart"` scope); PDFs are Sweetheart too.
 - Fonts via next/font (D-082): Newsreader (display 40–64px, questions 28–32px, card/section titles 500 at 24px; optical
   sizes; italic for at most one accent word per screen) and Plus Jakarta Sans 400–700 (UI; body 16px, report 17px/1.7,
   labels 14px, min 14px), tabular numerals for scores. Headings 40px and up: letter-spacing -0.01em. Widths: 1200 app, 680 question, 70ch report.
-- Header: horizontal lockup at 40px, swaps to the dark file in dark mode. Logo files in `apps/web/public/brand/`
+- Header: horizontal lockup at 40px, swaps to the dark file on Moonlit and Velvet Rose. Logo files in `apps/web/public/brand/`
   are the approved SVGs; never redraw, recolour, stretch, shadow, outline or place the dark file on light.
 - One Plum primary button per view. Burgundy only on the Map upsell card and Unlock page; never on Plum.
-- Selected answer = Rose fill + 2px Plum border + check icon, always all three.
+- Selected answer = theme fill + 2px border + the theme's marker icon, always all three.
 - Consideration panel = Tint bg, Plum border, triangle icon. Error red `#A12C3A` only for fixable errors.
 - No red/green verdicts, no colour-only signals, no shadows (use surface steps), no confetti, no emoji in UI.
 - Rose `#C98295` is never text on Ivory.

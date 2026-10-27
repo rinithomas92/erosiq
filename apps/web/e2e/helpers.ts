@@ -115,3 +115,11 @@ export async function completeAssessment(page: Page) {
   await page.getByRole('button', { name: 'Finish assessment' }).click();
   await expect(page).toHaveURL(/\/assessment\/complete$/);
 }
+
+/** The saved-theme cookie of a returning visitor, so the first-visit "Choose your vibe" gate is skipped. */
+export const THEME_IDS_E2E = ['sweetheart', 'moonlit'] as const;
+export type E2eTheme = (typeof THEME_IDS_E2E)[number];
+export function themeState(theme: E2eTheme) {
+  const host = new URL(process.env.E2E_BASE_URL ?? 'http://localhost:3100').hostname;
+  return { cookies: [{ name: 'erosiq-theme', value: theme, domain: host, path: '/', expires: -1, httpOnly: false, secure: false, sameSite: 'Lax' as const }], origins: [] };
+}

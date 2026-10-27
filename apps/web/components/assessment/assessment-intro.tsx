@@ -27,7 +27,7 @@ export function AssessmentIntro({ hasDraft }: { hasDraft: boolean }) {
   return (
     <main id="main" className="mx-auto flex max-w-[1080px] flex-wrap items-start gap-10 px-4 py-10 sm:px-8 sm:py-16">
       <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-5">
-        <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Your compatibility assessment</p>
+        <p className="text-small font-bold ui-label">Your compatibility assessment</p>
         <h1 className="animate-fade-up font-display text-h1 font-normal sm:text-display">Answer as you are, not as you think you should be.</h1>
         <p className="text-lead text-muted">
           There are no right answers. You’ll describe who you are, what you want, and what you won’t accept. It becomes your reusable profile for every connection.

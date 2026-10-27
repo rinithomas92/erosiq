@@ -17,7 +17,7 @@ export default async function MyAssessmentPage() {
   if (s.status === 'NOT_STARTED' || (!s.current && !draft)) {
     return (
       <div className="flex max-w-[720px] flex-col items-start gap-4">
-        <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Reusable for every connection</p>
+        <p className="text-small font-bold ui-label">Reusable for every connection</p>
         <h1 className="font-display text-h1 font-normal">My assessment</h1>
         <p className="text-lead text-muted">You haven’t started yet. It takes about [15–20] minutes and saves as you go.</p>
         <Button asChild>
@@ -38,7 +38,7 @@ export default async function MyAssessmentPage() {
     <div className="flex flex-col gap-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Reusable for every connection</p>
+          <p className="text-small font-bold ui-label">Reusable for every connection</p>
           <h1 className="font-display text-h1 font-normal">My assessment</h1>
         </div>
         <OpenDraftButton href="/assessment" hasDraft={draft}>

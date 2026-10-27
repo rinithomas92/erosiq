@@ -51,7 +51,7 @@ export function FreeResultView({ free, me, them, sessionId, unlocked, date, bill
           <section aria-labelledby="ci" className="flex flex-col gap-5 rounded-card border border-line bg-surface p-6 sm:p-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="flex flex-col gap-2">
-                <h2 id="ci" className="text-small font-bold tracking-[0.08em] text-muted uppercase">
+                <h2 id="ci" className="text-small font-bold ui-label">
                   Compatibility Index
                 </h2>
                 <ScoreValue s={o} size="xl" />

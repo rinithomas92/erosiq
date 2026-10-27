@@ -43,10 +43,10 @@ export function AgreementScale({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h2 id={`${id}-q`} className="font-display text-question font-normal tracking-[-0.01em] text-fg">
+        <h2 id={`${id}-q`} className="font-display text-question heading-weight tracking-[-0.01em] text-fg">
           {statement}
         </h2>
-        <p className="text-label text-muted">{hint}</p>
+        <p className="subline text-label text-muted">{hint}</p>
       </div>
       <AnswerList labelledBy={`${id}-q`} value={value} onValueChange={onChange}>
         {options.map((o, i) => (

@@ -88,7 +88,7 @@ export function InviteLinkCard({ sessionId }: { sessionId: string }) {
   }, [sessionId]);
   return (
     <div className={card}>
-      <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Invitation link</p>
+      <p className="text-small font-bold ui-label">Invitation link</p>
       {url === undefined ? (
         <p className="text-label text-muted">Loading…</p>
       ) : url ? (
@@ -148,7 +148,7 @@ export function Analyzing({ name, failed, sessionId }: { name: string; failed: b
       <MomentPage />
       <PairBanner />
       {!failed && <ThemeMoment name="calculating" className="self-start" />}
-      <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">You &amp; {name}</p>
+      <p className="text-small font-bold ui-label">You &amp; {name}</p>
       <h1 className="font-display text-h1 font-normal">{a.title}</h1>
       {failed ? (
         <>

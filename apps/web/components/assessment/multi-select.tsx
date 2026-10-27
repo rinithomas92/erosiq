@@ -34,7 +34,7 @@ export function MultiSelect({
   return (
     <fieldset className="flex flex-col gap-4">
       <legend className="flex flex-col gap-2">
-        <span id={`${id}-q`} className="font-display text-question font-normal tracking-[-0.01em] text-fg">
+        <span id={`${id}-q`} className="font-display text-question heading-weight tracking-[-0.01em] text-fg">
           {question}
         </span>
         <span className="text-label text-muted">{hint}</span>

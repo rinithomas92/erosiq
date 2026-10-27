@@ -20,7 +20,7 @@ function Chapter({ n, title, glance, children }: { n: number; title: string; gla
   return (
     <section id={`chapter-${n}`} aria-labelledby={`chapter-${n}-title`} data-chapter={n} className="scroll-mt-24 border-t border-line pt-10 first:border-t-0 first:pt-0">
       <div className="flex max-w-[70ch] flex-col gap-3">
-        <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">{t('NAV.PROGRESS', { n, total: 9 })}</p>
+        <p className="text-small font-bold ui-label">{t('NAV.PROGRESS', { n, total: 9 })}</p>
         <h2 id={`chapter-${n}-title`} className="font-display text-h2 font-normal break-words">
           {title}
         </h2>
@@ -219,7 +219,7 @@ export function CoupleReport({ p, sessionId, date, openFolds }: { p: CouplePaylo
               return (
                 <article key={`${s.area}-${s.facet}-${s.kind}-${s.who ?? ''}`} className="flex flex-col gap-3 rounded-panel border border-line bg-surface p-5">
                   <AreaScene area={s.area} state="IN_SYNC" />
-                  <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">{areaName(s.area)}</p>
+                  <p className="text-small font-bold ui-label">{areaName(s.area)}</p>
                   <p className="text-base font-semibold break-words">{s.kind === 'shared' ? t('STRENGTH.TITLE', { facet: facetName(s.facet).toLowerCase() }) : t('STRENGTH.BRING', { x: who, facet: facetName(s.facet).toLowerCase() })}</p>
                   {s.kind === 'shared' && (
                     <span className="inline-flex items-center gap-2 text-label font-semibold">
@@ -248,7 +248,7 @@ export function CoupleReport({ p, sessionId, date, openFolds }: { p: CouplePaylo
               return (
                 <article key={`${d.area}-${d.facet}`} className="flex flex-col gap-3 rounded-panel border border-line bg-surface p-5">
                   <AreaScene area={d.area} state={state === 'CLOSE' ? 'CLOSE' : state === 'DIFFERENT' ? 'DIFFERENT' : 'FAR'} />
-                  <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">{areaName(d.area)}</p>
+                  <p className="text-small font-bold ui-label">{areaName(d.area)}</p>
                   <p className="text-base font-semibold break-words">{t(`DIFF.${state}.TITLE`, { facet: facetName(d.facet) })}</p>
                   <p className="text-base text-fg">{t(`FIT.${state}.SHARED`, { a: A, b: B })}</p>
                   <FitDots state={state} facet={facetName(d.facet)} />
@@ -358,7 +358,7 @@ function AreaDeepDive({ a, names, openFolds }: { a: CoupleArea; names: { A: stri
   return (
     <article id={`area-${a.area}`} className="flex flex-col gap-5 rounded-card border border-line bg-surface p-5 sm:p-7" aria-labelledby={`area-${a.area}-title`}>
       <header className="flex flex-col gap-1">
-        <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">#{a.order}</p>
+        <p className="text-small font-bold ui-label">#{a.order}</p>
         <h3 id={`area-${a.area}-title`} className="font-display text-h3 font-normal break-words">
           {name}
         </h3>

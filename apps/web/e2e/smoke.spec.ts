@@ -1,13 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { THEME_IDS_E2E, themeState } from './helpers';
 
 // Landing + /design: render, no horizontal scroll at phone width, no colour-only or contrast failures,
 // and the brand rules that are checkable in the DOM.
 const PAGES = ['/', '/design'] as const;
 
-for (const scheme of ['light', 'dark'] as const) {
+for (const scheme of THEME_IDS_E2E) {
   test.describe(`${scheme} theme`, () => {
-    test.use({ colorScheme: scheme });
+    test.use({ storageState: themeState(scheme) });
 
     for (const path of PAGES) {
       test(`${path} renders with no axe violations`, async ({ page }) => {
@@ -46,7 +47,7 @@ test('landing shows bands, never a percentage, and the "doesn\'t predict" trust 
 });
 
 test('header uses the horizontal logo at 40px and swaps files with the theme', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.context().addCookies(themeState('moonlit').cookies);
   await page.goto('/');
   const visible = page.locator('header img:visible').first();
   await expect(visible).toHaveAttribute('src', /erosiq-logo-horizontal-dark\.svg/);
@@ -55,7 +56,7 @@ test('header uses the horizontal logo at 40px and swaps files with the theme', a
 
 test('answer option shows all three selected cues', async ({ page }) => {
   await page.goto('/design');
-  const selected = page.locator('.theme-light [role="radio"][data-state="checked"]').first();
+  const selected = page.locator('[data-theme="sweetheart"] [role="radio"][data-state="checked"]').first();
   await expect(selected.locator('svg')).toBeVisible(); // check icon
   const style = await selected.evaluate((el) => {
     const s = getComputedStyle(el);
@@ -68,7 +69,7 @@ test('number keys select answers on desktop', async ({ page, isMobile }) => {
   test.skip(isMobile, 'keyboard shortcut is a desktop affordance');
   await page.goto('/design');
   await page.keyboard.press('2');
-  const radio = page.locator('.theme-light [role="radiogroup"]').first().locator('[role="radio"]').nth(1);
+  const radio = page.locator('[data-theme="sweetheart"] [role="radiogroup"]').first().locator('[role="radio"]').nth(1);
   await expect(radio).toHaveAttribute('data-state', 'checked');
 });
 
@@ -79,7 +80,7 @@ async function settle(page: Page) {
 
 test('end-anchored scale names its points "n of N" and shows the three selected cues (D-004)', async ({ page }) => {
   await page.goto('/design');
-  const panel = page.locator('.theme-light');
+  const panel = page.locator('[data-theme="sweetheart"]');
   await expect(panel.getByRole('radio', { name: '1 of 5, Very gentle' })).toBeVisible();
   await expect(panel.getByRole('radio', { name: '3 of 5', exact: true })).toBeVisible();
   await expect(panel.getByRole('radio', { name: '5 of 5, Very direct' })).toBeVisible();

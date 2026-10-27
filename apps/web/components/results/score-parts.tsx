@@ -77,5 +77,5 @@ export function Pill({ children, tone = 'plain' }: { children: ReactNode; tone?:
 }
 
 export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">{children}</p>;
+  return <p className="text-small font-bold ui-label">{children}</p>;
 }

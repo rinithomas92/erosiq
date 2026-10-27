@@ -21,7 +21,7 @@ export default async function AssessmentCompletePage() {
       <span aria-hidden className="grid size-[72px] place-items-center rounded-full bg-action text-on-action">
         <Check className="size-8" strokeWidth={2.4} />
       </span>
-      <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">All 8 parts complete</p>
+      <p className="text-small font-bold ui-label">All 8 parts complete</p>
       <h1 className="font-display text-h1 font-normal sm:text-[46px]">Your compatibility profile is ready</h1>
       <p className="text-lead text-muted">
         It’s saved to your account{s.current ? ` as version ${s.current.versionNo}` : ''} and reused for every connection. You can review or update it anytime —

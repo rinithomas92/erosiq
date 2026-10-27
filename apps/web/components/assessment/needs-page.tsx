@@ -41,7 +41,7 @@ export function NeedsPage({ customQuestions }: { customQuestions: Parameters<typ
   return (
     <AssessmentFrame part="needs" wide>
       <div className="flex flex-col gap-2">
-        <p className="hidden text-small font-bold tracking-[0.08em] text-muted uppercase lg:block">Part 7 of 8</p>
+        <p className="hidden text-small font-bold ui-label lg:block">Part 7 of 8</p>
         <h1 className="font-display text-h1 font-normal">What you want — and what you won’t accept</h1>
         <p className="text-muted">
           Wants shape your results. Non-negotiables are checked separately and are never averaged away by high scores elsewhere. Only you see these answers; the

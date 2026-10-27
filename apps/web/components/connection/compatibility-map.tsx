@@ -32,7 +32,7 @@ export function CompatibilityMap({ map, partnerName, sessionId }: { map: MapView
     <div className="flex flex-col gap-7">
       <div className="flex flex-wrap items-stretch gap-7">
         <section aria-labelledby="overall" className="flex min-w-0 flex-[999_1_520px] flex-col gap-3.5 rounded-card border border-line bg-surface p-6 sm:p-7">
-          <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">You &amp; {partnerName} · Compatibility Map</p>
+          <p className="text-small font-bold ui-label">You &amp; {partnerName} · Compatibility Map</p>
           <h1 id="overall" className="font-display text-h2 font-normal">
             Overall compatibility
           </h1>

@@ -1,8 +1,9 @@
 // Couple report on the ten fixtures (dev preview route /design/report/:n): accessibility (axe, serious and
 // critical), no console errors or hydration warnings, no horizontal page scroll, tabs and chapter navigation,
-// in light and dark. Run against the built app (default) or any running server with E2E_BASE_URL.
+// in Sweetheart and Moonlit. Run against the built app (default) or any running server with E2E_BASE_URL.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { THEME_IDS_E2E, themeState } from './helpers';
 
 const FIXTURES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -21,9 +22,9 @@ async function serious(page: Page) {
   return r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`);
 }
 
-for (const scheme of ['light', 'dark'] as const) {
+for (const scheme of THEME_IDS_E2E) {
   test.describe(scheme, () => {
-    test.use({ colorScheme: scheme });
+    test.use({ storageState: themeState(scheme) });
     for (const id of FIXTURES) {
       test(`fixture ${id}: no serious accessibility issues, no console errors, no sideways scroll`, async ({ page }) => {
         const errors = await open(page, id);
@@ -58,9 +59,9 @@ test('tabs, chapter links and the remembered chapter work, and nothing breaks wi
 
 // The payment screens (dev previews with made-up bills): accessibility, no console errors, no sideways scroll.
 const PAY = ['choose', 'waiting', 'waiting-cooldown', 'half-needed', 'confirming', 'failed', 'building', 'gift', 'ready', 'card-choose', 'card-waiting', 'card-half-needed', 'card-paid'];
-for (const scheme of ['light', 'dark'] as const) {
+for (const scheme of THEME_IDS_E2E) {
   test.describe(`payment screens, ${scheme}`, () => {
-    test.use({ colorScheme: scheme });
+    test.use({ storageState: themeState(scheme) });
     for (const state of PAY) {
       test(`${state}: no serious accessibility issues, no console errors, no sideways scroll`, async ({ page }) => {
         const errors: string[] = [];

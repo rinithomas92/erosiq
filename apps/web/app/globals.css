@@ -19,6 +19,7 @@
   --label-tracking: 0.06em;
   --heading-weight: 600;
   --progress-style: icons;
+  --primary-fill: var(--primary);
 }
 
 @theme {
@@ -164,6 +165,10 @@
     color: var(--label);
     text-transform: var(--label-transform);
     letter-spacing: var(--label-tracking);
+  }
+  /* The primary button fill: solid primary, or Velvet Rose's gold foil. */
+  .bg-foil {
+    background: var(--primary-fill);
   }
   .heading-weight {
     font-weight: var(--heading-weight);
