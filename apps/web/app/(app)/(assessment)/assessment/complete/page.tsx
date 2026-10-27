@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Check, Info } from 'lucide-react';
 import { InviteEntry } from '@/components/connection/invite-entry';
+import { MomentPage, PairBanner } from '@/components/theme/theme-slots';
 import { Button } from '@/components/ui/button';
 import { requireProfile } from '@/server/auth/session';
 import { getEditorState } from '@/server/loaders/assessment';
@@ -15,7 +16,9 @@ export default async function AssessmentCompletePage() {
   if (s.status !== 'COMPLETED') redirect('/assessment');
   return (
     <main id="main" className="mx-auto flex max-w-[720px] flex-col items-start gap-5 px-4 py-14 sm:px-8 sm:py-20">
-      <span aria-hidden className="grid size-[72px] place-items-center rounded-full bg-mark text-page dark:bg-fg">
+      <MomentPage />
+      <PairBanner className="w-full" />
+      <span aria-hidden className="grid size-[72px] place-items-center rounded-full bg-action text-on-action">
         <Check className="size-8" strokeWidth={2.4} />
       </span>
       <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">All 8 parts complete</p>
@@ -24,7 +27,7 @@ export default async function AssessmentCompletePage() {
         It’s saved to your account{s.current ? ` as version ${s.current.versionNo}` : ''} and reused for every connection. You can review or update it anytime —
         past results won’t change.
       </p>
-      <div className="flex w-full gap-3 rounded-panel bg-insight px-5 py-4 text-on-insight">
+      <div className="flex w-full gap-3 rounded-panel border border-line bg-tint px-5 py-4 text-fg">
         <Info aria-hidden className="mt-0.5 size-5 shrink-0" strokeWidth={1.8} />
         <span>Results need two people. Invite someone you know to see your shared Compatibility Map.</span>
       </div>

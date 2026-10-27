@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { AssessmentHeader } from '@/components/assessment/assessment-shell';
+import { PageFrame } from '@/components/shell/page-frame';
 import { EditorProvider } from '@/components/assessment/editor-provider';
 import { getEditorState } from '@/server/loaders/assessment';
 
@@ -11,14 +12,14 @@ export default async function AssessmentLayout({ children }: { children: ReactNo
     return (
       <>
         <AssessmentHeader exitLabel="Home" />
-        {children}
+        <PageFrame>{children}</PageFrame>
       </>
     );
   }
   return (
     <EditorProvider key={s.draft.id} versionId={s.draft.id} initial={s.answers} intention={s.intention} branches={s.branches}>
       <AssessmentHeader />
-      {children}
+      <PageFrame>{children}</PageFrame>
     </EditorProvider>
   );
 }

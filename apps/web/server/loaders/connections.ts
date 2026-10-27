@@ -120,7 +120,8 @@ export interface ConnectionDetail extends ConnectionView {
   } | null;
 }
 
-export async function getConnection(id: string): Promise<ConnectionDetail | null> {
+// Cached per request: the page, the report access check and the bill loaders all ask for the same connection.
+export const getConnection = cache(async (id: string): Promise<ConnectionDetail | null> => {
   const { user } = await requireProfile();
   const [row] = await listOwnConnections(user.id, id);
   if (!row) return null;
@@ -171,7 +172,7 @@ export async function getConnection(id: string): Promise<ConnectionDetail | null
     };
   }
   return { ...base, map, free, unlocked, part };
-}
+});
 
 /** A signed view URL for one's own photo (pages can't import server/files directly). */
 export const photoUrlFor = (key: string | null) => viewUrl(key);

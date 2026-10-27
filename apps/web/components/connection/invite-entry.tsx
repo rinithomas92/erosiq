@@ -8,7 +8,7 @@ import { createInvite, requestConnection } from '@/server/actions/sessions';
 import { ErosIdChip } from './eros-id-chip';
 import { CloseButton, InviteLinkPanel, OVERLAY, SHEET, WHO_SEES } from './invite-dialog';
 
-const field = 'min-h-12 w-full rounded-control border border-ctl bg-page px-4 py-2.5 text-base text-ink';
+const field = 'min-h-12 w-full rounded-control border border-ctl bg-page px-4 py-2.5 text-base text-fg';
 
 /**
  * 18 · Invite dialog (wireframe 18): create + share in one dialog. A private single-use link for anyone,

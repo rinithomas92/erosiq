@@ -8,6 +8,7 @@ import { Analyzing, CancelConnection, InviteLinkCard, RequestCard, Timeline, You
 import { Avatar } from '@/components/profile/avatar';
 import { requireProfile } from '@/server/auth/session';
 import { BillCard } from '@/components/connection/bill-card';
+import { MomentPage, PairBanner, ThemeMoment } from '@/components/theme/theme-slots';
 import { getConnection, photoUrlFor, type ConnectionDetail } from '@/server/loaders/connections';
 import { billFor } from '@/server/loaders/payments';
 
@@ -72,6 +73,8 @@ export default async function ConnectionPage({ params }: Props) {
 
       {(c.status === 'invite-sent' || c.status === 'invite-expired' || c.status === 'request-sent') && (
         <div className="flex flex-wrap items-start gap-7">
+          <MomentPage />
+          <PairBanner className="w-full" />
           <section className="flex min-w-0 flex-[999_1_520px] flex-col gap-3 rounded-card border border-line bg-surface p-6 sm:p-7" aria-labelledby="h">
             <h2 id="h" className="font-display text-h2 font-normal">
               {c.status === 'invite-expired' ? 'This invitation has expired' : c.status === 'request-sent' ? 'Waiting for an answer' : `Waiting for ${name} to join`}
@@ -83,6 +86,7 @@ export default async function ConnectionPage({ params }: Props) {
                   ? 'If that ID belongs to someone on ErosIQ, they’ll see your request on their home page. You can start your own part meanwhile.'
                   : 'They haven’t opened your invitation yet. You can share the link again or cancel. Meanwhile, your own assessment is ready to go.'}
             </p>
+            <ThemeMoment name="waiting" className="items-start" />
             <Timeline steps={steps(c, name)} />
           </section>
           <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">

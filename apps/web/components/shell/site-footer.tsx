@@ -13,7 +13,7 @@ const LINKS = [
 /** The one footer on every page (D-092). */
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-line">
+    <footer className="mt-auto border-t border-line bg-surface">
       <div className="mx-auto flex max-w-app flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <Logo height={32} />
         <nav aria-label="Footer" className="flex flex-wrap gap-x-1 gap-y-1 text-label font-semibold">

@@ -9,12 +9,14 @@ export interface CurrentUser {
   id: string;
   email: string;
   name: string;
+  /** The theme saved on the account (themes/index.ts), or null before they pick one. */
+  theme: string | null;
 }
 
 /** The signed-in user for this request, or null. Cached per request. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const s = await getAuth().api.getSession({ headers: await headers() });
-  return s ? { id: s.user.id, email: s.user.email, name: s.user.name } : null;
+  return s ? { id: s.user.id, email: s.user.email, name: s.user.name, theme: s.user.theme ?? null } : null;
 });
 
 /** Pages that need a signed-in user. */
@@ -24,10 +26,16 @@ export async function requireUser(): Promise<CurrentUser> {
   return u;
 }
 
+/**
+ * The profile read once per request: the header, the layout and every loader share one query (docs/perf).
+ * Reads for rendering only; actions that change the profile call getOwnProfile directly.
+ */
+export const profileOf = cache((userId: string) => getOwnProfile(userId));
+
 /** Pages that need a finished profile (18+ checked, ErosIQ ID issued). */
 export async function requireProfile(): Promise<{ user: CurrentUser; profile: OwnProfile }> {
   const user = await requireUser();
-  const profile = await getOwnProfile(user.id);
+  const profile = await profileOf(user.id);
   if (!profile) redirect('/welcome/profile');
   return { user, profile };
 }
@@ -35,5 +43,5 @@ export async function requireProfile(): Promise<{ user: CurrentUser; profile: Ow
 /** The signed-in user's own profile (or null before onboarding), for server-rendered pages. */
 export const getMyProfile = cache(async (): Promise<{ user: CurrentUser; profile: OwnProfile | null }> => {
   const user = await requireUser();
-  return { user, profile: await getOwnProfile(user.id) };
+  return { user, profile: await profileOf(user.id) };
 });

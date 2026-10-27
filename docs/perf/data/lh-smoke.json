@@ -1,0 +1,39 @@
+{
+  "base": "http://localhost:3100",
+  "runs": 1,
+  "at": "2026-10-26T20:32:42.726Z",
+  "rows": [
+    {
+      "route": "/",
+      "name": "Landing",
+      "runs": 1,
+      "score": 79,
+      "ttfb": 99,
+      "fcp": 971,
+      "lcp": 4871,
+      "cls": 0,
+      "tbt": 200,
+      "si": 1198,
+      "scriptKB": 213,
+      "totalKB": 758,
+      "requests": 26,
+      "lcpElement": ""
+    },
+    {
+      "route": "/home",
+      "name": "Home / connections",
+      "runs": 1,
+      "score": 79,
+      "ttfb": 432,
+      "fcp": 830,
+      "lcp": 5405,
+      "cls": 0,
+      "tbt": 95,
+      "si": 1530,
+      "scriptKB": 214,
+      "totalKB": 764,
+      "requests": 31,
+      "lcpElement": ""
+    }
+  ]
+}

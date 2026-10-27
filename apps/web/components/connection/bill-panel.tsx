@@ -7,9 +7,10 @@ import { CircleAlert } from 'lucide-react';
 import { t } from '@erosiq/content';
 import { Button } from '@/components/ui/button';
 import { SplitPill } from '@/components/connection/split-pill';
-import { BuildingFlower } from '@/components/connection/building-flower';
+import { MomentPage, ThemeMoment } from '@/components/theme/theme-slots';
 import { fmtRupees } from '@/lib/report/fmt';
 import { createPaymentOrder, getBillStatus, getHalfBack, nudgePartner, payWithTestMode } from '@/server/actions/payments';
+import { visibleInterval } from '@/lib/visible-interval';
 import type { BillView } from '@/server/loaders/payments';
 
 // 22 · Choose how to pay, and every state of the session bill (docs/plans/couple-report-v2.md, Phase 4). The
@@ -70,13 +71,12 @@ export function BillPanel({ sessionId, meName, partnerName, initial, startConfir
     const slow = bill.state === 'I_PAID_HALF' && phase === 'idle';
     if (!fast && !slow) return;
     ticks.current = 0;
-    const id = setInterval(async () => {
+    return visibleInterval(async () => {
       ticks.current++;
       const b = await refresh();
       if (phase === 'confirming' && b && arrived(paying.current.share, b.state, paying.current.was)) setPhase('idle');
       if (phase === 'confirming' && ticks.current > 60) setPhase('slow'); // about two minutes
     }, fast ? 2000 : 15000);
-    return () => clearInterval(id);
   }, [phase, building, bill.state, refresh]);
 
   function begin(share: 'HALF' | 'FULL' | 'REST') {
@@ -155,7 +155,12 @@ export function BillPanel({ sessionId, meName, partnerName, initial, startConfir
     const headline = bill.coveredBy === 'partner' ? t('BUILDING.GIFT', { x: partnerName }) : t('BUILDING.BOTH');
     return (
       <section aria-live="polite" className={shell}>
-        {!ready && <BuildingFlower />}
+        {!ready && (
+          <>
+            <MomentPage />
+            <ThemeMoment name="calculating" />
+          </>
+        )}
         <h1 className="font-display text-h1 font-normal">{ready ? t('PAY.READ') : t('BUILDING.TITLE')}</h1>
         <p className="text-muted">{ready ? headline : `${headline} ${t('BUILDING.WAIT')}`}</p>
         <div className="flex flex-wrap gap-3">
@@ -245,11 +250,11 @@ export function BillPanel({ sessionId, meName, partnerName, initial, startConfir
       </h1>
       {phase === 'failed' && <FailedNote />}
       <div className="grid gap-4 sm:grid-cols-2">
-        <button type="button" onClick={() => begin('HALF')} disabled={pending} className="flex min-h-40 flex-col items-start gap-2 rounded-card border-2 border-mark bg-surface p-6 text-left transition-colors hover:bg-tint disabled:opacity-60">
+        <button type="button" onClick={() => begin('HALF')} disabled={pending} className="flex min-h-40 flex-col items-start gap-2 rounded-card border-2 border-action bg-surface p-6 text-left transition-colors hover:bg-tint disabled:opacity-60">
           <span className="font-display text-title font-medium">{t('PAY.CHOOSE.SPLIT.TITLE')}</span>
           <span className="text-base text-fg">{t('PAY.CHOOSE.SPLIT.BODY', { half: fmtRupees(half), partner: partnerName })}</span>
         </button>
-        <button type="button" onClick={() => begin('FULL')} disabled={pending} className="flex min-h-40 flex-col items-start gap-2 rounded-card border-2 border-mark bg-surface p-6 text-left transition-colors hover:bg-tint disabled:opacity-60">
+        <button type="button" onClick={() => begin('FULL')} disabled={pending} className="flex min-h-40 flex-col items-start gap-2 rounded-card border-2 border-action bg-surface p-6 text-left transition-colors hover:bg-tint disabled:opacity-60">
           <span className="font-display text-title font-medium">{t('PAY.CHOOSE.COVER.TITLE')}</span>
           <span className="text-base text-fg">{t('PAY.CHOOSE.COVER.BODY', { price: fmtRupees(cover) })}</span>
         </button>
@@ -261,7 +266,7 @@ export function BillPanel({ sessionId, meName, partnerName, initial, startConfir
 
 function FailedNote() {
   return (
-    <div role="alert" className="flex max-w-[60ch] gap-2 rounded-panel border-2 border-mark bg-tint p-4 text-base">
+    <div role="alert" className="flex max-w-[60ch] gap-2 rounded-panel border-2 border-action bg-tint p-4 text-base">
       <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
       <div>
         <p className="font-semibold">{t('PAY.FAILED.TITLE')}</p>

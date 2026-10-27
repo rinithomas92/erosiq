@@ -41,9 +41,9 @@ export function ScoreGauge({ s, className }: { s: PublicScore | null; className?
   return (
     <div aria-hidden className={cn('relative h-8 w-full', className)}>
       <div className="absolute inset-x-0 top-3 h-2 rounded-full bg-tint" />
-      <div className="absolute top-3 h-2 rounded-full bg-blush" style={{ left: `${s.lo}%`, width: `${Math.max(1, s.hi - s.lo)}%` }} />
+      <div className="absolute top-3 h-2 rounded-full bg-tint" style={{ left: `${s.lo}%`, width: `${Math.max(1, s.hi - s.lo)}%` }} />
       <div className="absolute top-1 h-6 w-px bg-ctl" style={{ left: '50%' }} />
-      <div className="absolute top-1.5 size-5 -translate-x-1/2 rounded-full border-[3px] border-page bg-mark" style={{ left: `${s.score}%` }} />
+      <div className="absolute top-1.5 size-5 -translate-x-1/2 rounded-full border-[3px] border-page bg-action" style={{ left: `${s.score}%` }} />
       <span className="absolute -bottom-4 -translate-x-1/2 text-small font-semibold text-muted" style={{ left: '50%' }}>
         50
       </span>
@@ -59,7 +59,7 @@ export function FitDots({ state, label }: { state: string; label: string }) {
       {n !== undefined && (
         <span aria-hidden className="inline-flex gap-0.5">
           {[0, 1, 2, 3].map((i) => (
-            <span key={i} className={cn('size-2 rounded-full', i < n ? 'bg-mark' : 'border border-ctl')} />
+            <span key={i} className={cn('size-2 rounded-full', i < n ? 'bg-action' : 'border border-ctl')} />
           ))}
         </span>
       )}

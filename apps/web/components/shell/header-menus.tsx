@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, LogOut, Menu, UserRound, Users, X } from 'lucide-react';
-import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 
 export interface NavLink {
@@ -36,6 +35,8 @@ function useDisclosure() {
 }
 
 async function signOut() {
+  // Loaded on click, so the auth client is not part of every page's first load (docs/perf).
+  const { authClient } = await import('@/lib/auth-client');
   await authClient.signOut().catch(() => undefined);
   // A full load, so no page cached by the client router still shows the signed-in view.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- see above
@@ -75,7 +76,7 @@ export function AccountMenu({ initial, name }: { initial: string; name: string }
         onClick={() => setOpen((o) => !o)}
         className="flex min-h-11 items-center gap-1.5 rounded-full py-1 pr-2.5 pl-1 hover:bg-tint"
       >
-        <span className="grid size-9 place-items-center rounded-full bg-blush font-bold text-fg">{initial}</span>
+        <span className="grid size-9 place-items-center rounded-full bg-tint font-bold text-fg">{initial}</span>
         <span className="sr-only">Account menu for {name}</span>
         <ChevronDown aria-hidden className="size-4" />
       </button>

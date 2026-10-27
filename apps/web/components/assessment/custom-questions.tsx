@@ -9,7 +9,7 @@ import { archiveCustomQuestion, saveCustomQuestion } from '@/server/actions/cust
 import type { CustomQuestionDraft, CustomQuestionView, ImportanceCode } from '@/server/assessment/custom';
 import { Segmented } from './segmented';
 
-const field = 'min-h-12 w-full rounded-control border border-ctl bg-surface px-4 py-2.5 text-base text-ink';
+const field = 'min-h-12 w-full rounded-control border border-ctl bg-surface px-4 py-2.5 text-base text-fg';
 const POINTS = ['1', '2', '3', '4', '5'].map((c) => ({ code: c, label: c }));
 
 function summary(q: CustomQuestionView): string {
@@ -218,7 +218,7 @@ function QuestionForm({ initial, onDone, onCancel }: { initial: CustomQuestionVi
             <Segmented label="Importance" options={CUSTOM_IMPORTANCE} value={importance} onChange={(c) => setImportance(c as ImportanceCode)} />
           </div>
           <label className="flex items-start gap-3">
-            <input type="checkbox" checked={isLimit} onChange={(e) => setIsLimit(e.target.checked)} className="mt-1 size-5 accent-[var(--sel-border)]" />
+            <input type="checkbox" checked={isLimit} onChange={(e) => setIsLimit(e.target.checked)} className="mt-1 size-5 accent-[var(--selected-border)]" />
             <span>
               <span className="font-semibold">This is a limit for me</span>
               <span className="block text-small text-muted">If the answer doesn’t work for you, your results note it as something to talk about.</span>

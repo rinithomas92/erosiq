@@ -1,0 +1,17 @@
+[data-theme='velvet-rose'] {
+  color-scheme: dark;
+  --logo-light: none; --logo-dark: block; /* dark logo on dark themes */
+  --background: #0b0708; --surface: #120b0d; --tint: #1e1215;
+  --text: #f4ece4; --muted: #bfaea8; --divider: #3a2a2d;
+  --control-border: #7a6468;
+  --primary: #d4af6a; --on-primary: #140c0e; /* gold; the button uses a gold-foil gradient */
+  --selected-fill: #3a0c16; --selected-text: #f8eee8; --selected-border: #d4af6a;
+  --accent: #a3142a; /* silk red, decoration only, never text */
+  --label: #cdae72; /* gold capitals */
+  --premium: #e8a0ae; --error: #f0a58f;
+  --card-alpha: 0.9;
+  /* shape tokens: only this theme overrides the defaults */
+  --radius-card: 4px; --radius-panel: 4px; --radius-control: 3px; --radius-button: 2px;
+  --label-transform: uppercase; --label-tracking: 0.22em;
+  --heading-weight: 400; --progress-style: line;
+}

@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { requireProfile } from '@/server/auth/session';
 import { mockOrderFor, paymentsMode } from '@/server/domain/payments';
 
@@ -15,7 +16,8 @@ export async function checkoutPage(orderId: string | undefined): Promise<Checkou
 export type { BillView } from '@/server/domain/bills';
 import { billView } from '@/server/domain/bills';
 
-export async function billFor(sessionId: string) {
+// Read once per request (page, access check and panels share it). Never kept across requests: the bill is always read fresh.
+export const billFor = cache(async (sessionId: string) => {
   const { user } = await requireProfile();
   return billView(user.id, sessionId);
-}
+});

@@ -1,0 +1,12 @@
+[data-theme='rainy-cafe'] {
+  color-scheme: light;
+  --logo-light: block; --logo-dark: none; /* light logo on light themes */
+  --background: #f3e4d4; --surface: #fffbf6; --tint: #f3e6d8;
+  --text: #3e2a20; --muted: #6e5546; --divider: #e8d7c6;
+  --control-border: #9e7f6a;
+  --primary: #8a4b2e; --on-primary: #fffbf6;
+  --selected-fill: #f2c79b; --selected-text: #3e2a20; --selected-border: #8a4b2e;
+  --accent: #e07a6b; /* decoration only, never text */
+  --premium: #963f55; --error: #a12c3a;
+  --card-alpha: 0.88;
+}

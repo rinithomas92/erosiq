@@ -9,7 +9,9 @@ import { DeleteAccount, ReminderToggle, ResearchToggle } from '@/components/sett
 import { settingsData } from '@/server/loaders/account';
 import { photoUrlFor, photosOn } from '@/server/loaders/connections';
 import { PhotoPicker } from '@/components/settings/photo-picker';
-import { ThemeSwitch } from '@/components/theme/theme-switch';
+import { cookies } from 'next/headers';
+import { AppearanceSettings } from '@/components/theme/appearance-settings';
+import { DECOR_KEY, THEME_KEY, pickDecor, pickTheme } from '@/themes';
 import { requireProfile } from '@/server/auth/session';
 
 export const metadata: Metadata = { title: 'Settings' };
@@ -46,7 +48,9 @@ const edit = (
 // 26 · Settings & privacy  /settings (Branding wireframe 26).
 // DPDP duties (architecture): download my data, delete account, research-use opt-in.
 export default async function SettingsPage() {
-  const [{ user, profile }, { research, reminders }] = await Promise.all([requireProfile(), settingsData()]);
+  const [{ user, profile }, { research, reminders }, jar] = await Promise.all([requireProfile(), settingsData(), cookies()]);
+  const theme = pickTheme(user.theme, jar.get(THEME_KEY)?.value);
+  const decor = pickDecor(jar.get(DECOR_KEY)?.value);
   const intention = INTENTION_OPTIONS.find((o) => o.code === profile.relationshipIntention)?.label;
   return (
     <div className="mx-auto flex max-w-[760px] flex-col gap-8">
@@ -98,9 +102,7 @@ export default async function SettingsPage() {
       </Section>
 
       <Section id="appearance" title="Appearance">
-        <div className="py-5">
-          <ThemeSwitch />
-        </div>
+        <AppearanceSettings theme={theme} decor={decor} />
         <Row title="Text size" detail="Uses your browser zoom; layouts reflow up to 200%." />
       </Section>
 

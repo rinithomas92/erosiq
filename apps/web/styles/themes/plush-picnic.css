@@ -1,0 +1,12 @@
+[data-theme='plush-picnic'] {
+  color-scheme: light;
+  --logo-light: block; --logo-dark: none; /* light logo on light themes */
+  --background: #ddf0f8; --surface: #fffdf8; --tint: #f7ecdd;
+  --text: #4a3326; --muted: #6e5546; --divider: #ead9c4;
+  --control-border: #9c8068;
+  --primary: #6b4423; --on-primary: #fffdf8;
+  --selected-fill: #f2c7a0; --selected-text: #3a2618; --selected-border: #6b4423;
+  --accent: #e2587a; /* decoration only, never text */
+  --premium: #963f55; --error: #a12c3a;
+  --card-alpha: 0.88;
+}

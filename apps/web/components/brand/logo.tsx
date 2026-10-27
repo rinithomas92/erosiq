@@ -2,8 +2,8 @@ import Image from 'next/image';
 import { cn } from '@/lib/utils';
 
 // Approved logo files (Branding Specifics p.4 "Files"), copied unmodified into public/brand/.
-// The light and dark files swap through CSS, so there is no flash on first paint and a forced-light
-// scope (reports) always gets the light file. Never recolour, stretch or add effects.
+// The light and dark files swap through CSS (--logo-light / --logo-dark, set by each theme), so there is no flash
+// on first paint and a Sweetheart scope (reports) always gets the light file. Never recolour, stretch or add effects.
 const FILES = {
   horizontal: { light: '/brand/erosiq-logo-horizontal-light.svg', dark: '/brand/erosiq-logo-horizontal-dark.svg', ratio: 1153.45 / 343.27 },
   stacked: { light: '/brand/erosiq-logo-light.svg', dark: '/brand/erosiq-logo-dark.svg', ratio: 810.54 / 780.58 },
@@ -29,8 +29,8 @@ export function Logo({
   const h = Math.round(width / f.ratio);
   return (
     <span className={cn('inline-flex shrink-0', className)}>
-      <Image src={f.light} alt="ErosIQ" width={width} height={h} priority={priority} unoptimized className="block dark:hidden" />
-      <Image src={f.dark} alt="ErosIQ" width={width} height={h} priority={priority} unoptimized className="hidden dark:block" />
+      <Image src={f.light} alt="ErosIQ" width={width} height={h} priority={priority} unoptimized className="logo-light" />
+      <Image src={f.dark} alt="ErosIQ" width={width} height={h} priority={priority} unoptimized className="logo-dark" />
     </span>
   );
 }

@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 import { ITEMS_BY_ID } from '@erosiq/content/item-bank';
 import { t } from '@erosiq/content';
-import { BuildingFlower } from '@/components/connection/building-flower';
+import { MomentPage, ThemeMoment } from '@/components/theme/theme-slots';
 import { RefreshSoon } from '@/components/connection/refresh-soon';
 import { ReportView } from '@/components/report/report-view';
 import { coupleReportAccess, loadCoupleReport, loadPrivateReport } from '@/server/loaders/couple-report';
@@ -29,7 +29,8 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
     const who = c.name ?? 'Your partner';
     return (
       <div className="flex max-w-[640px] flex-col items-start gap-4" aria-live="polite">
-        <BuildingFlower />
+        <MomentPage />
+        <ThemeMoment name="calculating" />
         <h1 className="font-display text-h1 font-normal">{t('BUILDING.TITLE')}</h1>
         <p className="text-muted">
           {bill?.coveredBy === 'partner' ? t('BUILDING.GIFT', { x: who }) : t('BUILDING.BOTH')} {t('BUILDING.WAIT')}

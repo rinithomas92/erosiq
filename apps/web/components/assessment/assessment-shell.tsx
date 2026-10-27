@@ -53,7 +53,7 @@ export function ProgressRail({ current }: { current: PartSlug }) {
                   aria-hidden
                   className={cn(
                     'grid size-[26px] shrink-0 place-items-center rounded-full border-[1.5px] border-current text-small font-bold',
-                    done && 'border-mark bg-mark text-page',
+                    done && 'border-action bg-action text-on-action',
                   )}
                 >
                   {done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}

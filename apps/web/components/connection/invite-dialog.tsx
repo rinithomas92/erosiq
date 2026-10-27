@@ -5,6 +5,7 @@ import { Check, Copy, MessageCircle, QrCode, Share2, X } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useState, type ReactNode } from 'react';
 import { INVITE_EXPIRY_DAYS } from '@erosiq/content';
+import { ThemeMoment } from '@/components/theme/theme-slots';
 import { Button } from '@/components/ui/button';
 
 // Invite dialog pieces (Branding: "Invite dialog", wireframe 18): WhatsApp-first via the native share
@@ -42,6 +43,7 @@ export function InviteLinkPanel({ inviteUrl }: { inviteUrl: string }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <ThemeMoment name="invite-sent" className="self-center" />
       <div className="flex items-center gap-2 rounded-control border border-ctl bg-page py-1 pr-1 pl-4">
         <span className="min-w-0 flex-1 truncate font-mono text-label" title={inviteUrl}>
           {inviteUrl}
@@ -74,7 +76,7 @@ export function InviteLinkPanel({ inviteUrl }: { inviteUrl: string }) {
           {showQr ? 'Hide QR code' : 'Show a QR code instead'}
         </Button>
         {showQr && (
-          <div className="theme-light animate-fade-in rounded-panel border border-line bg-surface p-4">
+          <div data-theme="sweetheart" className="card-solid animate-fade-in rounded-panel border border-line bg-surface p-4">
             <QRCodeSVG value={inviteUrl} size={176} bgColor="#FFFDFB" fgColor="#48283F" level="M" title="Invite link QR code" />
           </div>
         )}
@@ -110,7 +112,7 @@ export function InviteDialog({ inviteUrl, trigger }: { inviteUrl: string; trigge
 
 export const OVERLAY = 'fixed inset-0 z-40 bg-brand-night/60 data-[state=open]:animate-fade-in';
 export const SHEET =
-  'fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col gap-6 overflow-y-auto rounded-t-card border border-line bg-surface p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-fg data-[state=open]:animate-fade-up sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[min(520px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card sm:p-8';
+  'card-solid fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col gap-6 overflow-y-auto rounded-t-card border border-line bg-surface p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-fg data-[state=open]:animate-fade-up sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[min(520px,calc(100vw-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card sm:p-8';
 export const WHO_SEES = 'Send this private link to one person you already know. They’ll see your first name, never your answers, and you’ll never see theirs.';
 
 export function CloseButton() {

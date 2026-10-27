@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { Mail } from 'lucide-react';
 import { InviteLanding } from '@/components/connection/invite-landing';
 import { OnboardingHeader } from '@/components/onboarding/onboarding-header';
+import { PageFrame } from '@/components/shell/page-frame';
+import { MomentPage } from '@/components/theme/theme-slots';
 import { Button } from '@/components/ui/button';
 import { invitePage } from '@/server/loaders/invite';
 
@@ -28,7 +30,8 @@ export default async function InvitationPage({ params }: Props) {
 
   if (!preview.ok) {
     return (
-      <>
+      <PageFrame>
+        <MomentPage />
         <OnboardingHeader right={right} />
         <main id="main" className="mx-auto flex max-w-[640px] flex-col items-start gap-5 px-4 py-16 sm:px-8 sm:py-24">
           <span aria-hidden className="grid size-16 place-items-center rounded-full bg-tint">
@@ -48,14 +51,15 @@ export default async function InvitationPage({ params }: Props) {
             </Button>
           </div>
         </main>
-      </>
+      </PageFrame>
     );
   }
 
   return (
-    <>
+    <PageFrame>
+      <MomentPage />
       <OnboardingHeader right={right} />
       <InviteLanding token={code} inviterName={preview.inviterName} inviterAvatar={preview.inviterAvatar} mine={preview.mine} signedIn={signedIn} hasProfile={hasProfile} />
-    </>
+    </PageFrame>
   );
 }

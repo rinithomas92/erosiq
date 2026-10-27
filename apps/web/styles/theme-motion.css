@@ -1,0 +1,66 @@
+/*
+ * Shared ambient-motion classes (spec: Motion is slow and optional). Opacity and transform only.
+ * Full = everything runs; Subtle and Off = no ambient motion; reduced motion = still frame; hidden tab = paused.
+ * Set --d (duration) and --delay per element.
+ */
+@keyframes amb-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes amb-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes amb-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes amb-pulse { 0%, 100% { transform: scale(0.94); } 50% { transform: scale(1.06); } }
+@keyframes amb-spin { to { transform: rotate(360deg); } }
+@keyframes amb-drift-x { 0% { transform: translateX(-12vw); } 100% { transform: translateX(112vw); } }
+@keyframes amb-drift-diag {
+  0% { transform: translate(0, -10vh) rotate(0deg); opacity: 0; }
+  10%, 85% { opacity: 0.9; }
+  100% { transform: translate(28vw, 110vh) rotate(240deg); opacity: 0; }
+}
+@keyframes amb-rise { 0% { transform: translateY(0); opacity: 0; } 20%, 70% { opacity: 0.9; } 100% { transform: translateY(-48px); opacity: 0; } }
+@keyframes amb-fall { 0% { transform: translateY(-4%); opacity: 0; } 15%, 75% { opacity: 0.8; } 100% { transform: translateY(104%); opacity: 0; } }
+@keyframes amb-sideways { 0%, 100% { transform: translateX(-3%); } 50% { transform: translateX(3%); } }
+
+.amb {
+  animation-duration: var(--d, 8s);
+  animation-delay: var(--delay, 0s);
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+.amb-bob { animation-name: amb-bob; }
+.amb-sway { animation-name: amb-sway; }
+.amb-twinkle { animation-name: amb-twinkle; }
+.amb-pulse { animation-name: amb-pulse; }
+.amb-spin { animation-name: amb-spin; animation-timing-function: linear; }
+.amb-drift-x { animation-name: amb-drift-x; animation-timing-function: linear; }
+.amb-drift-diag { animation-name: amb-drift-diag; animation-timing-function: linear; }
+.amb-rise { animation-name: amb-rise; animation-timing-function: ease-out; }
+.amb-fall { animation-name: amb-fall; animation-timing-function: linear; }
+.amb-sideways { animation-name: amb-sideways; }
+
+/* Moments: each plays once (or loops where the spec says "loop") from its own keyframes inside the component. */
+@keyframes moment-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Decorations setting: Subtle drops ambient motion and plays moments as a single fade; Off removes the art. */
+html[data-decor='subtle'] .amb,
+html[data-decor='off'] .amb { animation: none; }
+html[data-decor='subtle'] .moment *,
+html[data-decor='off'] .moment * { animation: none !important; }
+html[data-decor='subtle'] .moment { animation: moment-fade 400ms ease-out both; }
+html[data-decor='off'] .scene-art,
+html[data-decor='off'] .moment-art { display: none; }
+
+/* Still frame under reduced motion; paused while the tab is hidden (set by ThemeRuntime). */
+@media (prefers-reduced-motion: reduce) {
+  .amb, .moment * { animation: none !important; }
+}
+html[data-hidden] .amb, html[data-hidden] .moment * { animation-play-state: paused !important; }
+
+/* Scene density: focus pages show the layers and the foreground prop; moment pages add the pair and ambient motion. */
+.scene-pair, .scene-ambient { display: none; }
+body:has([data-density='moment']) .scene-pair { display: block; }
+body:has([data-density='moment']) .scene-ambient { display: block; }
+.scene-prop { display: block; }
+@media (max-width: 899.98px) {
+  .scene-pair, .scene-prop { display: none !important; }
+}

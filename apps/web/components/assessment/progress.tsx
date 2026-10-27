@@ -1,7 +1,8 @@
 import { Check } from 'lucide-react';
+import { ProgressTracker } from '@/components/theme/progress-tracker';
 import { cn } from '@/lib/utils';
 
-/** Progress (Branding: "Progress"): Rose fill inside an outline, with "Question n of N" as value text. */
+/** Progress: the theme's tracker (hearts, paws, cups, …) with the section name and "Question n of N" as text. */
 export function QuestionProgress({
   section,
   current,
@@ -13,25 +14,14 @@ export function QuestionProgress({
   total: number;
   className?: string;
 }) {
-  const pct = total > 0 ? Math.min(100, Math.max(0, (current / total) * 100)) : 0;
   const text = `Question ${current} of ${total}`;
   return (
     <div className={cn('flex flex-col gap-2', className)}>
       <div className="flex items-baseline justify-between gap-4 text-label font-semibold">
-        <span className="text-fg">{section}</span>
+        <span className="ui-label">{section}</span>
         <span className="tabular text-muted">{text}</span>
       </div>
-      <div
-        role="progressbar"
-        aria-label={`${section} progress`}
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={current}
-        aria-valuetext={text}
-        className="h-2.5 w-full overflow-hidden rounded-full border border-ctl"
-      >
-        <div className="h-full rounded-full bg-prog transition-[width] duration-300 ease-out-soft" style={{ width: `${pct}%` }} />
-      </div>
+      <ProgressTracker label={`${section} progress`} current={current} total={total} valueText={text} />
     </div>
   );
 }

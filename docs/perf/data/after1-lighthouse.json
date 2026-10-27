@@ -1,0 +1,55 @@
+{
+  "base": "http://localhost:3100",
+  "runs": 3,
+  "at": "2026-10-26T21:06:19.310Z",
+  "rows": [
+    {
+      "route": "/",
+      "name": "Landing",
+      "runs": 3,
+      "score": 74,
+      "ttfb": 218,
+      "fcp": 973,
+      "lcp": 4723,
+      "cls": 0,
+      "tbt": 341,
+      "si": 1711,
+      "scriptKB": 213,
+      "totalKB": 579,
+      "requests": 24,
+      "lcpElement": ""
+    },
+    {
+      "route": "/home",
+      "name": "Home / connections",
+      "runs": 3,
+      "score": 86,
+      "ttfb": 682,
+      "fcp": 847,
+      "lcp": 2864,
+      "cls": 0,
+      "tbt": 388,
+      "si": 1926,
+      "scriptKB": 214,
+      "totalKB": 559,
+      "requests": 28,
+      "lcpElement": ""
+    },
+    {
+      "route": "/c/:id/report",
+      "name": "Report",
+      "runs": 3,
+      "score": 69,
+      "ttfb": 390,
+      "fcp": 1207,
+      "lcp": 4097,
+      "cls": 0,
+      "tbt": 898,
+      "si": 2263,
+      "scriptKB": 216,
+      "totalKB": 594,
+      "requests": 22,
+      "lcpElement": ""
+    }
+  ]
+}

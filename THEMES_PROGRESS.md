@@ -1,0 +1,23 @@
+# Themes progress
+
+Source: `important documents/ErosIQ — Theme System Spec.pdf` and the reference images in `important documents/themes/`.
+Order: Sweetheart, Moonlit, Plush picnic, Rainy café, Golden boardwalk, Cloud nine, Velvet Rose.
+
+- [x] Step 0: foundation (light/dark removed, 7 token blocks, slots, picker, `theme` column + migration `0010_user_theme.sql`, first-visit gate)
+- [ ] Sweetheart
+- [ ] Moonlit
+- [ ] Plush picnic
+- [ ] Rainy café
+- [ ] Golden boardwalk
+- [ ] Cloud nine
+- [ ] Velvet Rose
+
+## Assumptions
+- Illustrations are original inline SVG for every theme (no raster layers), so there are no WebP files to load; each theme's art is code-split and loads only when active.
+- Art colours live inside the illustration files (`themes/<id>/*.tsx`); UI components use only theme tokens.
+- First-visit gate is a cookie (`erosiq-theme`) read in `proxy.ts`; localStorage (next-themes) holds the same value.
+- Decorations setting is stored in the `erosiq-decor` cookie and applied as `data-decor` on `<html>`.
+- Reports use a `data-theme="sweetheart"` scope on screen; PDFs already use their own light tokens.
+- Remaining dev-only `/design` page shows Sweetheart and Moonlit side by side.
+
+## Left over

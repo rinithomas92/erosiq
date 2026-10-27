@@ -1,33 +1,25 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+@import "../styles/themes/sweetheart.css";
+@import "../styles/themes/plush-picnic.css";
+@import "../styles/themes/rainy-cafe.css";
+@import "../styles/themes/golden-boardwalk.css";
+@import "../styles/themes/cloud-nine.css";
+@import "../styles/themes/moonlit.css";
+@import "../styles/themes/velvet-rose.css";
+@import "../styles/theme-motion.css";
 
 /*
- * ErosIQ design tokens.
- * Source: ../important documents/ErosIQ — Branding Specifics.pdf, "CSS tokens, ready to paste" (p.8).
- * The light block is copied verbatim from the doc. The dark neutrals were retuned to a warm near-black
- * (bg, surface, tint, blush, line, muted, ctl, sel-bg; docs/decisions.md D-082). `--sel-border` is the only addition:
- * the doc's Theme roles table (p.6) defines "Selected border" (#48283F / #D998A9) but the paste-ready
- * CSS omits it (docs/decisions.md D-007).
+ * ErosIQ design tokens: one [data-theme] block per theme (styles/themes/*.css), all filling the same roles.
+ * Source: important documents/ErosIQ — Theme System Spec.pdf. Shape tokens default below; only Velvet Rose overrides them.
+ * A scope that must always look like Sweetheart (reports, the invite preview) sets data-theme="sweetheart" on itself.
  */
-:root,
-.theme-light {
-  --bg:#FAF6F3;--surface:#FFFDFB;--tint:#F3E6E2;--blush:#EAD3CE;--text:#48283F;--ink:#321C2C;--muted:#634E5B;--line:#E6D6D3;--ctl:#9C7F8E;--action:#48283F;--on-action:#FAF6F3;--sel-bg:#C98295;--sel-fg:#321C2C;--mark:#48283F;--premium:#963F55;--on-premium:#FAF6F3;--insight:#849C8A;--on-insight:#321C2C;--err:#A12C3A;--prog:#C98295;
-  --sel-border:#48283F;
-  color-scheme: light;
+:root {
+  --label: var(--muted);
+  --label-transform: none;
+  --label-tracking: 0.06em;
+  --heading-weight: 600;
+  --progress-style: icons;
 }
-.dark {
-  --bg:#161214;--surface:#1F1A1D;--tint:#282225;--blush:#342C30;--text:#F4ECE8;--ink:#F4ECE8;--muted:#BDB3B7;--line:#342C30;--ctl:#85797F;--action:#D998A9;--on-action:#321C2C;--sel-bg:#3B2A33;--sel-fg:#F4ECE8;--mark:#D998A9;--premium:#D47A90;--on-premium:#321C2C;--insight:#263029;--on-insight:#F4ECE8;--err:#F0A58F;--prog:#D998A9;
-  --sel-border:#D998A9;
-  color-scheme: dark;
-}
-/* Reports and PDFs always use the light theme (Branding: Dark mode). Re-assert light inside dark. */
-.dark .theme-light {
-  --bg:#FAF6F3;--surface:#FFFDFB;--tint:#F3E6E2;--blush:#EAD3CE;--text:#48283F;--ink:#321C2C;--muted:#634E5B;--line:#E6D6D3;--ctl:#9C7F8E;--action:#48283F;--on-action:#FAF6F3;--sel-bg:#C98295;--sel-fg:#321C2C;--mark:#48283F;--premium:#963F55;--on-premium:#FAF6F3;--insight:#849C8A;--on-insight:#321C2C;--err:#A12C3A;--prog:#C98295;
-  --sel-border:#48283F;
-  color-scheme: light;
-}
-
-/* `dark:` applies under .dark, except inside a forced-light scope. */
-@custom-variant dark (&:where(.dark, .dark *):not(:where(.theme-light, .theme-light *)));
 
 @theme {
   /* Only brand colours exist: no default palette, so off-brand colours can't creep in. */
@@ -78,9 +70,11 @@
   --text-question: clamp(28px, 2.2vw + 20px, 32px);
   --text-question--line-height: 1.2;
 
-  --radius-card: 20px;
+  /* Shape tokens (spec defaults); Velvet Rose overrides them. */
+  --radius-card: 24px;
   --radius-panel: 16px;
-  --radius-control: 12px;
+  --radius-control: 14px;
+  --radius-button: 999px;
 
   --container-app: 1200px;
   --container-question: 680px;
@@ -107,27 +101,23 @@
 
 @theme inline {
   /* Role tokens (switch with the theme). */
-  --color-page: var(--bg);
-  --color-surface: var(--surface);
+  --color-page: var(--background);
+  /* Text sits on surface at the card opacity, so the scene shows faintly through and never under bare text. */
+  --color-surface: color-mix(in srgb, var(--surface) calc(var(--card-alpha) * 100%), transparent);
   --color-tint: var(--tint);
-  --color-blush: var(--blush);
   --color-fg: var(--text);
-  --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-ctl: var(--ctl);
-  --color-action: var(--action);
-  --color-on-action: var(--on-action);
-  --color-sel: var(--sel-bg);
-  --color-on-sel: var(--sel-fg);
-  --color-sel-border: var(--sel-border);
-  --color-mark: var(--mark);
+  --color-label: var(--label);
+  --color-line: var(--divider);
+  --color-ctl: var(--control-border);
+  --color-action: var(--primary);
+  --color-on-action: var(--on-primary);
+  --color-sel: var(--selected-fill);
+  --color-on-sel: var(--selected-text);
+  --color-sel-border: var(--selected-border);
+  --color-accent: var(--accent);
   --color-premium: var(--premium);
-  --color-on-premium: var(--on-premium);
-  --color-insight: var(--insight);
-  --color-on-insight: var(--on-insight);
-  --color-err: var(--err);
-  --color-prog: var(--prog);
+  --color-err: var(--error);
 
   /* --font-display (Newsreader) and --font-ui (Plus Jakarta Sans) come from next/font in app/layout.tsx. */
   --font-sans: var(--font-ui), system-ui, sans-serif;
@@ -135,11 +125,11 @@
 
 @layer base {
   html {
-    background: var(--bg);
+    background: var(--background);
     -webkit-text-size-adjust: 100%;
   }
+  /* Transparent so the fixed theme scene (components/theme/theme-scene.tsx) shows behind the cards. */
   body {
-    background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
     font-size: 16px;
@@ -148,8 +138,8 @@
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: var(--blush);
-    color: var(--text);
+    background: var(--selected-fill);
+    color: var(--selected-text);
   }
   /* Visible 3px focus ring on everything focusable (Branding: Buttons). */
   :focus-visible {
@@ -169,6 +159,24 @@
 }
 
 @layer utilities {
+  /* Small labels: muted normal case, or gold spaced capitals in Velvet Rose. */
+  .ui-label {
+    color: var(--label);
+    text-transform: var(--label-transform);
+    letter-spacing: var(--label-tracking);
+  }
+  .heading-weight {
+    font-weight: var(--heading-weight);
+  }
+  /* Frosted layer behind cards and the header: 12 to 16 px blur so the scene never fights the text. */
+  [class~="bg-surface"] {
+    backdrop-filter: blur(14px);
+  }
+  /* Logo files swap with the theme (spec: light themes use the light logo, Moonlit and Velvet Rose the dark one). */
+  .logo-light { display: var(--logo-light); }
+  .logo-dark { display: var(--logo-dark); }
+  /* A fully opaque surface, for scopes that sit on a dark overlay or print (the invite QR, reports). */
+  .card-solid { --card-alpha: 1; }
   .tabular {
     font-variant-numeric: tabular-nums;
   }
@@ -196,8 +204,3 @@
   to { transform: scaleX(1); }
 }
 
-/* "Building your report": each petal grows from the centre in turn. */
-@keyframes petal-in {
-  from { opacity: 0; transform: scale(0.2); }
-  to { opacity: 1; transform: scale(1); }
-}

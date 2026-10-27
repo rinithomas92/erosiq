@@ -8,9 +8,9 @@ import { initial, shortName } from '@/components/report/visuals/charts';
 export function SplitPill({ me, partner, mePaid, partnerPaid }: { me: string; partner: string; mePaid: boolean; partnerPaid: boolean }) {
   const half = (name: string, paid: boolean, side: 'left' | 'right') => (
     <div
-      className={`flex min-h-14 flex-1 items-center gap-3 border-2 border-mark px-4 py-2 ${side === 'left' ? 'rounded-l-full border-r-0' : 'rounded-r-full'} ${paid ? 'bg-action text-on-action' : 'bg-surface text-fg'}`}
+      className={`flex min-h-14 flex-1 items-center gap-3 border-2 border-action px-4 py-2 ${side === 'left' ? 'rounded-l-full border-r-0' : 'rounded-r-full'} ${paid ? 'bg-action text-on-action' : 'bg-surface text-fg'}`}
     >
-      <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-full text-label font-bold ${paid ? 'bg-on-action text-action' : 'border-2 border-mark'}`}>
+      <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-full text-label font-bold ${paid ? 'bg-on-action text-action' : 'border-2 border-action'}`}>
         {initial(name)}
       </span>
       <span className="flex min-w-0 flex-col leading-tight">

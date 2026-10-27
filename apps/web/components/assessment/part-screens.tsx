@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Check, Compass, Heart, Info, Lightbulb, MessagesSquare, ShieldCheck, Sparkles, Users, type LucideIcon } from 'lucide-react';
+import { MomentPage, PairBanner, ThemeMoment } from '@/components/theme/theme-slots';
+import { useVibe } from '@/components/theme/use-vibe';
 import { Button } from '@/components/ui/button';
 import { DIMENSION_PARTS, isOptional, isPartComplete, isTouched, PARTS, part, partIndex, partQuestions, resumeIndex, type PartSlug } from '@/lib/assessment/flow';
 import { AssessmentFrame } from './assessment-shell';
@@ -105,6 +107,7 @@ export function SensitiveNotice() {
 /** 13 · Section complete (wireframe 13). No confetti: a check, overall progress and what comes next. */
 export function SectionComplete({ slug }: { slug: PartSlug }) {
   const { ctx, flush } = useEditor();
+  const { config } = useVibe();
   const router = useRouter();
   const p = part(slug)!;
   const i = partIndex(slug);
@@ -114,9 +117,10 @@ export function SectionComplete({ slug }: { slug: PartSlug }) {
   return (
     <AssessmentFrame part={slug}>
       <div className="flex flex-col gap-5 lg:pt-10">
-        <span aria-hidden className="grid size-16 place-items-center rounded-full bg-mark text-page dark:bg-fg">
-          <Check className="size-[30px]" strokeWidth={2.4} />
-        </span>
+        <MomentPage />
+        <PairBanner />
+        <ThemeMoment name="section-complete" caption={false} className="self-start" />
+        <p className="self-start rounded-button border border-line bg-tint px-4 py-2 font-display text-lead text-fg italic">{config.copy.sectionComplete(i + 1)}</p>
         <p className={eyebrow}>{i < DIMENSION_PARTS.length ? `Section ${i + 1} of ${DIMENSION_PARTS.length} complete` : `Part ${i + 1} of ${PARTS.length} complete`}</p>
         <h1 className="font-display text-h1 font-normal">{p.title} — done</h1>
         <div className="flex max-w-[420px] flex-col gap-2">
@@ -135,7 +139,7 @@ export function SectionComplete({ slug }: { slug: PartSlug }) {
             aria-valuetext={`${done} of ${PARTS.length} parts`}
             className="h-2.5 overflow-hidden rounded-full border border-ctl"
           >
-            <div className="h-full rounded-full bg-prog" style={{ width: `${(done / PARTS.length) * 100}%` }} />
+            <div className="h-full rounded-full bg-action" style={{ width: `${(done / PARTS.length) * 100}%` }} />
           </div>
         </div>
         {!complete && (

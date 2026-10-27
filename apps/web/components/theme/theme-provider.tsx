@@ -1,13 +1,78 @@
 'use client';
 
-import { ThemeProvider as NextThemesProvider } from 'next-themes';
-import type { ReactNode } from 'react';
+import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes';
+import { createContext, useEffect, type ReactNode } from 'react';
+import { saveTheme } from '@/server/actions/theme';
+import { THEME_IDS, THEME_KEY, isThemeId, type ThemeId } from '@/themes';
 
-/** Follows the device setting by default; Settings offers System / Light / Dark (Branding: Dark mode). */
-export function ThemeProvider({ children, nonce }: { children: ReactNode; nonce?: string | undefined }) {
+/** The theme the server painted; use-vibe shows it until the browser's own choice is known, so hydration matches. */
+export const InitialThemeContext = createContext<ThemeId>('sweetheart');
+
+/** Cookie copy of the choice, so the server can paint the right theme and the first-visit gate can see it. */
+export function writeThemeCookie(id: ThemeId) {
+  document.cookie = `${THEME_KEY}=${id}; path=/; max-age=31536000; samesite=lax`;
+}
+
+/**
+ * next-themes with data-theme and the seven ids. enableSystem is off ("system" only knows light and dark); the
+ * first-visit preselection from the device lives in the picker. Also pauses ambient motion while the tab is hidden
+ * and makes the account's saved theme win over the browser's (Neon follows the person across devices).
+ */
+export function ThemeProvider({
+  children,
+  initial,
+  accountTheme,
+  signedIn,
+  nonce,
+}: {
+  children: ReactNode;
+  initial: ThemeId;
+  accountTheme: string | null;
+  signedIn: boolean;
+  nonce?: string | undefined;
+}) {
   return (
-    <NextThemesProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange nonce={nonce}>
-      {children}
+    <NextThemesProvider
+      attribute="data-theme"
+      themes={[...THEME_IDS]}
+      defaultTheme={initial}
+      enableSystem={false}
+      storageKey={THEME_KEY}
+      disableTransitionOnChange
+      nonce={nonce}
+    >
+      <InitialThemeContext value={initial}>
+        <ThemeRuntime accountTheme={accountTheme} signedIn={signedIn} />
+        {children}
+      </InitialThemeContext>
     </NextThemesProvider>
   );
+}
+
+function ThemeRuntime({ accountTheme, signedIn }: { accountTheme: string | null; signedIn: boolean }) {
+  const { theme, setTheme } = useTheme();
+
+  useEffect(() => {
+    const el = document.documentElement;
+    const sync = () => (document.hidden ? el.setAttribute('data-hidden', '') : el.removeAttribute('data-hidden'));
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, []);
+
+  useEffect(() => {
+    if (!signedIn) return;
+    if (isThemeId(accountTheme)) {
+      // The account wins over whatever this browser had saved.
+      if (theme !== accountTheme) setTheme(accountTheme);
+      writeThemeCookie(accountTheme);
+    } else if (isThemeId(theme)) {
+      // First sign-in with no saved theme: copy the browser's choice to the account.
+      void saveTheme({ theme });
+    }
+    // Runs when sign-in state or the account's theme changes, not on every pick (the picker saves explicitly).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signedIn, accountTheme]);
+
+  return null;
 }

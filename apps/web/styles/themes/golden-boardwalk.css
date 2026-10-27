@@ -1,0 +1,12 @@
+[data-theme='golden-boardwalk'] {
+  color-scheme: light;
+  --logo-light: block; --logo-dark: none; /* light logo on light themes */
+  --background: #ffe3cf; --surface: #fffaf5; --tint: #fdebdd;
+  --text: #1f3e4a; --muted: #46606b; --divider: #f0dccb;
+  --control-border: #7d9099;
+  --primary: #1f5f6e; --on-primary: #fffaf5;
+  --selected-fill: #a9d8e3; --selected-text: #12323c; --selected-border: #1f5f6e;
+  --accent: #f28c6b; /* decoration only, never text */
+  --premium: #963f55; --error: #a12c3a;
+  --card-alpha: 0.88;
+}

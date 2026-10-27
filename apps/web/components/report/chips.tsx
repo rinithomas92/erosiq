@@ -48,7 +48,7 @@ export function BoundaryList({ rows, label }: { rows: PersonScores['constraints'
   return (
     <ul className="flex flex-col gap-3">
       {rows.map((c, i) => (
-        <li key={`${c.row}-${i}`} className={cn('flex flex-wrap items-center justify-between gap-2 rounded-panel border p-4', c.state === 'HARD' ? 'border-2 border-mark bg-tint' : 'border-line bg-surface')}>
+        <li key={`${c.row}-${i}`} className={cn('flex flex-wrap items-center justify-between gap-2 rounded-panel border p-4', c.state === 'HARD' ? 'border-2 border-action bg-tint' : 'border-line bg-surface')}>
           <span className="min-w-0 flex-1 basis-[14rem] font-semibold">{label(c.row)}</span>
           <StatusChip shape={BOUNDARY_SHAPE[c.state]} strong={c.state === 'HARD'}>
             {t(`STATE.${c.state}`)}

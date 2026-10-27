@@ -8,9 +8,11 @@ import { CUSTOM_ANSWERER_DISCLOSURE, MAP_COPY } from '@erosiq/content';
 import { AnswerList, AnswerOption } from '@/components/assessment/answer-option';
 import { Segmented } from '@/components/assessment/segmented';
 import { Button } from '@/components/ui/button';
+import { visibleInterval } from '@/lib/visible-interval';
 import { cn } from '@/lib/utils';
 import { answerRequest, cancelConnection, getInviteLink, retryAnalysis, saveSessionAnswers } from '@/server/actions/sessions';
 import type { ConnectionDetail } from '@/server/loaders/connections';
+import { MomentPage, PairBanner, ThemeMoment } from '@/components/theme/theme-slots';
 import { InviteDialog } from './invite-dialog';
 
 const card = 'flex flex-col gap-3 rounded-card border border-line bg-surface p-6 sm:p-7';
@@ -25,8 +27,8 @@ export function Timeline({ steps }: { steps: { label: string; note: string; stat
             aria-hidden
             className={cn(
               'grid size-[30px] shrink-0 place-items-center rounded-full border-2 border-ctl text-muted',
-              s.state === 'done' && 'border-mark bg-mark text-page',
-              s.state === 'now' && 'border-[3px] border-mark text-fg',
+              s.state === 'done' && 'border-action bg-action text-on-action',
+              s.state === 'now' && 'border-[3px] border-action text-fg',
             )}
           >
             {s.state === 'done' && <Check className="size-4" strokeWidth={3} />}
@@ -138,12 +140,14 @@ export function Analyzing({ name, failed, sessionId }: { name: string; failed: b
   const [pending, start] = useTransition();
   useEffect(() => {
     if (failed) return;
-    const t = setInterval(() => router.refresh(), 3000);
-    return () => clearInterval(t);
+    return visibleInterval(() => router.refresh(), 3000);
   }, [failed, router]);
   const a = MAP_COPY.analyzing;
   return (
     <section aria-live="polite" className="flex max-w-[640px] flex-col gap-5">
+      <MomentPage />
+      <PairBanner />
+      {!failed && <ThemeMoment name="calculating" className="self-start" />}
       <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">You &amp; {name}</p>
       <h1 className="font-display text-h1 font-normal">{a.title}</h1>
       {failed ? (
@@ -168,7 +172,7 @@ export function Analyzing({ name, failed, sessionId }: { name: string; failed: b
           <ul>
             {a.steps.map((s, i) => (
               <li key={s} className="flex items-center gap-3 py-2">
-                <span aria-hidden className={cn('grid size-[26px] place-items-center rounded-full border-2 border-ctl', i < 2 && 'border-mark bg-mark text-page')}>
+                <span aria-hidden className={cn('grid size-[26px] place-items-center rounded-full border-2 border-ctl', i < 2 && 'border-action bg-action text-on-action')}>
                   {i < 2 && <Check className="size-3.5" strokeWidth={3} />}
                 </span>
                 {i === 2 ? <b>{s}</b> : s}
@@ -189,7 +193,7 @@ function QuestionField({ q, value, text, onValue, onText }: { q: Q; value: strin
     return (
       <label className="flex flex-col gap-2 font-semibold">
         {q.text}
-        <textarea value={text} maxLength={1000} rows={3} onChange={(e) => onText(e.target.value)} className="rounded-control border border-ctl bg-surface px-4 py-3 font-normal text-ink" />
+        <textarea value={text} maxLength={1000} rows={3} onChange={(e) => onText(e.target.value)} className="rounded-control border border-ctl bg-surface px-4 py-3 font-normal text-fg" />
         <span className="text-small font-normal text-muted">Optional. Never scored.</span>
       </label>
     );

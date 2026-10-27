@@ -22,7 +22,7 @@ export function BandMeter({ value, className, delayMs = 0 }: { value: BandValue;
         <span key={b} className={cn('h-2.5 overflow-hidden rounded-full border border-ctl', !value && 'border-dashed')}>
           {i >= lo && i <= hi && (
             <span
-              className="block h-full origin-left animate-[bar-in_520ms_var(--ease-out-soft)_both] rounded-full bg-prog"
+              className="block h-full origin-left animate-[bar-in_520ms_var(--ease-out-soft)_both] rounded-full bg-action"
               style={{ animationDelay: `${delayMs + i * 60}ms` }}
             />
           )}

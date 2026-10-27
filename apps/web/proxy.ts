@@ -8,6 +8,11 @@ import { NextResponse, type NextRequest } from 'next/server';
 // 2. Auth redirects for signed-in areas: a cookie-presence check only. Every protected page still verifies
 //    the session server-side (server/auth/session.ts), so a forged cookie gets nothing.
 
+// First visit: until a theme is chosen (cookie), every page sends the visitor to "Choose your vibe" first, before
+// the landing page and before sign-in / sign-up. Signed-in people skip it (their theme comes from their account).
+const THEME_COOKIE = 'erosiq-theme';
+const NO_GATE = ['/vibe', '/design', '/admin'];
+
 const PROTECTED = ['/home', '/welcome', '/assessment', '/c/', '/settings', '/admin'];
 
 export function csp(nonce: string, dev: boolean): string {
@@ -34,6 +39,13 @@ export function proxy(req: NextRequest) {
     const url = req.nextUrl.clone();
     url.pathname = '/sign-in';
     url.search = '';
+    return NextResponse.redirect(url);
+  }
+  const gated = !getSessionCookie(req) && !req.cookies.has(THEME_COOKIE) && !NO_GATE.some((p) => path === p || path.startsWith(`${p}/`));
+  if (gated && req.method === 'GET') {
+    const url = req.nextUrl.clone();
+    url.pathname = '/vibe';
+    url.search = path === '/' ? '' : `?next=${encodeURIComponent(path + req.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');

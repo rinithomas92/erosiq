@@ -56,7 +56,10 @@ function build() {
       requireEmailVerification: false,
     },
     user: {
-      additionalFields: { role: { type: 'string', input: false, defaultValue: 'user' } },
+      additionalFields: {
+        role: { type: 'string', input: false, defaultValue: 'user' },
+        theme: { type: 'string', required: false, input: false },
+      },
     },
     account: {
       // Google is not auto-linked to an existing password account: that account's email is unverified, and

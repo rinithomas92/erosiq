@@ -177,7 +177,7 @@ export function ReportShell({
               <p className="text-small font-semibold">{labels.progress.replace('{n}', String(active)).replace('{total}', String(total - 1))}</p>
               <ol className="flex gap-1.5" aria-hidden>
                 {chapters.map((c) => (
-                  <li key={c.n} className={cn('size-2 rounded-full', c.n === active ? 'bg-mark' : c.n < active ? 'bg-ctl' : 'border border-ctl')} />
+                  <li key={c.n} className={cn('size-2 rounded-full', c.n === active ? 'bg-action' : c.n < active ? 'bg-ctl' : 'border border-ctl')} />
                 ))}
               </ol>
             </div>

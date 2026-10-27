@@ -47,7 +47,7 @@ export function AssessmentIntro({ hasDraft }: { hasDraft: boolean }) {
           </li>
         </ul>
         <p className="text-label text-muted">Your answers are private. The people you invite see only your shared results, never what you answered.</p>
-        <div className="flex gap-3 rounded-panel bg-insight px-5 py-4 text-on-insight">
+        <div className="flex gap-3 rounded-panel border border-line bg-tint px-5 py-4 text-fg">
           <Info aria-hidden className="mt-0.5 size-5 shrink-0" strokeWidth={1.8} />
           <span>One section is more personal (Intimacy &amp; Affection). We’ll tell you before it starts.</span>
         </div>

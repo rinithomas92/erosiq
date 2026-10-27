@@ -82,7 +82,7 @@ export function NeedsPage({ customQuestions }: { customQuestions: Parameters<typ
             onChange={(e) => set('16.1', e.target.value ? { text: e.target.value } : null)}
             maxLength={2000}
             rows={4}
-            className="min-h-24 rounded-control border border-ctl bg-surface px-4 py-3 font-normal text-ink"
+            className="min-h-24 rounded-control border border-ctl bg-surface px-4 py-3 font-normal text-fg"
             aria-describedby="own-hint"
           />
           <span id="own-hint" className="text-small font-normal text-muted">

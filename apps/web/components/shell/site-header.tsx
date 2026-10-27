@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { Logo } from '@/components/brand/logo';
 import { InviteEntry } from '@/components/connection/invite-entry';
-import { ThemeToggle } from '@/components/theme/theme-toggle';
+import { VibeButton } from '@/components/theme/vibe-button';
 import { Button } from '@/components/ui/button';
 import { headerState } from '@/server/loaders/header';
 import { AccountMenu, MobileMenu, NavLinks, type NavLink } from './header-menus';
@@ -14,7 +14,7 @@ const PUBLIC_LINKS: NavLink[] = [
 ];
 
 /**
- * The one header on every page, signed in or not (D-092): logo, nav, theme toggle, then either Sign in /
+ * The one header on every page, signed in or not (D-092): logo, nav, the palette button (Choose your vibe), then either Sign in /
  * Sign up or the account menu. Signing in adds Home, My assessment and Invite; nothing is taken away.
  */
 export async function SiteHeader() {
@@ -44,7 +44,7 @@ export async function SiteHeader() {
   ) : null;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-page/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface">
       <div className="relative mx-auto flex h-[72px] max-w-app items-center justify-between gap-3 px-4 sm:px-8">
         <Link href={h.signedIn ? '/home' : '/'} aria-label="ErosIQ home" className="rounded-md">
           <Logo height={40} priority />
@@ -54,7 +54,7 @@ export async function SiteHeader() {
             <NavLinks links={links} />
             {invite && <span className="ml-1.5">{invite}</span>}
           </nav>
-          <ThemeToggle />
+          <VibeButton />
           {h.signedIn ? (
             <span className="hidden md:block">
               <AccountMenu initial={(name || 'Y').slice(0, 1).toUpperCase()} name={name || 'you'} />

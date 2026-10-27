@@ -25,7 +25,7 @@ function Toggle({ label, initial, save }: { label: string; initial: boolean; sav
       <input
         type="checkbox"
         aria-label={label}
-        className="size-5 accent-[var(--sel-border)]"
+        className="size-5 accent-[var(--selected-border)]"
         checked={on}
         disabled={pending}
         onChange={(e) => {
@@ -66,7 +66,7 @@ export function DeleteAccount() {
       <label htmlFor={id} className="text-label font-semibold">
         Type DELETE to confirm
       </label>
-      <input id={id} value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" className="min-h-12 rounded-control border border-ctl bg-surface px-4 text-ink" />
+      <input id={id} value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" className="min-h-12 rounded-control border border-ctl bg-surface px-4 text-fg" />
       {error && (
         <p role="alert" className="text-label font-semibold text-err">
           {error}

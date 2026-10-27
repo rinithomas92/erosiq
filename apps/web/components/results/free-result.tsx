@@ -4,6 +4,7 @@ import { Lock, TriangleAlert } from 'lucide-react';
 import { DIMENSIONS, fillCopy, REPORT_V5 } from '@erosiq/content';
 import type { FreeResult as Free } from '@/server/loaders/report';
 import { Button } from '@/components/ui/button';
+import { MomentPage, PairBanner, ThemeMoment } from '@/components/theme/theme-slots';
 import { Eyebrow, rangeText, ScoreGauge, ScoreValue } from './score-parts';
 
 const DIM_NAME: Record<string, string> = { ...Object.fromEntries(DIMENSIONS.map((d) => [d.key, d.name])), PN: 'What you each look for in a partner' };
@@ -35,11 +36,14 @@ export function FreeResultView({ free, me, them, sessionId, unlocked, date, bill
 
   return (
     <div className="flex flex-col gap-7">
+      <MomentPage />
+      <PairBanner />
       <div className="flex flex-col gap-2">
         <Eyebrow>
           {me} &amp; {them} · Compatibility Map · {date}
         </Eyebrow>
         <h1 className="font-display text-h1 font-normal">Your results are ready</h1>
+        <ThemeMoment name="results" className="mt-2 items-start" />
       </div>
 
       <div className="flex flex-wrap items-start gap-7">
@@ -78,7 +82,7 @@ export function FreeResultView({ free, me, them, sessionId, unlocked, date, bill
           </section>
 
           {free.hasConsideration && (
-            <section aria-label="Consideration" className="flex gap-3 rounded-panel border-2 border-mark bg-tint p-5">
+            <section aria-label="Consideration" className="flex gap-3 rounded-panel border-2 border-action bg-tint p-5">
               <TriangleAlert aria-hidden className="mt-0.5 size-6 shrink-0" strokeWidth={1.8} />
               <p>{fillCopy(m.consideration, { areas: list(areas) || 'one area' })}</p>
             </section>

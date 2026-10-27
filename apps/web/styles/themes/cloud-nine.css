@@ -1,0 +1,12 @@
+[data-theme='cloud-nine'] {
+  color-scheme: light;
+  --logo-light: block; --logo-dark: none; /* light logo on light themes */
+  --background: #d3e6f8; --surface: #ffffff; --tint: #eaf1fb;
+  --text: #22314a; --muted: #4f5f78; --divider: #d6e1ef;
+  --control-border: #7d8ca6;
+  --primary: #2f4a7a; --on-primary: #ffffff;
+  --selected-fill: #c9d8f5; --selected-text: #1b2a44; --selected-border: #2f4a7a;
+  --accent: #f59ab0; /* decoration only, never text */
+  --premium: #963f55; --error: #a12c3a;
+  --card-alpha: 0.88;
+}

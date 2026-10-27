@@ -137,3 +137,33 @@ jobs:
           name: playwright-report
           path: apps/web/playwright-report
           retention-days: 7
+
+  perf:
+    name: Page weight and Lighthouse (public pages)
+    runs-on: ubuntu-latest
+    needs: check
+    env:
+      DATABASE_URL: postgres://erosiq_app:erosiq_app_ci@localhost:5432/erosiq
+      DATABASE_URL_SYSTEM: postgres://erosiq_system:erosiq_system_ci@localhost:5432/erosiq
+      DATABASE_URL_AUTH: postgres://erosiq_auth:erosiq_auth_ci@localhost:5432/erosiq
+      BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      FIELD_ENCRYPTION_KEY_V1: Y2ktb25seS1maWVsZC1rZXktMDEyMzQ1Njc4OWFiY2Q=
+      FIELD_ENCRYPTION_KEY_CURRENT: '1'
+      INVITE_COOKIE_SECRET: ci-only-invite-cookie-secret-0123456789
+      PAYMENTS_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @erosiq/web exec playwright install --with-deps chromium
+      - run: pnpm build
+      - name: Start the production server
+        run: |
+          pnpm --filter @erosiq/web exec next start -p 3100 &
+          npx wait-on http://localhost:3100/about --timeout 60000
+      - run: node tools/perf/check-budget.mjs --base http://localhost:3100
+      - run: node tools/perf/lighthouse-ci.mjs --base http://localhost:3100

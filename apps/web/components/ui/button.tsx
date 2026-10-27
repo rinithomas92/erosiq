@@ -6,13 +6,13 @@ import { cn } from '@/lib/utils';
 // 48px pill, one primary per view, visible 3px focus ring (Branding: UX components "Buttons").
 // `premium` (Burgundy) is allowed only on the Map upsell card and the Unlock page.
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 font-semibold transition-[background-color,border-color,color,transform] duration-200 ease-out-soft active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-button border-2 font-semibold transition-[background-color,border-color,color,transform] duration-200 ease-out-soft active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
         primary: 'border-action bg-action text-on-action hover:opacity-92',
         secondary: 'border-ctl bg-transparent text-fg hover:bg-tint',
-        premium: 'border-premium bg-premium text-on-premium hover:opacity-92',
+        premium: 'border-premium bg-premium text-on-action hover:opacity-92',
         quiet: 'border-transparent bg-transparent text-fg underline underline-offset-4 hover:bg-tint',
       },
       size: {

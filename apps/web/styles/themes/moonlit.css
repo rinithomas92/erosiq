@@ -1,0 +1,12 @@
+[data-theme='moonlit'] {
+  color-scheme: dark;
+  --logo-light: none; --logo-dark: block; /* dark logo on dark themes */
+  --background: #1c2140; --surface: #1e2238; --tint: #2a2f4a;
+  --text: #eeeaf2; --muted: #b8b4c7; --divider: #343a58;
+  --control-border: #85809e;
+  --primary: #d998a9; --on-primary: #1c1219;
+  --selected-fill: #3a2e48; --selected-text: #f4ece8; --selected-border: #d998a9;
+  --accent: #f5d98b; /* decoration only, never text */
+  --premium: #d47a90; --error: #f0a58f;
+  --card-alpha: 0.9;
+}

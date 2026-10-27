@@ -4,10 +4,10 @@ import { cn } from '@/lib/utils';
 // tile from the brand palette, each with an AA-contrast foreground. No illustrated faces or figures, so
 // nothing implies gender, skin tone or age. Replacing them is a launch blocker.
 const TILES: Record<string, string> = {
-  'avatar-01': 'bg-blush text-fg',
-  'avatar-02': 'bg-tint text-fg',
-  'avatar-03': 'bg-sel text-on-sel dark:bg-blush dark:text-fg',
-  'avatar-04': 'bg-insight text-on-insight',
+  'avatar-01': 'bg-tint text-fg',
+  'avatar-02': 'bg-action text-on-action',
+  'avatar-03': 'bg-sel text-on-sel',
+  'avatar-04': 'border border-line bg-tint text-fg',
   'avatar-05': 'bg-surface text-fg border border-ctl',
 };
 

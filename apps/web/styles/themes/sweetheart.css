@@ -1,0 +1,12 @@
+[data-theme='sweetheart'] {
+  color-scheme: light;
+  --logo-light: block; --logo-dark: none; /* light logo on light themes */
+  --background: #fce4ea; --surface: #fffdfb; --tint: #f3e6e2;
+  --text: #48283f; --muted: #634e5b; --divider: #e6d6d3;
+  --control-border: #9c7f8e;
+  --primary: #48283f; --on-primary: #faf6f3;
+  --selected-fill: #c98295; --selected-text: #321c2c; --selected-border: #48283f;
+  --accent: #e2587a; /* decoration only, never text */
+  --premium: #963f55; --error: #a12c3a;
+  --card-alpha: 0.88;
+}

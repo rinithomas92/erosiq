@@ -17,7 +17,7 @@ import { ConnectionStatus, type ConnectionStatusKind } from '@/components/connec
 import { BandMeter, ConfidenceMarker, bandText, type BandValue } from '@/components/connection/band-meter';
 import { ErosIdChip } from '@/components/connection/eros-id-chip';
 import { InviteDialog } from '@/components/connection/invite-dialog';
-import { ThemeSwitch } from '@/components/theme/theme-switch';
+import { THEMES, type ThemeId } from '@/themes';
 import { cn } from '@/lib/utils';
 
 const ROLE_TOKENS = [
@@ -75,7 +75,7 @@ function TokenSwatch({ name }: { name: string }) {
   );
 }
 
-function Panel({ mode }: { mode: 'light' | 'dark' }) {
+function Panel({ theme }: { theme: ThemeId }) {
   const agree = item('1.1');
   const priorities = item('15.1');
   const boundaries = item('12.7');
@@ -86,9 +86,9 @@ function Panel({ mode }: { mode: 'light' | 'dark' }) {
   const [bnd, setBnd] = useState<Record<string, string>>({ a: 'non-negotiable', d: 'very-important' });
 
   return (
-    <div className={cn(mode === 'dark' ? 'dark' : 'theme-light', 'min-w-0')}>
+    <div data-theme={theme} className="min-w-0">
       <div className="flex flex-col gap-8 rounded-card border border-line bg-page p-5 text-fg sm:p-8">
-        <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">{mode} theme</p>
+        <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">{THEMES[theme].name} theme</p>
 
         <Section title="Logo" note="Approved SVGs from the final logo kit. The header lockup is 40px tall and swaps with the theme.">
           <div className="flex flex-wrap items-end gap-8">
@@ -144,7 +144,7 @@ function Panel({ mode }: { mode: 'light' | 'dark' }) {
 
         <Section title="Answer option · Agreement scale" note={`Item ${agree.id} from the generated item bank. Rows ≥56px; keys 1–5 select on desktop.`}>
           <QuestionProgress section={agree.sectionName} current={3} total={14} />
-          <AgreementScale statement={agree.text} options={labelled(agree)} value={answer} onChange={setAnswer} hotkeys={mode === 'light'} />
+          <AgreementScale statement={agree.text} options={labelled(agree)} value={answer} onChange={setAnswer} hotkeys={THEMES[theme].mode === 'light'} />
           <SavedIndicator state="saved" />
         </Section>
 
@@ -260,14 +260,13 @@ export function DesignSystem() {
           <p className="text-small font-bold tracking-[0.08em] text-muted uppercase">Development only</p>
           <h1 className="font-display text-h1 font-normal">ErosIQ design system</h1>
           <p className="max-w-[70ch] text-muted">
-            Every token and component in both themes, side by side, built from Branding Specifics. The header above is
-            the signed-in app shell. Use the switch to change the page theme; the panels below stay fixed.
+            Every token and component in Sweetheart and Moonlit, side by side, built from Branding Specifics. The header above is
+            the signed-in app shell. The palette button in the header changes the page theme; the panels below stay fixed.
           </p>
-          <ThemeSwitch />
         </div>
         <div className="grid gap-6 xl:grid-cols-2">
-          <Panel mode="light" />
-          <Panel mode="dark" />
+          <Panel theme="sweetheart" />
+          <Panel theme="moonlit" />
         </div>
       </main>
     </>

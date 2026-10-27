@@ -35,8 +35,8 @@ const Understand = ({ children }: { children: ReactNode }) => <div className="fl
 
 function Callout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex max-w-[70ch] items-start gap-3 rounded-panel border-2 border-mark bg-tint p-4 text-base">
-      <svg aria-hidden width="22" height="22" viewBox="0 0 22 22" className="mt-0.5 shrink-0 text-mark">
+    <div className="flex max-w-[70ch] items-start gap-3 rounded-panel border-2 border-action bg-tint p-4 text-base">
+      <svg aria-hidden width="22" height="22" viewBox="0 0 22 22" className="mt-0.5 shrink-0 text-action">
         <polygon points="11,2 21,19 1,19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
         <line x1="11" y1="8" x2="11" y2="13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         <circle cx="11" cy="16" r="1.1" fill="currentColor" />
@@ -414,7 +414,7 @@ function AreaDeepDive({ a, names, openFolds }: { a: CoupleArea; names: { A: stri
           </ul>
         )}
       </div>
-      {a.consideration && <p className="rounded-panel border-2 border-mark bg-tint p-3 text-base">{t('AREA.CONSIDERATION')}</p>}
+      {a.consideration && <p className="rounded-panel border-2 border-action bg-tint p-3 text-base">{t('AREA.CONSIDERATION')}</p>}
       <Fold summary={t('FOLD.SHOW')} open={openFolds}>
         <Table
           caption={name}

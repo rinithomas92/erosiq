@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Check, ShieldCheck } from 'lucide-react';
 import { DIMENSIONS, REPORT_PRICE_PAISE } from '@erosiq/content';
+import { MomentPage, PairBanner, ThemeMoment } from '@/components/theme/theme-slots';
 import { Button } from '@/components/ui/button';
 import { ExampleMap } from '@/components/marketing/example-map';
 
@@ -67,8 +68,11 @@ export default function LandingPage() {
   return (
     <>
       {/* Hero */}
+      <MomentPage />
+      <PairBanner className="pt-6" />
       <section className="mx-auto grid max-w-app items-center gap-12 px-4 pt-12 pb-20 sm:px-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16 lg:pt-24 lg:pb-28">
         <div className="flex min-w-0 flex-col gap-6">
+          <ThemeMoment name="hero" caption={false} className="hidden items-start lg:flex" />
           <p className="animate-fade-up text-small font-bold tracking-[0.08em] text-muted uppercase" style={fade(0)}>
             Private compatibility for two people who know each other
           </p>

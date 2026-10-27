@@ -1,0 +1,23 @@
+{
+  "base": "http://localhost:3100",
+  "runs": 3,
+  "at": "2026-10-26T21:12:04.563Z",
+  "rows": [
+    {
+      "route": "/",
+      "name": "Landing",
+      "runs": 3,
+      "score": 76,
+      "ttfb": 135,
+      "fcp": 1031,
+      "lcp": 4483,
+      "cls": 0,
+      "tbt": 358,
+      "si": 1373,
+      "scriptKB": 200,
+      "totalKB": 566,
+      "requests": 23,
+      "lcpElement": ""
+    }
+  ]
+}
