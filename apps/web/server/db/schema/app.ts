@@ -281,6 +281,8 @@ export const sessions = pgTable(
     pairKey: text('pair_key').generatedAlwaysAs(
       sql`CASE WHEN participant_b_id IS NULL THEN NULL ELSE least(participant_a_id, participant_b_id) || ':' || greatest(participant_a_id, participant_b_id) END`,
     ),
+    /** The readable number shown as CS-<n> (starts at 1001). */
+    publicNo: integer('public_no').generatedAlwaysAsIdentity({ startWith: 1001 }),
     state: sessionState('state').notNull().default('INVITE_CREATED'),
     reportState: reportState('report_state').notNull().default('LOCKED'),
     questionnaireVersionId: text('questionnaire_version_id').references(() => questionnaireVersions.id),
@@ -511,6 +513,25 @@ export const sessionBills = pgTable('session_bills', {
 }, (t) => [check('session_bills_paid_range', sql`${t.paidPaise} >= 0 and ${t.paidPaise} <= ${t.pricePaise}`)]);
 
 /** "{name} paid their half" (AUTO, once) and the manual nudge (at most once per 24 hours, twice per bill). */
+/**
+ * Review and confirm: one row per person per session, written when they confirm their summary. It records which
+ * assessment version they confirmed, so later profile edits never change this session. Both rows unlock the analysis.
+ */
+export const sessionConfirmations = pgTable(
+  'session_confirmations',
+  {
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => sessions.id, { onDelete: 'cascade' }),
+    userId: userRef('user_id').notNull(),
+    assessmentVersionId: uuid('assessment_version_id')
+      .notNull()
+      .references(() => assessmentVersions.id, { onDelete: 'cascade' }),
+    confirmedAt: ts('confirmed_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.sessionId, t.userId] })],
+);
+
 export const nudges = pgTable(
   'nudges',
   {

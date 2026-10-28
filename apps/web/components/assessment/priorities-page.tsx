@@ -8,7 +8,8 @@ import { submitAssessment } from '@/server/actions/assessment';
 import { hasNonNegotiable, item, KEY_FACT_ITEMS, NON_NEGOTIABLE, PARTS, partQuestions, type FlowCtx, type Missing, type PartSlug } from '@/lib/assessment/flow';
 import { AssessmentFrame } from './assessment-shell';
 import { useEditor } from './editor-provider';
-import { MatrixInput } from './item-input';
+import { PRIORITY_PAGES } from './priorities-steps';
+import { QuestionProgress } from './progress';
 import { Segmented } from './segmented';
 
 /** Where a question lives in the flow, for "Change" and "Still to answer" links. */
@@ -28,8 +29,8 @@ function answerLabel(itemId: string, ctx: FlowCtx): string {
 }
 
 /**
- * 15 · Priorities (wireframe 15) with the 15.2 review: how much each area counts (importance, not a
- * ranking), then confirm non-negotiables and key facts, then submit.
+ * The last page of the Priorities section (15.2): confirm non-negotiables and key facts, then submit. The area
+ * ratings (15.1) are on the pages before it (priorities-steps.tsx).
  */
 export function PrioritiesPage() {
   const { answers, set, ctx, flush } = useEditor();
@@ -37,7 +38,6 @@ export function PrioritiesPage() {
   const [busy, setBusy] = useState(false);
   const [missing, setMissing] = useState<Missing[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const q151 = item('15.1');
   const q152 = item('15.2');
   const q127 = item('12.7');
   const nnPart = q152.parts!.find((p) => p.key === 'non-negotiables')!;
@@ -68,15 +68,11 @@ export function PrioritiesPage() {
 
   return (
     <AssessmentFrame part="priorities" wide>
+      <QuestionProgress section="Priorities" current={PRIORITY_PAGES + 1} total={PRIORITY_PAGES + 1} />
       <div className="flex flex-col gap-2">
-        <p className="text-small font-bold ui-label"><span className="hidden lg:inline">Part 8 of 8 · </span>Last step</p>
-        <h1 className="font-display text-h1 font-normal">How much does each area matter to you?</h1>
-        <p className="text-muted">Several can be equally important — this isn’t a ranking. Your choices are private and shape how your results are weighted.</p>
+        <h1 className="font-display text-h1 heading-weight">One last check</h1>
+        <p className="text-muted">Confirm these and you’re done. Your choices are private and shape how your results are weighted.</p>
       </div>
-
-      <section aria-label={q151.text} className="rounded-card border border-line bg-surface p-5 sm:p-7">
-        <MatrixInput it={q151} answers={answers} onSet={(k, v) => set(k, v)} heading={false} />
-      </section>
 
       <section aria-labelledby="review" className="flex flex-col gap-5 rounded-card border border-line bg-surface p-5 sm:p-7">
         <h2 id="review" className="font-display text-title font-medium">
@@ -157,8 +153,8 @@ export function PrioritiesPage() {
       )}
 
       <div className="flex flex-wrap justify-between gap-3">
-        <Button asChild variant="secondary">
-          <Link href="/assessment/needs/boundaries">Back</Link>
+        <Button asChild variant="secondary" className="btn-back">
+          <Link href={`/assessment/priorities/${PRIORITY_PAGES}`}>Back</Link>
         </Button>
         <Button onClick={finish} disabled={busy}>
           {busy ? 'Finishing…' : 'Finish assessment'}

@@ -13,6 +13,8 @@ import {
   wantsReminders,
   cancelPendingInvitations,
   claimInvitation,
+  confirmationsOf,
+  insertConfirmation,
   declineInvitationRow,
   versionNoOf,
   countRecentAudit,
@@ -291,6 +293,8 @@ export type SaveSessionAnswersOutcome = { ok: true; results: boolean } | { ok: f
 export async function saveSessionAnswers(userId: string, sessionId: string, inputs: readonly SessionAnswerInput[]): Promise<SaveSessionAnswersOutcome> {
   const qs = await questionsFor(userId, sessionId);
   if (!qs || qs.state !== 'WAITING_FOR_ASSESSMENT') return { ok: false, reason: 'closed' };
+  // Once confirmed, this person's part for the connection is frozen.
+  if ((await progressOf(userId, sessionId))?.me.confirmed) return { ok: false, reason: 'closed' };
   const rows: SessionAnswerWrite[] = [];
   for (const a of inputs) {
     const q = qs.questions.find((x) => x.ref === a.ref && x.kind === a.kind);
@@ -336,7 +340,12 @@ export async function runCompletionGate(sessionId: string): Promise<GateOutcome>
     if (!s || !s.participantBId) return 'not-ready';
     if (s.state !== 'WAITING_FOR_ASSESSMENT') return s.state === 'READY_FOR_ANALYSIS' || s.state === 'FAILED' ? 'frozen' : 'already';
     const people = [s.participantAId, s.participantBId];
-    const versions = await Promise.all(people.map((p) => currentSubmittedVersion(tx, p)));
+    // Both people must have confirmed their summary; each snapshot is frozen from the version they confirmed.
+    const confirmed = await confirmationsOf(tx, sessionId);
+    const versions = people.map((p) => {
+      const c = confirmed.find((x) => x.userId === p);
+      return c ? { id: c.assessmentVersionId } : null;
+    });
     if (versions.some((v) => !v)) return 'not-ready';
     for (const p of people) {
       const own = await sessionAnswersBy(tx, sessionId, p);
@@ -467,6 +476,60 @@ async function writeResult(tx: Tx, sessionId: string, aId: string, bId: string) 
   });
   await insertEvent(tx, EVENTS.resultReady, 'RESULTS_READY');
   if (result.pair?.capNote.length) await insertEvent(tx, EVENTS.resultCapNote, 'RESULTS_READY');
+}
+
+// ------------------------------------------------------------------ review and confirm
+
+export interface PersonProgress {
+  /** A submitted assessment and every required answer for this connection. */
+  assessment: boolean;
+  /** Reviewed the summary and confirmed; the snapshot is frozen from that version. */
+  confirmed: boolean;
+}
+
+/** Done / not done for the caller and their partner, never any answers. Null unless the caller is a participant. */
+export async function progressOf(userId: string, sessionId: string): Promise<{ me: PersonProgress; partner: PersonProgress } | null> {
+  return withSystem({ action: 'session.progress_read', actorId: userId, targetType: 'session', targetId: sessionId }, async (tx) => {
+    const s = await getSession(tx, sessionId);
+    if (!s || !s.participantBId || (s.participantAId !== userId && s.participantBId !== userId)) return null;
+    const confirmed = await confirmationsOf(tx, sessionId);
+    const one = async (p: string): Promise<PersonProgress> => {
+      const other = p === s.participantAId ? s.participantBId! : s.participantAId;
+      const own = await sessionAnswersBy(tx, sessionId, p);
+      const items = shownSessionItems(own).map((id) => itemQuestion(id, id.startsWith('17.') ? 'section_17' : 'session_question'));
+      const asked = (await questionsAskedBy(tx, other, sessionId)).map((q) => ({ ref: q.id, kind: 'custom_question' as const, required: q.format !== 'free_text' }));
+      const done = Boolean(await currentSubmittedVersion(tx, p)) && !missingAnswers([...items, ...(asked as QuestionToAnswer[])], own).length;
+      return { assessment: done, confirmed: confirmed.some((c) => c.userId === p) };
+    };
+    const partnerId = s.participantAId === userId ? s.participantBId : s.participantAId;
+    return { me: await one(userId), partner: await one(partnerId) };
+  });
+}
+
+export type ConfirmOutcome = { ok: true; results: boolean } | { ok: false; reason: 'closed' | 'incomplete' | 'already' };
+
+/**
+ * Review and confirm: freezes this person's assessment version for this connection. Their later profile or
+ * assessment edits never change it. When both have confirmed, the completion gate runs the analysis.
+ */
+export async function confirmAssessment(userId: string, sessionId: string): Promise<ConfirmOutcome> {
+  const out = await withSystem({ action: 'session.confirmed', actorId: userId, targetType: 'session', targetId: sessionId }, async (tx): Promise<ConfirmOutcome | { ok: true; results: boolean }> => {
+    const s = await lockSession(tx, sessionId);
+    if (!s || !s.participantBId || (s.participantAId !== userId && s.participantBId !== userId)) return { ok: false, reason: 'closed' };
+    if (s.state !== 'WAITING_FOR_ASSESSMENT') return { ok: false, reason: 'closed' };
+    const v = await currentSubmittedVersion(tx, userId);
+    if (!v) return { ok: false, reason: 'incomplete' };
+    const other = s.participantAId === userId ? s.participantBId : s.participantAId;
+    const own = await sessionAnswersBy(tx, sessionId, userId);
+    const items = shownSessionItems(own).map((id) => itemQuestion(id, id.startsWith('17.') ? 'section_17' : 'session_question'));
+    const asked = (await questionsAskedBy(tx, other, sessionId)).map((q) => ({ ref: q.id, kind: 'custom_question' as const, required: q.format !== 'free_text' }));
+    if (missingAnswers([...items, ...(asked as QuestionToAnswer[])], own).length) return { ok: false, reason: 'incomplete' };
+    if (!(await insertConfirmation(tx, { sessionId, userId, assessmentVersionId: v.id }))) return { ok: false, reason: 'already' };
+    return { ok: true, results: false };
+  });
+  if (!out.ok) return out;
+  const g = await runCompletionGate(sessionId);
+  return { ok: true, results: g === 'results' };
 }
 
 /** After a submit or a session answer: try every open session this person is in. */

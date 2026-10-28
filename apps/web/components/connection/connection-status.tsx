@@ -11,6 +11,9 @@ export type ConnectionStatusKind =
   | 'request_sent'
   | 'request_received'
   | 'your_turn'
+  | 'review'
+  | 'waiting_partner'
+  | 'failed'
   | 'joined'
   | 'analyzing'
   | 'map_ready'
@@ -28,6 +31,9 @@ const STATUS: Record<ConnectionStatusKind, { icon: LucideIcon; text: (name: stri
   request_sent: { icon: Mail, text: () => 'Request sent · waiting for an answer' },
   request_received: { icon: UserPlus, text: (n) => `${n} wants to compare with you` },
   your_turn: { icon: Clock, text: () => 'Your part is still open' },
+  review: { icon: Clock, text: () => 'Your part is done · review and confirm' },
+  waiting_partner: { icon: Hourglass, text: (n) => `You’ve confirmed · waiting for ${n}` },
+  failed: { icon: CircleDashed, text: () => 'Something went wrong · open to try again' },
   joined: { icon: Clock, text: () => 'Joined · still answering their assessment' },
   analyzing: { icon: CircleDashed, text: () => 'Both finished · putting your map together' },
   map_ready: { icon: Check, text: () => 'Compatibility Map ready · reports locked' },

@@ -9,6 +9,8 @@ import { constraintFlags, invitations, results, sessionCustomAnswers, sessions }
 
 export interface ConnectionRow {
   id: string;
+  /** The readable number: shown as CS-<n>. */
+  publicNo: number;
   participantAId: string;
   participantBId: string | null;
   state: (typeof sessions.$inferSelect)['state'];
@@ -45,6 +47,7 @@ export async function listOwnConnections(userId: string, onlyId?: string): Promi
       const i = invBySession.get(s.id);
       return {
         id: s.id,
+        publicNo: s.publicNo,
         participantAId: s.participantAId,
         participantBId: s.participantBId,
         state: s.state,

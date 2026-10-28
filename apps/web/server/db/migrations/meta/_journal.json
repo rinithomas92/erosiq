@@ -78,6 +78,13 @@
       "when": 1793130918535,
       "tag": "0010_user_theme",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1793198105800,
+      "tag": "0011_session_confirm",
+      "breakpoints": true
     }
   ]
 }

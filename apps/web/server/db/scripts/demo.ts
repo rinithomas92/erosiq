@@ -83,8 +83,9 @@ async function answerConnection(userId: string, sessionId: string) {
   for (let round = 0; round < 3; round++) {
     const qs = (await sessions.questionsFor(userId, sessionId))!.questions.filter((q) => q.required);
     const r = await sessions.saveSessionAnswers(userId, sessionId, qs.map((q) => ({ ref: q.ref, kind: q.kind, value: q.options[0]!.code })));
-    if (!r.ok || r.results) return;
+    if (!r.ok || r.results) break;
   }
+  await sessions.confirmAssessment(userId, sessionId);
 }
 
 const alex = await person(PEOPLE[0]);

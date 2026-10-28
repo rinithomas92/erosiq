@@ -6,7 +6,7 @@ import { decryptField } from '@/server/crypto';
 import { photosEnabled, viewUrl } from '@/server/files/r2';
 import { getOwnAssessment } from '@/server/db/queries/assessment';
 import { getVisibleResult, listOwnConnections, ownSessionAnswers, type ConnectionRow } from '@/server/db/queries/sessions';
-import { questionsFor, type QuestionToAnswer } from '@/server/domain/sessions';
+import { progressOf, questionsFor, type PersonProgress, type QuestionToAnswer } from '@/server/domain/sessions';
 import type { StoredMap } from '@/server/domain/map';
 import type { FreeResult } from '@/server/domain/scores';
 import { freeResultFor } from '@/server/domain/scores';
@@ -22,6 +22,10 @@ export type ConnectionStatus =
   | 'invite-sent'
   | 'invite-expired'
   | 'answering'
+  /** My assessment is done: review the summary and confirm. */
+  | 'review'
+  /** I confirmed; waiting for my partner to finish or confirm. */
+  | 'waiting-partner'
   | 'analyzing'
   | 'failed'
   | 'map-ready'
@@ -30,6 +34,10 @@ export type ConnectionStatus =
 
 export interface ConnectionView {
   id: string;
+  /** The readable session number, for example CS-1001. */
+  code: string;
+  /** Done / not done for each person while the connection is open. Never any answers. */
+  progress?: { me: PersonProgress; partner: PersonProgress };
   role: 'inviter' | 'invitee';
   status: ConnectionStatus;
   /** Partner's first name once they have joined; before that the inviter's own label, if any. */
@@ -77,6 +85,7 @@ function view(c: ConnectionRow, me: string): ConnectionView {
   const label = c.invite?.labelEnc && c.invite.keyVersion ? decryptField(c.invite.labelEnc, c.invite.keyVersion) : null;
   return {
     id: c.id,
+    code: `CS-${c.publicNo}`,
     role: inviter ? 'inviter' : 'invitee',
     status,
     name: joined || !inviter ? (c.partner?.firstName ?? null) : label,
@@ -88,9 +97,18 @@ function view(c: ConnectionRow, me: string): ConnectionView {
   };
 }
 
+/** Splits "answering" into answering, review and waiting-partner using done / not done for each person. */
+async function withProgress(v: ConnectionView, me: string): Promise<ConnectionView> {
+  if (v.status !== 'answering') return v;
+  const progress = await progressOf(me, v.id);
+  if (!progress) return v;
+  const status: ConnectionStatus = progress.me.confirmed ? 'waiting-partner' : progress.me.assessment ? 'review' : 'answering';
+  return { ...v, status, progress };
+}
+
 export const listConnections = cache(async (): Promise<ConnectionView[]> => {
   const { user } = await requireProfile();
-  const views = (await listOwnConnections(user.id)).map((c) => view(c, user.id));
+  const views = await Promise.all((await listOwnConnections(user.id)).map((c) => withProgress(view(c, user.id), user.id)));
   return Promise.all(views.map(async (v) => (v.status === 'map-ready' ? { ...v, bill: (await billView(user.id, v.id))?.state } : v)));
 });
 
@@ -125,7 +143,7 @@ export const getConnection = cache(async (id: string): Promise<ConnectionDetail 
   const { user } = await requireProfile();
   const [row] = await listOwnConnections(user.id, id);
   if (!row) return null;
-  const base = view(row, user.id);
+  const base = await withProgress(view(row, user.id), user.id);
   let map: MapView | null = null;
   let free: FreeResult | null = null;
   let unlocked = false;

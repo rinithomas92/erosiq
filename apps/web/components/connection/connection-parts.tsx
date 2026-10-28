@@ -17,34 +17,6 @@ import { InviteDialog } from './invite-dialog';
 
 const card = 'flex flex-col gap-3 rounded-card border border-line bg-surface p-6 sm:p-7';
 
-/** Steps of a connection (wireframe 19): what happened and what's next, never how far the partner is. */
-export function Timeline({ steps }: { steps: { label: string; note: string; state: 'done' | 'now' | 'next' }[] }) {
-  return (
-    <ol className="flex flex-col">
-      {steps.map((s) => (
-        <li key={s.label} className="flex items-start gap-4 py-3">
-          <span
-            aria-hidden
-            className={cn(
-              'grid size-[30px] shrink-0 place-items-center rounded-full border-2 border-ctl text-muted',
-              s.state === 'done' && 'border-action bg-action text-on-action',
-              s.state === 'now' && 'border-[3px] border-action text-fg',
-            )}
-          >
-            {s.state === 'done' && <Check className="size-4" strokeWidth={3} />}
-          </span>
-          <div>
-            <b>{s.label}</b>
-            <span className="sr-only"> ({s.state === 'done' ? 'done' : s.state === 'now' ? 'current step' : 'later'})</span>
-            <br />
-            <span className="text-label text-muted">{s.note}</span>
-          </div>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 export function CancelConnection({ sessionId, label = 'Cancel this connection' }: { sessionId: string; label?: string }) {
   const router = useRouter();
   const [confirm, setConfirm] = useState(false);
@@ -278,7 +250,7 @@ export function YourPart({ detail, name }: { detail: ConnectionDetail; name: str
         {part.assessment === 'submitted' ? (
           <>
             <p>
-              Version {part.assessmentVersion} will be used for this connection. Your answers and priorities are frozen into it when you’ve both finished, so later
+              Version {part.assessmentVersion} will be used for this connection. When you review and confirm, your answers and priorities are frozen into it, so later
               changes won’t alter this result.
             </p>
             <Link href="/assessment/me" className="self-start font-semibold underline">
@@ -314,12 +286,17 @@ export function YourPart({ detail, name }: { detail: ConnectionDetail; name: str
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant={part.assessment === 'submitted' ? 'primary' : 'secondary'} onClick={save} disabled={pending}>
+        <Button variant='secondary' onClick={save} disabled={pending}>
           {pending ? 'Saving…' : 'Save my answers'}
         </Button>
         <span role="status" className="text-label text-muted">
           {msg ?? (missing ? `${missing} still to answer` : savedAll ? 'All answered' : '')}
         </span>
+        {savedAll && part.assessment === 'submitted' && (
+          <Button asChild>
+            <Link href={`/c/${detail.id}/review`}>Review and confirm</Link>
+          </Button>
+        )}
       </div>
     </div>
   );

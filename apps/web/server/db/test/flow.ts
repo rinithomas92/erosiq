@@ -34,5 +34,7 @@ export async function pairWithResult(tag: string): Promise<{ a: U; b: U; session
     const qs = (await d.questionsFor(u.id, inv.sessionId))!.questions.filter((q) => q.required);
     await d.saveSessionAnswers(u.id, inv.sessionId, qs.map((q) => ({ ref: q.ref, kind: q.kind, value: q.options[0]!.code })));
   }
+  // Review and confirm: the analysis runs when both have confirmed.
+  for (const u of [a, b]) await d.confirmAssessment(u.id, inv.sessionId);
   return { a, b, sessionId: inv.sessionId };
 }

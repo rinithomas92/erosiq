@@ -56,11 +56,13 @@ export default async function HomePage() {
                 <Link href={`/c/${c.id}`} className="flex items-center gap-4 rounded-card border border-line bg-surface p-5 hover:bg-tint">
                   <Avatar avatarKey={c.avatarKey ?? 'avatar-05'} name={c.name ?? '?'} size={48} photoUrl={c.photoUrl} />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <b className="truncate text-lg">{c.name ?? c.erosId ?? 'Your invitation'}</b>
+                    <b className="truncate text-lg">
+                      {c.name ?? c.erosId ?? 'Your invitation'} <span className="text-label font-normal text-muted">· {c.code}</span>
+                    </b>
                     <ConnectionStatus kind={kindOf(c, s.status === 'COMPLETED')} partnerName={c.name ?? 'They'} />
                   </span>
-                  <span aria-hidden className="text-label font-semibold underline">
-                    Open
+                  <span aria-hidden className="rounded-button border-2 border-ctl px-4 py-2 text-label font-semibold">
+                    {ctaOf(c)}
                   </span>
                 </Link>
               </li>
@@ -103,6 +105,28 @@ export default async function HomePage() {
   );
 }
 
+/** The one clear button on a connection card: what to do next. */
+function ctaOf(c: ConnectionView): string {
+  switch (c.status) {
+    case 'request-received':
+      return 'Respond';
+    case 'invite-sent':
+      return 'Share invite';
+    case 'invite-expired':
+      return 'Send a fresh one';
+    case 'answering':
+      return 'Continue';
+    case 'review':
+      return 'Review and confirm';
+    case 'failed':
+      return 'Try again';
+    case 'map-ready':
+      return c.bill === 'PAID' ? 'Read report' : c.bill === 'PARTNER_PAID_HALF' ? 'Pay my half' : 'See results';
+    default:
+      return 'View';
+  }
+}
+
 function kindOf(c: ConnectionView, assessmentDone: boolean): ConnectionStatusKind {
   switch (c.status) {
     case 'request-received':
@@ -115,9 +139,14 @@ function kindOf(c: ConnectionView, assessmentDone: boolean): ConnectionStatusKin
       return 'invite_expired';
     case 'answering':
       return assessmentDone ? 'joined' : 'your_turn';
+    case 'review':
+      return 'review';
+    case 'waiting-partner':
+      return 'waiting_partner';
     case 'analyzing':
-    case 'failed':
       return 'analyzing';
+    case 'failed':
+      return 'failed';
     case 'map-ready':
       return c.bill === 'CHOOSE' ? 'results_ready' : c.bill === 'I_PAID_HALF' ? 'waiting_half' : c.bill === 'PARTNER_PAID_HALF' ? 'partner_paid_half' : c.bill === 'PAID' ? 'story_ready' : 'map_ready';
     case 'declined':

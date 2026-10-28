@@ -10,6 +10,7 @@ import {
   analyseSession,
   answerRequest as answer,
   cancelSession,
+  confirmAssessment,
   createInvite as create,
   declineInvite as decline,
   inviteLinkFor,
@@ -137,4 +138,15 @@ export async function retryAnalysis(input: { sessionId: string }): Promise<Simpl
   if (!user || !id.success) return { ok: false };
   if (!(await listOwnConnections(user.id, id.data)).length) return { ok: false }; // participants only (RLS)
   return { ok: (await analyseSession(id.data)) === 'results' };
+}
+
+export type ConfirmAssessmentResult = { ok: true; results: boolean } | { ok: false; reason: 'signed-out' | 'invalid' | 'closed' | 'incomplete' | 'already' };
+
+/** Review and confirm: freezes the caller's assessment version for this connection. */
+export async function confirmMyAssessment(input: { sessionId: string }): Promise<ConfirmAssessmentResult> {
+  const user = await getCurrentUser();
+  const id = uuid.safeParse(input.sessionId);
+  if (!user) return { ok: false, reason: 'signed-out' };
+  if (!id.success) return { ok: false, reason: 'invalid' };
+  return confirmAssessment(user.id, id.data);
 }

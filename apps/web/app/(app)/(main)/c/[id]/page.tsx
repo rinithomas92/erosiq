@@ -4,12 +4,15 @@ import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { CompatibilityMap } from '@/components/connection/compatibility-map';
 import { FreeResultView } from '@/components/results/free-result';
-import { Analyzing, CancelConnection, InviteLinkCard, RequestCard, Timeline, YourPart } from '@/components/connection/connection-parts';
+import { Analyzing, CancelConnection, InviteLinkCard, RequestCard, YourPart } from '@/components/connection/connection-parts';
+import { ReminderCard } from '@/components/connection/reminder-card';
+import { StepTracker, stepsOf } from '@/components/connection/step-tracker';
+import { Button } from '@/components/ui/button';
 import { Avatar } from '@/components/profile/avatar';
 import { requireProfile } from '@/server/auth/session';
 import { BillCard } from '@/components/connection/bill-card';
 import { MomentPage, PairBanner, ThemeMoment } from '@/components/theme/theme-slots';
-import { getConnection, photoUrlFor, type ConnectionDetail } from '@/server/loaders/connections';
+import { getConnection, photoUrlFor } from '@/server/loaders/connections';
 import { billFor } from '@/server/loaders/payments';
 
 export const metadata: Metadata = { title: 'Connection' };
@@ -19,24 +22,9 @@ type Props = { params: Promise<{ id: string }> };
 
 const date = (d: Date | null) => (d ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(d) : '');
 
-function steps(c: ConnectionDetail, name: string) {
-  const joined = Boolean(c.joinedAt);
-  const mineDone = c.part ? c.part.assessment === 'submitted' && c.part.questions.every((q) => !q.required || q.answer) : false;
-  const s: { label: string; note: string; state: 'done' | 'now' | 'next' }[] = [
-    { label: c.role === 'inviter' ? 'Invitation created' : `${name} invited you`, note: date(c.createdAt), state: 'done' },
-    {
-      label: c.role === 'inviter' ? `${name} joined` : 'You joined',
-      note: joined ? date(c.joinedAt) : 'Waiting for them to open your invitation',
-      state: joined ? 'done' : 'now',
-    },
-    { label: 'Your part', note: mineDone ? 'Done' : 'Your assessment and a few questions about this connection', state: !joined ? 'next' : mineDone ? 'done' : 'now' },
-    { label: `${name}’s part`, note: 'In progress — we never show how far along they are', state: joined && mineDone ? 'now' : 'next' },
-    { label: 'Your shared Compatibility Map', note: 'You both see the same map', state: 'next' },
-  ];
-  return s;
-}
-
-// 19–21 · Connection page /c/:id (wireframes 19–21): waiting, your part, analyzing, then the free map.
+// 19–21 · Connection page /c/:id (wireframes 19–21). One page for both people, with the step tracker on top:
+// waiting to join, your part, review and confirm, waiting for your partner, analysing, then the free map.
+const TRACKED = ['invite-sent', 'answering', 'review', 'waiting-partner', 'analyzing', 'failed', 'map-ready'];
 export default async function ConnectionPage({ params }: Props) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
@@ -58,11 +46,13 @@ export default async function ConnectionPage({ params }: Props) {
             {c.avatarKey && <Avatar avatarKey={c.avatarKey} name={c.name} size={56} photoUrl={c.photoUrl} className="-ml-5 border-[3px] border-page" />}
           </span>
           <div>
-            <p className="text-small font-bold ui-label">Connection</p>
+            <p className="text-small font-bold ui-label">Connection {c.code}</p>
             <h1 className="font-display text-h1 font-normal">{title}</h1>
           </div>
         </div>
       )}
+
+      {TRACKED.includes(c.status) && <StepTracker steps={stepsOf(c, c.unlocked)} partnerName={c.name ?? 'Your partner'} />}
 
       {c.status === 'map-ready' && c.free && (
         <FreeResultView free={c.free} me={profile.firstName} them={name} sessionId={c.id} unlocked={c.unlocked} date={date(c.map?.createdAt ?? null)} billCard={bill ? <BillCard sessionId={c.id} bill={bill} meName={profile.firstName} partnerName={name} /> : undefined} />
@@ -87,7 +77,6 @@ export default async function ConnectionPage({ params }: Props) {
                   : 'They haven’t opened your invitation yet. You can share the link again or cancel. Meanwhile, your own assessment is ready to go.'}
             </p>
             <ThemeMoment name="waiting" className="items-start" />
-            <Timeline steps={steps(c, name)} />
           </section>
           <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
             {c.status !== 'request-sent' && <InviteLinkCard sessionId={c.id} />}
@@ -96,14 +85,38 @@ export default async function ConnectionPage({ params }: Props) {
         </div>
       )}
 
-      {c.status === 'answering' && c.part && (
+      {(c.status === 'answering' || c.status === 'review') && c.part && (
         <div className="flex flex-wrap items-start gap-7">
           <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+            {c.status === 'review' && (
+              <section aria-labelledby="rv" className="flex flex-col items-start gap-3 rounded-card border-2 border-sel-border bg-surface p-6">
+                <h2 id="rv" className="font-display text-h2 heading-weight">
+                  Your part is done. Review and confirm.
+                </h2>
+                <p className="text-muted">Look over your answers by section, change anything you like, then confirm. {name} never sees them.</p>
+                <Button asChild>
+                  <Link href={`/c/${c.id}/review`}>Review and confirm</Link>
+                </Button>
+              </section>
+            )}
             <YourPart detail={c} name={name} />
           </div>
           <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-card border border-line bg-surface p-6">
-            <h2 className="font-display text-title font-medium">Where things are</h2>
-            <Timeline steps={steps(c, name)} />
+            <h2 className="font-display text-title font-medium">Need to stop?</h2>
+            <p className="text-label text-muted">Either of you can end this connection before results. Nothing either of you answered is shared.</p>
+            <CancelConnection sessionId={c.id} />
+          </aside>
+        </div>
+      )}
+
+      {c.status === 'waiting-partner' && (
+        <div className="flex flex-wrap items-start gap-7">
+          <div className="min-w-0 flex-[999_1_560px]">
+            <MomentPage />
+            <ReminderCard name={name} />
+          </div>
+          <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-card border border-line bg-surface p-6">
+            <h2 className="font-display text-title font-medium">Need to stop?</h2>
             <CancelConnection sessionId={c.id} />
           </aside>
         </div>

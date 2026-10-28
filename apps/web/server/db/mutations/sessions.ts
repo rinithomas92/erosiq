@@ -16,6 +16,7 @@ import {
   results,
   sessionCustomAnswers,
   sessions,
+  sessionConfirmations,
   sessionSnapshots,
   notifications,
   user,
@@ -252,4 +253,19 @@ export async function alreadyReminded(tx: Tx, userId: string, sessionId: string)
     .where(and(eq(notifications.userId, userId), eq(notifications.sessionId, sessionId), eq(notifications.kind, 'reminder')))
     .limit(1);
   return r.length > 0;
+}
+
+// ------------------------------------------------------------------ review and confirm
+
+/** Records that this person confirmed their summary, and which assessment version they confirmed. */
+export async function insertConfirmation(tx: Tx, v: { sessionId: string; userId: string; assessmentVersionId: string }): Promise<boolean> {
+  const r = await tx.insert(sessionConfirmations).values(v).onConflictDoNothing().returning({ id: sessionConfirmations.userId });
+  return r.length > 0;
+}
+
+export async function confirmationsOf(tx: Tx, sessionId: string): Promise<{ userId: string; assessmentVersionId: string }[]> {
+  return tx
+    .select({ userId: sessionConfirmations.userId, assessmentVersionId: sessionConfirmations.assessmentVersionId })
+    .from(sessionConfirmations)
+    .where(eq(sessionConfirmations.sessionId, sessionId));
 }

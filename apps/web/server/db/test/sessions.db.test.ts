@@ -66,6 +66,15 @@ describe.skipIf(!hasDb)('sessions and the completion gate', () => {
       expect(r.ok).toBe(true);
     }
 
+    // Everything is answered, but nothing runs until both people review and confirm.
+    expect((await asSystem<{ state: string }>(`select state from sessions where id = $1`, [inv.sessionId])).rows[0]!.state).toBe('WAITING_FOR_ASSESSMENT');
+    expect(await d.progressOf(a.id, inv.sessionId)).toEqual({ me: { assessment: true, confirmed: false }, partner: { assessment: true, confirmed: false } });
+    expect(await d.confirmAssessment(a.id, inv.sessionId)).toEqual({ ok: true, results: false });
+    expect(await d.confirmAssessment(a.id, inv.sessionId)).toEqual({ ok: false, reason: 'already' });
+    // A confirmed part is frozen for this connection.
+    expect(await d.saveSessionAnswers(a.id, inv.sessionId, [])).toEqual({ ok: false, reason: 'closed' });
+    expect(await d.confirmAssessment(b.id, inv.sessionId)).toEqual({ ok: true, results: true });
+
     const s = await asSystem<{ state: string }>(`select state from sessions where id = $1`, [inv.sessionId]);
     expect(s.rows[0]!.state).toBe('RESULTS_READY');
     const results = await asSystem(`select * from results where session_id = $1`, [inv.sessionId]);
@@ -105,7 +114,10 @@ describe.skipIf(!hasDb)('sessions and the completion gate', () => {
     await Promise.all([answer(x), answer(y)]);
     const [rx, ry] = await Promise.all([answer(x), answer(y)]);
     expect([rx, ry].every((r) => r.ok)).toBe(true);
-    expect([rx, ry].filter((r) => r.ok && r.results).length).toBeGreaterThanOrEqual(1);
+    // Both confirm at the same moment: the gate still produces one result.
+    const [cx, cy] = await Promise.all([d.confirmAssessment(x.id, inv.sessionId), d.confirmAssessment(y.id, inv.sessionId)]);
+    expect([cx, cy].every((r) => r.ok)).toBe(true);
+    expect([cx, cy].filter((r) => r.ok && r.results).length).toBeGreaterThanOrEqual(1);
     expect((await asSystem(`select 1 from results where session_id = $1`, [inv.sessionId])).rowCount).toBe(1);
   });
 
