@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { item, rowKeys, type Answers } from '@/lib/assessment/flow';
+import { CoupleSofa } from '@/components/theme/couple-art';
 import { AssessmentFrame } from './assessment-shell';
 import { useEditor } from './editor-provider';
 import { MatrixInput } from './item-input';
@@ -49,6 +50,7 @@ export function PrioritiesIntro() {
           <li>{PRIORITY_PAGES} short pages, then a quick check</li>
           <li>Saved as you go, so you can leave and come back</li>
         </ul>
+        <CoupleSofa className="max-w-[220px] self-center pt-4 lg:self-start" />
         <div className="flex flex-wrap gap-3 pt-2">
           <Button asChild>
             <Link href={`${base}/${started ? step : 1}`}>{started ? 'Continue' : 'Start'}</Link>

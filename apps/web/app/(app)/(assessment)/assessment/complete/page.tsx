@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Check, Info } from 'lucide-react';
 import { InviteEntry } from '@/components/connection/invite-entry';
+import { CoupleEarphones } from '@/components/theme/couple-art';
 import { MomentPage, PairBanner } from '@/components/theme/theme-slots';
 import { Button } from '@/components/ui/button';
 import { requireProfile } from '@/server/auth/session';
@@ -21,6 +22,7 @@ export default async function AssessmentCompletePage() {
     <main id="main" className="mx-auto flex max-w-[720px] flex-col items-start gap-5 px-4 py-14 sm:px-8 sm:py-20">
       <MomentPage />
       <PairBanner className="w-full" />
+      <CoupleEarphones className="max-w-[180px]" />
       <span aria-hidden className="grid size-[72px] place-items-center rounded-full bg-action text-on-action">
         <Check className="size-8" strokeWidth={2.4} />
       </span>

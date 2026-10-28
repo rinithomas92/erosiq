@@ -91,3 +91,34 @@ export function CoupleSofa({ className }: { className?: string }) {
     </Art>
   );
 }
+
+/** A couple sharing a dessert (waiting and quiet screens). */
+export function CoupleDessert({ className }: { className?: string }) {
+  return (
+    <Art label="A couple sharing a dessert with two spoons" viewBox="0 0 240 180" className={className}>
+      <circle cx="70" cy="62" r="20" />
+      <circle cx="170" cy="62" r="20" />
+      <path d="M44 150C44 112 56 98 70 98S96 112 96 150M144 150C144 112 156 98 170 98S196 112 196 150" />
+      <path style={TINT} d="M96 140h48l-6 22h-36z" />
+      <path d="M104 140q16-26 32 0" />
+      <path d="M92 118L108 138M148 118L132 138" />
+      <path style={HEART} d="M120 70c-8-7-16 1-1 12 15-11 7-19 1-12z" />
+    </Art>
+  );
+}
+
+/** A couple walking their dog (the signed-out pages). */
+export function CoupleWalk({ className }: { className?: string }) {
+  return (
+    <Art label="A couple walking a dog together" viewBox="0 0 240 180" className={className}>
+      <circle cx="62" cy="46" r="16" />
+      <circle cx="108" cy="46" r="16" />
+      <path d="M44 128C42 94 52 80 62 80S82 94 80 128M90 128C88 94 98 80 108 80S128 94 126 128" />
+      <path d="M44 128v28M62 128v28M90 128v28M108 128v28" />
+      <path d="M78 96q14 8 14 0" />
+      <path d="M126 98C148 104 160 122 168 134" />
+      <path d="M160 140c0-14 24-14 28-4l18 2v14h-8v-8h-24v8h-8z" />
+      <circle cx="190" cy="132" r="3" style={HEART} />
+    </Art>
+  );
+}
