@@ -111,7 +111,6 @@
   --color-tint: var(--tint);
   --color-fg: var(--text);
   --color-muted: var(--muted);
-  --color-label: var(--label);
   --color-line: var(--divider);
   --color-ctl: var(--control-border);
   --color-action: var(--primary);

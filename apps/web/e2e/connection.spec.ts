@@ -8,6 +8,9 @@ test.skip(!process.env.DATABASE_URL && !process.env.CI, 'needs the local databas
 /** Section 17 and the other person's questions: answer every group, save, repeat if more appear (10.4/10.5). */
 async function answerConnectionQuestions(page: Page) {
   for (let round = 0; round < 3; round++) {
+    // Wait for the form (the page may still be loading); if it never appears there is nothing left to answer.
+    const formShown = await page.getByRole('button', { name: 'Save my answers' }).waitFor({ timeout: 15_000 }).then(() => true, () => false);
+    if (!formShown) return;
     const groups = page.locator('main [role="radiogroup"]');
     const n = await groups.count();
     if (!n) return;
@@ -15,9 +18,19 @@ async function answerConnectionQuestions(page: Page) {
     await page.getByRole('button', { name: 'Save my answers' }).click();
     // Either the page refreshes with any newly revealed questions, or (last answer) turns into the map.
     await expect(page.getByRole('button', { name: 'Saving…' })).toHaveCount(0, { timeout: 20_000 });
-    await page.waitForLoadState('networkidle');
+    // Not "networkidle": connection pages refresh on a timer, so the network is never quiet for long.
+    await page.waitForTimeout(1500);
     if (!(await page.getByRole('button', { name: 'Save my answers' }).count())) return;
   }
+}
+
+/** Review and confirm: open the summary from the connection page and confirm it. */
+async function reviewAndConfirm(page: Page, connection: string) {
+  await page.goto(connection);
+  await page.getByRole('link', { name: 'Review and confirm' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Review and confirm' })).toBeVisible();
+  await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await expect(page).toHaveURL(new RegExp(`${connection}$`));
 }
 
 const shot = async (p: Page, name: string) => {
@@ -48,7 +61,7 @@ test('invite, accept, both finish, both see the map', async ({ browser }, info) 
   await expect(invitee.getByRole('heading', { name: 'Alex invited you to compare compatibility' })).toBeVisible();
   await expectNoAxeViolations(invitee, 'invite landing');
   await invitee.getByRole('button', { name: 'Accept and sign in' }).click();
-  await expect(invitee).toHaveURL(/\/auth$/);
+  await expect(invitee).toHaveURL(/\/sign-in$/);
   await expect(invitee.getByText('You’re joining Alex’s invitation.')).toBeVisible();
   await signIn(invitee, newEmail('invitee'));
   await fillProfile(invitee, ['6', '6', '1992'], 'Something long-term');
@@ -72,41 +85,28 @@ test('invite, accept, both finish, both see the map', async ({ browser }, info) 
   await inviter.goto(connection);
   await answerConnectionQuestions(inviter);
 
+  // The invitee confirms first and sees a friendly waiting state; the analysis runs once both have confirmed.
+  await reviewAndConfirm(invitee, connection);
+  await expect(invitee.getByRole('heading', { name: /Waiting for Alex/ })).toBeVisible();
+  await expect(invitee.getByRole('navigation', { name: 'Where this connection is' })).toBeVisible();
+  await reviewAndConfirm(inviter, connection);
+
   for (const p of [inviter, invitee]) {
     await p.goto(connection);
-    await expect(p.getByRole('heading', { name: 'Overall compatibility' })).toBeVisible({ timeout: 20_000 });
-    await expect(p.getByRole('heading', { name: 'Six dimensions' })).toBeVisible();
-    await expect(p.locator('main').getByText(/\d\s?%/)).toHaveCount(0); // bands only, never a percentage
+    await expect(p.getByRole('heading', { name: 'Your results are ready' })).toBeVisible({ timeout: 20_000 });
+    await expect(p.getByRole('heading', { name: 'Compatibility Index' })).toBeVisible();
+    // Visible text only (innerText skips the <style> inside the theme art): never a percentage.
+    expect(await p.locator('main').innerText()).not.toMatch(/\d\s?%/);
   }
   await expectNoAxeViolations(inviter, 'map');
   await shot(inviter, 'map');
   await inviter.goto('/home');
-  await expect(inviter.getByText('Compatibility Map ready · reports locked')).toBeVisible();
-  await expect(inviter.getByText(/Your Compatibility Map with Jamie|Your Compatibility Map with .+ is ready/).first()).toBeVisible();
+  // The card names the connection (CS-number), says where it stands and offers one clear button.
+  await expect(inviter.getByText('Your results are ready · Unlock')).toBeVisible();
+  await expect(inviter.getByText(/CS-\d{4,}/).first()).toBeVisible();
+  await expect(inviter.getByText('See results')).toBeVisible();
 
-  // Milestone 6: one unlock (beta-free locally, D-067) opens both reports; each reads only their own.
-  await inviter.goto(`${connection}/unlock`);
-  await expectNoAxeViolations(inviter, 'unlock');
-  await inviter.getByRole('button', { name: /^(Unlock both reports|Pay \(test mode\))$/ }).click();
-  await expect(inviter.getByRole('heading', { name: 'Reports unlocked for both of you' })).toBeVisible({ timeout: 30_000 });
-  for (const p of [inviter, invitee]) {
-    await p.goto(`${connection}/report`);
-    await expect(p.getByRole('heading', { name: 'Your perspective on this connection' })).toBeVisible({ timeout: 20_000 });
-    for (const h of ['Overall summary', 'Your perspective', 'Six dimensions', 'Where you align', 'Worth understanding', 'Your boundaries', 'The combined picture']) {
-      await expect(p.getByRole('heading', { name: h, exact: true })).toBeVisible();
-    }
-    await expect(p.locator('article').getByText(/\d\s?%/)).toHaveCount(0);
-    const pdf = await p.request.get(`/api/reports/${connection.split('/c/')[1]}/pdf`);
-    expect(pdf.status()).toBe(200);
-    expect(pdf.headers()['content-type']).toBe('application/pdf');
-    expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF');
-    // The brand fonts are embedded, not a built-in fallback (D-068).
-    const fonts = (await pdf.body()).toString('latin1').match(/\/BaseFont \/\w+\+[\w-]+/g) ?? [];
-    expect(fonts.some((f) => f.includes('Newsreader'))).toBe(true);
-    expect(fonts.some((f) => f.includes('PlusJakartaSans'))).toBe(true);
-  }
-  await expectNoAxeViolations(invitee, 'report');
-  await shot(invitee, 'report');
+  // Unlock, the report and its PDFs are covered by bills.spec.ts and couple-report.spec.ts.
 
   // Milestone 7: deleting an account ends the connection for both; the other person sees only that.
   await invitee.goto('/settings');
@@ -116,6 +116,6 @@ test('invite, accept, both finish, both see the map', async ({ browser }, info) 
   await expect(invitee).toHaveURL(/\/$/);
   await inviter.goto('/home');
   await expect(inviter.getByText('A connection is no longer available.')).toBeVisible();
-  const gone = await inviter.goto(connection);
-  expect(gone?.status()).toBe(404);
+  await inviter.goto(connection);
+  await expect(inviter.getByRole('heading', { name: /This page isn.t here/ })).toBeVisible();
 });

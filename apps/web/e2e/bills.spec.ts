@@ -192,7 +192,10 @@ test.describe('the session bill', () => {
     const conn = await openConnection(alex, 'Jamie');
     const id = conn.split('/').pop()!;
 
-    expect((await riley.goto(`${conn}/unlock`))!.status()).toBe(404);
+    // A stranger sees only the not-found screen (the status is 200 when the page streams behind its loading shell).
+    await riley.goto(`${conn}/unlock`);
+    await expect(riley.getByRole('heading', { name: /This page isn.t here/ })).toBeVisible();
+    await expect(riley.getByRole('button', { name: /Pay|Unlock/ })).toHaveCount(0);
     expect((await riley.request.get(`/api/reports/${id}/pdf`)).status()).toBe(404);
     expect((await riley.request.get(`/api/reports/${id}/pdf/private`)).status()).toBe(404);
     // Not paid yet: a participant is asked to pay.
@@ -214,6 +217,7 @@ test.describe('the session bill', () => {
     // The stranger still gets nothing, now that it is paid.
     expect((await riley.request.get(`/api/reports/${id}/pdf`)).status()).toBe(404);
     expect((await riley.request.get(`/api/reports/${id}/pdf/private`)).status()).toBe(404);
-    expect((await riley.goto(`${conn}/report`))!.status()).toBe(404);
+    await riley.goto(`${conn}/report`);
+    await expect(riley.getByRole('heading', { name: /This page isn.t here/ })).toBeVisible();
   });
 });

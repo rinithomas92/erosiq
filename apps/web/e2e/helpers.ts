@@ -31,12 +31,11 @@ export async function typeCode(page: Page, code: string) {
 }
 
 export async function signIn(page: Page, email: string) {
-  await page.goto('/auth');
+  // Accounts use email + password now (D-090); a new address signs up, which also signs in.
+  await page.goto('/sign-up');
   await page.getByLabel('Email').fill(email);
-  await page.getByRole('button', { name: 'Send code' }).click();
-  await expect(page.getByRole('heading', { name: 'Enter the code' })).toBeVisible();
-  await typeCode(page, await readCode(email));
-  await page.getByRole('button', { name: 'Verify and continue' }).click();
+  await page.getByLabel('Password', { exact: true }).fill('Erosiq-test-Pass9!');
+  await page.getByRole('button', { name: 'Create account' }).click();
 }
 
 export async function fillProfile(page: Page, dob: [string, string, string], intention = 'Not sure yet') {
@@ -109,8 +108,19 @@ export async function completeAssessment(page: Page) {
   for (let i = 0; i < (await qualities.count()); i++) await qualities.nth(i).getByRole('radio').nth(2).click();
   await page.getByRole('link', { name: 'Save and continue' }).click();
   await expect(page).toHaveURL(/\/assessment\/priorities$/);
-  const ratings = page.getByRole('region', { name: 'How much should each area count in your results?' }).getByRole('radiogroup');
-  for (let i = 0; i < 7; i++) await ratings.nth(i).getByRole('radio', { name: 'Important', exact: true }).click();
+  // Priorities is its own section: an intro, short pages of two areas each, then one last check.
+  await page.getByRole('link', { name: 'Start', exact: true }).click();
+  // As many area pages as the item has (two rows each), until the check page.
+  for (let guard = 0; guard < 8 && !page.url().endsWith('/check'); guard++) {
+    const before = page.url();
+    const ratings = page.getByRole('region', { name: 'How much should each area count in your results?' }).getByRole('radiogroup');
+    await ratings.first().waitFor();
+    const rows = await ratings.count();
+    for (let i = 0; i < rows; i++) await ratings.nth(i).getByRole('radio', { name: 'Important', exact: true }).click();
+    await page.getByRole('link', { name: 'Next', exact: true }).click();
+    await expect(page).not.toHaveURL(before);
+  }
+  await expect(page).toHaveURL(/\/assessment\/priorities\/check$/);
   await page.getByRole('radio', { name: 'Still accurate' }).click();
   await page.getByRole('button', { name: 'Finish assessment' }).click();
   await expect(page).toHaveURL(/\/assessment\/complete$/);

@@ -14,6 +14,8 @@ export default defineConfig({
   use: {
     baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:3100',
     trace: 'retain-on-failure',
+    // A stale selector fails in half a minute instead of eating the whole test timeout.
+    actionTimeout: 30_000,
     // A returning visitor: the first-visit "Choose your vibe" gate is skipped by the saved theme cookie.
     storageState: { cookies: [{ name: 'erosiq-theme', value: 'sweetheart', domain: new URL(process.env.E2E_BASE_URL ?? 'http://localhost:3100').hostname, path: '/', expires: -1, httpOnly: false, secure: false, sameSite: 'Lax' }], origins: [] },
   },
