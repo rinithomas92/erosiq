@@ -28,10 +28,13 @@ Theme work is tracked in `THEMES_PROGRESS.md` (all 7 themes done). This file cov
 - Bugs found and fixed: a Tailwind colour token I had added (`text-label`) also made every `text-label` text muted, breaking contrast on buttons and the split pill; the e2e helpers were stale (email-code login, `/auth`, old headings, networkidle waits).
 - Unit tests 416 pass; DB tests pass except one payments-expiry test that is flaky when run in parallel and passes alone.
 
+### Task 5 follow-up: all seven themes (done, automated)
+- `e2e/themes.spec.ts` runs every theme at 1440 px and 375 px: the public pages (landing, picker, about, sign-in, sign-up, 404) and, signed in as the demo person, Home, Settings, My assessment, Priorities and a connection page. Each page must paint the chosen theme, have no serious or critical accessibility issue (contrast included), no console error and no sideways scroll. The signed-in runs save the theme on the account row first, so they also prove the account's theme wins over the browser's. All 28 combinations pass.
+
 ## Not done
-- The full manual QA in the other five themes (Plush picnic, Rainy café, Golden boardwalk, Cloud nine, Velvet Rose) at 375 px and 1440 px for every page and state. Only the picker, the landing page, and the Sweetheart / Moonlit automated runs were exercised. A second browser profile signing in on a fresh browser to confirm the theme saved in Neon wins was not run.
-- Settings checks (theme switch, Decorations, data download) were not clicked through in a browser.
-- The other themes' moment animations have not been watched.
+- Hand-checking each theme's look (art placement, moment animations playing) in a browser: only Sweetheart, Moonlit, Velvet Rose and the picker were looked at. The automated run checks accessibility, layout overflow and errors, not how the illustrations look.
+- Settings controls (theme switch, Decorations, data download, delete account) were not clicked through in every theme. Account deletion is covered once by the journey spec.
+- A literal second browser profile signing in on a fresh browser was not run; the account-wins check above covers the same rule through the database.
 
 ## Known issues
 - Pages that stream behind `loading.tsx` answer with status 200 and the not-found screen for a stranger (not 404). Nothing leaks (the PDF endpoints still return 404 and no payment controls render); the loading shell predates this work. The e2e checks now assert the not-found screen instead of the status.
