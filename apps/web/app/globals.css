@@ -20,6 +20,9 @@
   --heading-weight: 600;
   --progress-style: icons;
   --primary-fill: var(--primary);
+  /* Line-art colour and weight for the couple illustrations (components/theme/couple-art.tsx). */
+  --art-line: var(--text);
+  --art-stroke: 2.5px;
 }
 
 @theme {

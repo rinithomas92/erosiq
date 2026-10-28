@@ -15,4 +15,5 @@
   --radius-card: 24px; --radius-panel: 16px; --radius-control: 14px; --radius-button: 999px;
   --heading-weight: 600; --progress-style: icons;
   --primary-fill: var(--primary);
+  --art-line: var(--text); --art-stroke: 2.5px;
 }

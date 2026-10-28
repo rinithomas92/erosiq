@@ -11,7 +11,8 @@ import { listConnections, type ConnectionView } from '@/server/loaders/connectio
 import { ConnectionStatus, type ConnectionStatusKind } from '@/components/connection/connection-status';
 import { Avatar } from '@/components/profile/avatar';
 import { Updates } from '@/components/connection/updates';
-import { MomentPage, ThemeMoment } from '@/components/theme/theme-slots';
+import { CoupleEarphones } from '@/components/theme/couple-art';
+import { MomentPage } from '@/components/theme/theme-slots';
 import { homeUpdates } from '@/server/loaders/account';
 import { isPartComplete, PARTS } from '@/lib/assessment/flow';
 
@@ -68,7 +69,7 @@ export default async function HomePage() {
         ) : (
           <div className="flex flex-col items-start gap-4 rounded-card border border-line bg-surface p-7">
             <MomentPage />
-            <ThemeMoment name="empty" />
+            <CoupleEarphones className="max-w-[200px]" />
             <p className="text-lead">No connections yet. Invite someone you know to see where you align.</p>
             <InviteEntry erosId={profile.erosId} trigger={<Button variant="secondary">Invite someone</Button>} />
           </div>

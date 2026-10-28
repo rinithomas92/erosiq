@@ -14,6 +14,7 @@
   --radius-card: 4px; --radius-panel: 4px; --radius-control: 3px; --radius-button: 2px;
   --label-transform: uppercase; --label-tracking: 0.22em;
   --heading-weight: 400; --progress-style: line;
+  --art-line: var(--primary); --art-stroke: 1.25px; /* fine gold line */
   --primary-fill: linear-gradient(135deg, #ecd49a 0%, #d4af6a 45%, #b8924a 100%); /* gold foil */
 }
 
