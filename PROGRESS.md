@@ -3,37 +3,39 @@
 Theme work is tracked in `THEMES_PROGRESS.md` (all 7 themes done). This file covers the follow-up brief.
 
 ## Done
-- **Task 3: landing illustration.** The sample Compatibility Map is gone from the landing hero (`components/marketing/example-map.tsx` deleted). In its place: `CoupleCafe` in `components/theme/couple-art.tsx`, one inline SVG whose strokes and fills come from theme tokens (`--art-line`, `--art-stroke`, `--tint`, `--accent`). Velvet Rose draws it in fine gold line (1.25 px). The steam uses the shared `.amb` classes, so reduced motion and the Decorations setting turn it off. The separate hero moment above the headline was removed so there is one illustration there.
-- **Task 4 (partly).** `couple-art.tsx` also has `CoupleEarphones`, `HandsHeart` and `CoupleSofa`. Placed on the 404 page (`HandsHeart`) and the Home empty state (`CoupleEarphones`), replacing the themed "empty" moment there (one illustration per screen).
 
-## Not done (stopped at the usage limit: weekly usage was 79% when this brief started)
-Nothing below was started in code, so the tree is clean at the last commit.
+### Task 1: journey after an invite is accepted
+- Sessions get a readable number, shown as `CS-1001` and up (`sessions.public_no`, migration `0011_session_confirm.sql`).
+- `/c/:id` shows a five-step tracker (Invite accepted, Complete assessment, Review and confirm, Results, Report) with your status and your partner's as done / not yet only (`components/connection/step-tracker.tsx`, `progressOf` in `server/domain/sessions.ts`).
+- New `/c/:id/review`: your own answers by section with Edit on each (assessment sections start a new draft version through `OpenDraftButton`; connection-only answers edit on the connection page). Confirming (`confirmAssessment`) records the version you confirmed in `session_confirmations`; the completion gate now freezes each person's snapshot from that confirmed version, so later profile or assessment edits never change the session. A confirmed part is closed to further session answers.
+- Waiting state after you confirm: friendly card with the theme's waiting art and an in-app reminder (copy a message, or the device share sheet). No paid service.
+- The analysis runs automatically once both have confirmed (gate unchanged otherwise), then free results, the split / cover choice, mock payment and the couple report as before.
+- Home: one card per connection with the CS number, the current step and one button (Respond, Share invite, Continue, Review and confirm, See results, Pay my half, Read report, Try again, View). New statuses: review, waiting for partner, failed.
+- Declined, cancelled, expired and failed states keep their existing screens (each has a next action); I did not redesign them.
+- Privacy: the partner only ever gets done / not done; no answers, custom criteria or priorities.
 
-### Task 1: connection journey and Review and confirm
-What I found in the code:
-- A session row is already created when an invite is created (`createInvite` in `server/domain/sessions.ts`, `INVITE_CREATED` then `WAITING_FOR_JOIN`). `acceptInvite` moves it to `JOINED` then `WAITING_FOR_ASSESSMENT` and calls `runCompletionGate`. The same happens in `answerRequest` for ErosIQ ID requests.
-- Session ids are UUIDs. A readable id like `CS-1001` needs a new column (for example `sessions.public_no` from a sequence, shown as `CS-<n>`), added by migration `0011`.
-- The completion gate (`runCompletionGate`) runs automatically as soon as both people have finished; there is no confirm step, so nothing freezes by consent. The gate also writes the snapshots (`insertSnapshot`).
-- The connection page is `app/(app)/(main)/c/[id]/page.tsx`, fed by `server/loaders/connections.ts`; waiting, answering, analysing and free-result views already exist as components in `components/connection/` (`connection-parts.tsx`, `bill-panel.tsx`, `invite-landing.tsx`).
-Suggested plan:
-1. Migration: `session_confirmations (session_id, user_id, confirmed_at, assessment_version_id)` plus `sessions.public_no`. RLS like the other per-user tables (own row only; the partner sees only a boolean through a loader).
-2. `server/domain/sessions.ts`: new `confirmAssessment(userId, sessionId)` (guarded, freezes that person's snapshot at confirm time); change the gate to require both confirmations instead of both submissions.
-3. UI: a `StepTracker` (Invite accepted, Complete assessment, Review and confirm, Results, Report) on `/c/:id` showing own and partner status as done / not done only; a review screen grouped by section with Edit per section; a waiting card with a copy-link "Send a reminder" (in-app only).
-4. Home cards: one card per session with its current step and one button, covering waiting for join, joined, waiting for assessment, ready, analysing, results, report locked/unlocked, declined, cancelled, expired, failed.
-5. Keep the privacy rules: loaders return only done / not done for the partner.
+### Task 2: Priorities as its own section
+- `/assessment/priorities` is an intro ("Last step: what matters most to you", about 2 minutes, resumes at the first unfinished page); `/assessment/priorities/1..3` are two areas each with their own progress; `/assessment/priorities/check` is the confirm-and-submit page; the completion screen leads into Review and confirm when a connection is waiting for it. Same item 15.1 / 15.2, scales and weighting; autosave through the existing editor.
 
-### Task 2: split Priorities into its own section
-- Current code: `components/assessment/priorities-page.tsx` and the part list in `lib/assessment/flow.ts` (`PARTS`, `partQuestions`, `isPartComplete`). Plan: add a `priorities` entry to the flow after the dimension parts, an intro screen ("Last step: what matters most to you", estimated time), then one area (or small group) per page with its own progress, autosave through the existing editor provider, and a completion screen that links to Review and confirm. Same items, scales and weighting.
+### Task 3: landing illustration
+- Sample Compatibility Map removed; `CoupleCafe` (single inline SVG, strokes from `--art-line` / `--art-stroke`, fine gold in Velvet Rose, steam stops under reduced motion and Decorations Subtle/Off). Checked by eye in Velvet Rose (desktop) and Sweetheart (375 px).
 
-### Task 4 (rest)
-- Section complete, waiting-for-partner and calculating still use the theme's own moments (one illustration per screen; I did not replace the theme art there). The confirm step needs `CoupleSofa` once Task 1 exists.
+### Task 4: couple line art (partly)
+- `couple-art.tsx` has `CoupleCafe`, `CoupleEarphones`, `HandsHeart`, `CoupleSofa`. Used on the landing page, the 404, the Home empty state and the Review and confirm page (one per screen). Section complete, waiting and calculating keep each theme's own moment art (replacing it would discard the per-theme work).
 
-### Task 5: full QA in all 7 themes
-- Not run. It needs Postgres (`pnpm db:up`, `pnpm db:migrate`), two browser profiles and the finished Tasks 1 and 2.
-- Verified so far: typecheck, lint, build; first-visit gate by curl; the picker renders all 7 tiles.
+### Task 5: QA (partly)
+- Automated, in Sweetheart and Moonlit: the two-person journey spec runs sign-up, profile, invite link, accept, full assessment (new Priorities pages), review and confirm for both, waiting state, automatic analysis, results, Home card and account deletion; the bills spec (split / cover, refunds, PDFs, stranger gets no access) and the couple-report spec (payment screens with axe: contrast, console errors, sideways scroll) pass.
+- Bugs found and fixed: a Tailwind colour token I had added (`text-label`) also made every `text-label` text muted, breaking contrast on buttons and the split pill; the e2e helpers were stale (email-code login, `/auth`, old headings, networkidle waits).
+- Unit tests 416 pass; DB tests pass except one payments-expiry test that is flaky when run in parallel and passes alone.
 
-## Assumptions
-- Couple art uses `--art-line` / `--art-stroke` defined on `:root`, on the Sweetheart block (so a Sweetheart scope inside Velvet Rose resets them) and on Velvet Rose.
+## Not done
+- The full manual QA in the other five themes (Plush picnic, Rainy café, Golden boardwalk, Cloud nine, Velvet Rose) at 375 px and 1440 px for every page and state. Only the picker, the landing page, and the Sweetheart / Moonlit automated runs were exercised. A second browser profile signing in on a fresh browser to confirm the theme saved in Neon wins was not run.
+- Settings checks (theme switch, Decorations, data download) were not clicked through in a browser.
+- The other themes' moment animations have not been watched.
 
 ## Known issues
-- The landing couple art and the 404/empty illustrations were not looked at in a browser: the preview server could not start because another dev server holds this folder, and the browser pane refused the fallback port.
+- Pages that stream behind `loading.tsx` answer with status 200 and the not-found screen for a stranger (not 404). Nothing leaks (the PDF endpoints still return 404 and no payment controls render); the loading shell predates this work. The e2e checks now assert the not-found screen instead of the status.
+- Because the confirm step replaced "submit finishes it", people who finished everything before this change need to confirm once on their open connections.
+
+## Migration to run
+- `pnpm db:migrate` (applies `0010_user_theme.sql` and `0011_session_confirm.sql`; already applied to the local database).
