@@ -11,6 +11,7 @@ Theme work is tracked in `THEMES_PROGRESS.md` (all 7 themes done). This file cov
 - Waiting state after you confirm: friendly card with the theme's waiting art and an in-app reminder (copy a message, or the device share sheet). No paid service.
 - The analysis runs automatically once both have confirmed (gate unchanged otherwise), then free results, the split / cover choice, mock payment and the couple report as before.
 - Home: one card per connection with the CS number, the current step and one button (Respond, Share invite, Continue, Review and confirm, See results, Pay my half, Read report, Try again, View). New statuses: review, waiting for partner, failed.
+- The ErosIQ ID route (accepting a request from Home) is covered by `e2e/request-journey.spec.ts`: it lands on the tracked connection page.
 - Declined, cancelled, expired and failed states keep their existing screens (each has a next action); I did not redesign them.
 - Privacy: the partner only ever gets done / not done; no answers, custom criteria or priorities.
 
