@@ -34,7 +34,8 @@ Theme work is tracked in `THEMES_PROGRESS.md` (all 7 themes done). This file cov
 
 ## Not done
 - Hand-checking each theme's look (art placement, moment animations playing) in a browser: only Sweetheart, Moonlit, Velvet Rose and the picker were looked at. The automated run checks accessibility, layout overflow and errors, not how the illustrations look.
-- Settings controls (theme switch, Decorations, data download, delete account) were not clicked through in every theme. Account deletion is covered once by the journey spec.
+- Settings controls: `e2e/settings-themes.spec.ts` checks theme link, Decorations (Off / Full) and data download in Sweetheart, Plush picnic, Rainy café, Moonlit and Velvet Rose, and passes. Cloud nine and Golden boardwalk are skipped by request for now. Account deletion is covered once by the journey spec.
+- Edit-then-reconfirm from the review page is built but still untested.
 - A literal second browser profile signing in on a fresh browser was not run; the account-wins check above covers the same rule through the database.
 
 ## Known issues
