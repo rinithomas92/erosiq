@@ -11,7 +11,7 @@ import { listConnections, type ConnectionView } from '@/server/loaders/connectio
 import { ConnectionStatus, type ConnectionStatusKind } from '@/components/connection/connection-status';
 import { Avatar } from '@/components/profile/avatar';
 import { Updates } from '@/components/connection/updates';
-import { CoupleEarphones } from '@/components/theme/couple-art';
+import { CoupleEarphones, CoupleWalk } from '@/components/theme/couple-art';
 import { MomentPage } from '@/components/theme/theme-slots';
 import { homeUpdates } from '@/server/loaders/account';
 import { isPartComplete, PARTS } from '@/lib/assessment/flow';
@@ -50,6 +50,7 @@ export default async function HomePage() {
           </section>
         ))}
         {connections.length ? (
+          <>
           <ul className="flex flex-col gap-3">
             {connections.map((c) => (
               <li key={c.id}>
@@ -68,6 +69,8 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
+          <CoupleWalk className="mx-auto mt-4 max-w-[200px]" />
+          </>
         ) : (
           <div className="flex flex-col items-start gap-4 rounded-card border border-line bg-surface p-7">
             <MomentPage />
