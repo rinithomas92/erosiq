@@ -8,8 +8,8 @@ describe('ErosIQ ID', () => {
     expect(CROCKFORD).not.toMatch(/[ILOU]/);
   });
   it('uses the random source for every character', () => {
-    expect(generateErosId(() => 0)).toBe('ER-00000');
-    expect(generateErosId(() => 31)).toBe('ER-ZZZZZ');
+    expect(generateErosId(() => 0)).toBe('ER-22222');
+    expect(generateErosId(() => 29)).toBe('ER-ZZZZZ');
   });
 });
 

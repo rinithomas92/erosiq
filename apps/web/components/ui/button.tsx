@@ -3,7 +3,8 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
-// 48px pill, one primary per view, visible 3px focus ring (Branding: UX components "Buttons").
+// Two sizes only (UI brief G3): md = large, 52px, page-level actions; sm = medium, 40px, actions inside cards and rows.
+// One primary per view, visible 3px focus ring (Branding: UX components "Buttons").
 // `premium` (Burgundy) is allowed only on the Map upsell card and the Unlock page.
 export const buttonVariants = cva(
   'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-button border-2 font-semibold transition-[background-color,border-color,color,transform] duration-200 ease-out-soft active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0',
@@ -16,8 +17,8 @@ export const buttonVariants = cva(
         quiet: 'border-transparent bg-transparent text-fg underline underline-offset-4 hover:bg-tint',
       },
       size: {
-        md: 'min-h-12 px-6 text-base',
-        sm: 'min-h-11 px-4 text-label',
+        md: 'min-h-[52px] px-7 text-[17px]',
+        sm: 'min-h-10 px-[18px] text-[15px]',
       },
     },
     defaultVariants: { variant: 'primary', size: 'md' },

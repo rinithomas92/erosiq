@@ -8,6 +8,8 @@ import { Analyzing, CancelConnection, InviteLinkCard, RequestCard, YourPart } fr
 import { CoupleDessert } from '@/components/theme/couple-art';
 import { ReminderCard } from '@/components/connection/reminder-card';
 import { StepTracker, stepsOf } from '@/components/connection/step-tracker';
+import { BackLink } from '@/components/ui/back-link';
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { Button } from '@/components/ui/button';
 import { Avatar } from '@/components/profile/avatar';
 import { requireProfile } from '@/server/auth/session';
@@ -37,9 +39,7 @@ export default async function ConnectionPage({ params }: Props) {
 
   return (
     <div className="flex flex-col gap-7">
-      <Link href="/home" className="self-start font-semibold underline">
-        ← All connections
-      </Link>
+      <BackLink href="/home" className="mb-0">Back to home</BackLink>
       {c.status !== 'map-ready' && c.status !== 'analyzing' && c.status !== 'failed' && (
         <div className="flex flex-wrap items-center gap-4">
           <span className="flex">
@@ -47,7 +47,7 @@ export default async function ConnectionPage({ params }: Props) {
             {c.avatarKey && <Avatar avatarKey={c.avatarKey} name={c.name} size={56} photoUrl={c.photoUrl} className="-ml-5 border-[3px] border-page" />}
           </span>
           <div>
-            <p className="text-small font-bold ui-label">Connection {c.code}</p>
+            <Eyebrow>Connection · started {date(c.createdAt)}</Eyebrow>
             <h1 className="font-display text-h1 font-normal">{title}</h1>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { BackLink } from '@/components/ui/back-link';
 import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 import { BillPanel } from '@/components/connection/bill-panel';
@@ -23,9 +23,7 @@ export default async function UnlockPage({ params, searchParams }: { params: Pro
   if (bill.state === 'PAID' && bill.reportState === 'READY') redirect(`/c/${id}/report${q.confirming === '1' ? '?paid=1' : ''}`);
   return (
     <div className="flex flex-col gap-7">
-      <Link href={`/c/${id}`} className="self-start font-semibold underline">
-        ← Back to our results
-      </Link>
+      <BackLink href={`/c/${id}`} className="mb-0">Back to our results</BackLink>
       <BillPanel sessionId={id} meName={profile.firstName} partnerName={name} initial={bill} startConfirming={q.confirming === '1'} startFailed={q.failed === '1'} awaiting={q.share === 'HALF' || q.share === 'REST' ? q.share : 'FULL'} />
     </div>
   );

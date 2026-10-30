@@ -3,12 +3,14 @@ import { randomInt } from 'node:crypto';
 
 /** Crockford base-32 without I, L, O, U (matches the profiles.eros_id CHECK). */
 export const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+/** New IDs skip 0 and 1 as well (they read like O and I/L), so an ID is easy to copy by eye. Older IDs stay valid. */
+const ID_CHARS = CROCKFORD.replace(/[01]/g, '');
 export const EROS_ID_PATTERN = /^ER-[0-9A-HJKMNP-TV-Z]{5}$/;
 
 /** ErosIQ ID: "ER-" + 5 random base-32 characters (architecture: "ErosIQ ID"). */
 export function generateErosId(rand: (max: number) => number = randomInt): string {
   let s = 'ER-';
-  for (let i = 0; i < 5; i++) s += CROCKFORD[rand(32)];
+  for (let i = 0; i < 5; i++) s += ID_CHARS[rand(ID_CHARS.length)];
   return s;
 }
 

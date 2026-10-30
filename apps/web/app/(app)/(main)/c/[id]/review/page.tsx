@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 import { OpenDraftButton } from '@/components/assessment/open-draft-link';
+import { BackLink } from '@/components/ui/back-link';
 import { Button } from '@/components/ui/button';
 import { ConfirmButton } from '@/components/connection/confirm-button';
 import { CoupleSofa } from '@/components/theme/couple-art';
@@ -29,9 +30,7 @@ export default async function ReviewPage({ params }: Props) {
 
   return (
     <div className="flex max-w-[760px] flex-col gap-6">
-      <Link href={`/c/${id}`} className="self-start font-semibold underline">
-        ← {c.code} · You &amp; {name}
-      </Link>
+      <BackLink href={`/c/${id}`} className="mb-0">{`Back to You & ${name}`}</BackLink>
       <div className="flex flex-col gap-3">
         <CoupleSofa className="max-w-[180px]" />
         <p className="text-small font-bold ui-label">Step 3 of 5 · Only you see this</p>

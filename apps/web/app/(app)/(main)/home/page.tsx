@@ -58,7 +58,7 @@ export default async function HomePage() {
                   <Avatar avatarKey={c.avatarKey ?? 'avatar-05'} name={c.name ?? '?'} size={48} photoUrl={c.photoUrl} />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <b className="truncate text-lg">
-                      {c.name ?? c.erosId ?? 'Your invitation'} <span className="text-label font-normal text-muted">· {c.code}</span>
+                      {c.name ?? c.erosId ?? 'Your invitation'}
                     </b>
                     <ConnectionStatus kind={kindOf(c, s.status === 'COMPLETED')} partnerName={c.name ?? 'They'} />
                   </span>

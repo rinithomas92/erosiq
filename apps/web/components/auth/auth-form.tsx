@@ -14,7 +14,8 @@ type Mode = 'sign-in' | 'sign-up';
 type Method = 'email' | 'phone';
 type Problem = { text: string; link?: { href: string; label: string } };
 
-const field = 'min-h-12 w-full rounded-control border border-ctl bg-surface px-4 text-base text-fg placeholder:text-muted';
+const field =
+  'h-12 w-full rounded-[12px] border border-ctl bg-(--surface) px-4 text-base text-fg placeholder:text-muted focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-[color-mix(in_srgb,var(--accent)_20%,transparent)]';
 
 /** Better Auth answers with { error: { status, code, message } }; turn it into a sentence a person can act on. */
 function errorCode(e: unknown): { status?: number; code?: string } {
@@ -141,7 +142,7 @@ export function AuthForm({ mode, googleEnabled, next }: { mode: Mode; googleEnab
           </>
         )}
 
-        <div role="tablist" aria-label="Sign-in method" className="grid grid-cols-2 gap-1 rounded-full bg-tint p-1">
+        <div role="tablist" aria-label="Sign-in method" className="grid h-11 grid-cols-2 gap-1 rounded-full bg-tint p-1">
           {(['email', 'phone'] as const).map((m) => (
             <button
               key={m}
@@ -153,7 +154,7 @@ export function AuthForm({ mode, googleEnabled, next }: { mode: Mode; googleEnab
                 setIdentifier('');
                 setProblem(null);
               }}
-              className={cn('flex min-h-11 items-center justify-center gap-2 rounded-full text-label font-semibold', method === m ? 'bg-surface text-fg' : 'text-muted hover:text-fg')}
+              className={cn('flex items-center justify-center gap-2 rounded-full text-[15px] font-semibold', method === m ? 'bg-(--surface) text-fg shadow-[0_1px_3px_rgba(0,0,0,0.1)]' : 'text-muted hover:text-fg')}
             >
               {m === 'email' ? <Mail aria-hidden className="size-4" /> : <Phone aria-hidden className="size-4" />}
               {m === 'email' ? 'Email' : 'Phone'}
@@ -163,7 +164,7 @@ export function AuthForm({ mode, googleEnabled, next }: { mode: Mode; googleEnab
 
         <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
           <div className="flex flex-col gap-2">
-            <label htmlFor={`${id}-id`} className="text-label font-semibold">
+            <label htmlFor={`${id}-id`} className="text-[14px] font-semibold">
               {method === 'email' ? 'Email' : 'Mobile number'}
             </label>
             <input
@@ -181,7 +182,7 @@ export function AuthForm({ mode, googleEnabled, next }: { mode: Mode; googleEnab
 
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <label htmlFor={`${id}-pw`} className="text-label font-semibold">
+              <label htmlFor={`${id}-pw`} className="text-[14px] font-semibold">
                 Password
               </label>
               {/* TODO(password reset): needs email/SMS sending; until then this explains the way back in. */}

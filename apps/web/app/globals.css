@@ -60,9 +60,9 @@
   --text-title--line-height: 1.25;
   --text-h3: 24px;
   --text-h3--line-height: 1.25;
-  --text-h2: 30px;
+  --text-h2: 28px;
   --text-h2--line-height: 1.15;
-  --text-h1: 40px;
+  --text-h1: 44px;
   --text-h1--line-height: 1.1;
   --text-h1--letter-spacing: -0.01em;
   --text-display: 48px;
@@ -165,8 +165,19 @@
   /* Small labels: muted normal case, or gold spaced capitals in Velvet Rose. */
   .ui-label {
     color: var(--label);
-    text-transform: var(--label-transform);
-    letter-spacing: var(--label-tracking);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  /* Inputs: the theme surface fills autofilled fields instead of Chrome's light blue (UI brief 2.4). */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text);
+    -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
+    caret-color: var(--text);
+    transition: background-color 9999s ease-out;
   }
   /* The primary button fill: solid primary, or Velvet Rose's gold foil. */
   .bg-foil {

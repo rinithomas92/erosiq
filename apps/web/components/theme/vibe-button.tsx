@@ -4,18 +4,21 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Palette } from 'lucide-react';
 
-/** Palette icon in the header: reopens "Choose your vibe" and returns to the page you were on. */
+/** Palette icon in the header: reopens "Choose your vibe" and returns to the page you were on. Active (accent dot) on the picker. */
 export function VibeButton() {
   const path = usePathname();
-  const next = path.startsWith('/vibe') ? '/' : path;
+  const onPicker = path.startsWith('/vibe');
+  const next = onPicker ? '/' : path;
   return (
     <Link
       href={`/vibe?next=${encodeURIComponent(next)}`}
-      aria-label="Choose your vibe"
-      title="Choose your vibe"
-      className="grid size-11 shrink-0 place-items-center rounded-full text-fg hover:bg-tint"
+      aria-label="Change theme"
+      aria-current={onPicker ? 'page' : undefined}
+      title="Change theme"
+      className="relative grid size-11 shrink-0 place-items-center rounded-full text-fg hover:bg-tint"
     >
       <Palette aria-hidden className="size-5" strokeWidth={1.9} />
+      {onPicker && <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-accent" />}
     </Link>
   );
 }
