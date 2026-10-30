@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { PageFrame } from '@/components/shell/page-frame';
-import { HandsHeart } from '@/components/theme/couple-art';
+import { Envelope } from '@/components/art/line-art';
 import { MomentPage } from '@/components/theme/theme-slots';
 import { Button } from '@/components/ui/button';
 import { Eyebrow } from '@/components/ui/eyebrow';
@@ -14,7 +14,7 @@ export default function NotFound() {
         <Eyebrow className="mb-0">Page not found</Eyebrow>
         <h1 className="font-display text-h1 font-normal">This page isn&apos;t here.</h1>
         <p className="max-w-[480px] text-lead text-muted">It may have moved, or it isn&apos;t open yet. Nothing you saved is lost.</p>
-        <HandsHeart className="max-w-[240px]" />
+        <Envelope title="A letter that got lost on the way" size={240} draw />
         <Button asChild>
           <Link href="/">Back to ErosIQ</Link>
         </Button>

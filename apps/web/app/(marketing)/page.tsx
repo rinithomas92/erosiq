@@ -3,7 +3,7 @@ import { Check, ShieldCheck } from 'lucide-react';
 import { DIMENSIONS, REPORT_PRICE_PAISE } from '@erosiq/content';
 import { MomentPage, PairBanner } from '@/components/theme/theme-slots';
 import { Button } from '@/components/ui/button';
-import { CoupleCafe } from '@/components/theme/couple-art';
+import { CafeChat } from '@/components/art/line-art';
 
 // 01 · Landing "/" (Branding wireframe 01): value proposition, how it works, six dimensions, privacy,
 // pricing. Adds Log in and a "doesn't predict" trust line (Branding: All pages, row 01).
@@ -99,7 +99,7 @@ export default function LandingPage() {
           </p>
         </div>
         <div className="animate-fade-up min-w-0" style={fade(200)}>
-          <CoupleCafe className="mx-auto max-w-[520px]" />
+          <CafeChat title="Two people chatting over coffee" size={420} draw className="mx-auto" />
         </div>
       </section>
 

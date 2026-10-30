@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Check, Copy, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ThemeMoment } from '@/components/theme/theme-slots';
+import { MessageBottle } from '@/components/art/line-art';
 
 /**
  * The friendly waiting state after you've confirmed: nothing to do but wait, with an in-app way to nudge your
@@ -32,7 +32,7 @@ export function ReminderCard({ name, joined }: { name: string; joined: string | 
 
   return (
     <section aria-labelledby="wait-h" className="flex flex-col items-start gap-4 rounded-card border border-line bg-surface p-6 sm:p-7">
-      <ThemeMoment name="waiting" className="self-center" />
+      <MessageBottle title="A message in a bottle" size={200} className="self-center" />
       <h2 id="wait-h" className="font-display text-h2 heading-weight">
         Waiting for {name}
         {joined && <span className="text-base font-normal text-muted"> · joined {joined}</span>}

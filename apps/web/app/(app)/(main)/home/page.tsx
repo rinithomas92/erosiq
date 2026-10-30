@@ -15,7 +15,7 @@ import { listConnections, type ConnectionView } from '@/server/loaders/connectio
 import { ConnectionStatus, type ConnectionStatusKind } from '@/components/connection/connection-status';
 import { Avatar } from '@/components/profile/avatar';
 import { Updates } from '@/components/connection/updates';
-import { CoupleEarphones } from '@/components/theme/couple-art';
+import { CafeChat, Envelope } from '@/components/art/line-art';
 import { MomentPage } from '@/components/theme/theme-slots';
 import { homeUpdates } from '@/server/loaders/account';
 import { isPartComplete, PARTS } from '@/lib/assessment/flow';
@@ -97,7 +97,7 @@ export default async function HomePage() {
             );
           })}
           <div className="mt-4 flex flex-wrap items-center gap-5 rounded-[20px] border border-dashed border-ctl p-5">
-            <div id="home-envelope-art" className="h-[90px] w-[120px] shrink-0" />
+            <Envelope size={120} className="shrink-0" />
             <p className="min-w-0 flex-1 basis-[14rem] text-base">Curious how you line up with someone else?</p>
             <InviteEntry erosId={profile.erosId} trigger={<Button size="sm">Invite someone</Button>} />
           </div>
@@ -105,7 +105,7 @@ export default async function HomePage() {
         ) : (
           <div className="flex flex-col items-start gap-4 rounded-card border border-line bg-surface p-7">
             <MomentPage />
-            <CoupleEarphones className="max-w-[200px]" />
+            <CafeChat title="Two people chatting over coffee" size={260} draw />
             <p className="text-lead">No connections yet. Invite someone you know to see where you align.</p>
             <InviteEntry erosId={profile.erosId} trigger={<Button variant="secondary">Invite someone</Button>} />
           </div>

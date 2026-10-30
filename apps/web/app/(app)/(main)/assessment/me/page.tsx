@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Journal } from '@/components/art/line-art';
 import { Button } from '@/components/ui/button';
 import { Eyebrow } from '@/components/ui/eyebrow';
 import { StatusChip } from '@/components/ui/status-chip';
@@ -45,7 +46,7 @@ export default async function MyAssessmentPage() {
     <div className="flex flex-col gap-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-center gap-5">
-          <div id="journal-art" className="hidden h-[72px] w-24 shrink-0 sm:block" />
+          <Journal size={96} className="hidden shrink-0 sm:block" />
           <div>
             <Eyebrow>Reusable for every connection</Eyebrow>
             <h1 className="font-display text-h1 font-normal">My assessment</h1>

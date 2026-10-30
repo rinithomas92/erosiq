@@ -7,6 +7,8 @@ import { MomentPage, PairBanner, ThemeMoment } from '@/components/theme/theme-sl
 import { useVibe } from '@/components/theme/use-vibe';
 import { Button } from '@/components/ui/button';
 import { isOptional, isPartComplete, isTouched, PARTS, part, partIndex, partQuestions, resumeIndex, type PartSlug } from '@/lib/assessment/flow';
+import { LineArt } from '@/components/art/line-art';
+import type { ArtName } from '@/components/art/art-markup';
 import { AssessmentFrame } from './assessment-shell';
 import { useEditor } from './editor-provider';
 
@@ -22,6 +24,9 @@ export const PART_ICONS: Record<PartSlug, LucideIcon> = {
 };
 
 const eyebrow = 'ui-label';
+
+// One spot drawing per part where the v3 set has one; the rest keep their icon until their drawings are made.
+const SPOT: Partial<Record<PartSlug, ArtName>> = { intellectual: 'rabbit-hole', values: 'gramophone', needs: 'heart-lock' };
 
 function firstScreen(slug: PartSlug, hasQuestions: boolean) {
   if (slug === 'priorities') return '/assessment/priorities';
@@ -40,11 +45,14 @@ export function SectionIntro({ slug }: { slug: PartSlug }) {
   const n = partIndex(slug) + 1;
   return (
     <AssessmentFrame part={slug}>
-      <div className="flex flex-col gap-5 lg:pt-10">
+      <div className="flex flex-wrap items-center gap-8 lg:pt-10">
+      <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
         <p className={eyebrow}>{`Part ${n} of ${PARTS.length}`}</p>
-        <span aria-hidden className="grid size-[72px] place-items-center rounded-full bg-tint">
-          <Icon className="size-[34px]" strokeWidth={1.6} />
-        </span>
+        {!SPOT[slug] && (
+          <span aria-hidden className="grid size-[72px] place-items-center rounded-full bg-tint">
+            <Icon className="size-[34px]" strokeWidth={1.6} />
+          </span>
+        )}
         <h1 className="animate-fade-up font-display text-[48px] leading-[1.1] font-normal">{p.title}</h1>
         <p className="max-w-[560px] text-lead text-muted">{p.blurb}</p>
         <p className="flex items-center gap-2 text-[14px] text-muted">
@@ -59,6 +67,8 @@ export function SectionIntro({ slug }: { slug: PartSlug }) {
             <Link href={href}>{started ? 'Continue section' : 'Start section'}</Link>
           </Button>
         </div>
+      </div>
+      {SPOT[slug] && <LineArt name={SPOT[slug]} size={220} draw title={p.title} className="min-w-0 flex-[0_1_220px]" />}
       </div>
     </AssessmentFrame>
   );

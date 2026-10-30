@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { CloudCheck, Clock, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { item, rowKeys, type Answers } from '@/lib/assessment/flow';
-import { CoupleSofa } from '@/components/theme/couple-art';
+import { Scales } from '@/components/art/line-art';
 import { AssessmentFrame } from './assessment-shell';
 import { useEditor } from './editor-provider';
 import { MatrixInput } from './item-input';
@@ -59,7 +59,7 @@ export function PrioritiesIntro() {
             );
           })}
         </ul>
-        <CoupleSofa className="max-w-[220px] self-center pt-4 lg:self-start" />
+        <Scales title="Two hands placing hearts on a balance" size={240} draw className="self-center pt-4 lg:self-start" />
         <div className="flex flex-wrap gap-3 pt-2">
           <Button asChild variant="secondary" className="btn-back">
             <Link href="/assessment/needs/boundaries">Back</Link>

@@ -1,7 +1,22 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { LineArt } from '@/components/art/line-art';
+import type { ArtName } from '@/components/art/art-markup';
 import { ThemeMoment } from '@/components/theme/theme-slots';
+import { useVibe } from '@/components/theme/use-vibe';
+import type { ThemeId } from '@/themes';
+
+// The 64px badge each theme keeps after its reveal (line-art README).
+const BADGE: Record<ThemeId, ArtName> = {
+  sweetheart: 'love-letters',
+  'plush-picnic': 'bicycle',
+  'rainy-cafe': 'latte-cups',
+  'golden-boardwalk': 'message-bottle',
+  'cloud-nine': 'heart-balloon',
+  moonlit: 'wine-glasses',
+  'velvet-rose': 'wine-glasses',
+};
 import { cn } from '@/lib/utils';
 
 /**
@@ -9,6 +24,7 @@ import { cn } from '@/lib/utils';
  * beside the heading so the score moves up. Already seen (or reduced motion): straight to the badge.
  */
 export function ResultsReveal({ sessionId }: { sessionId: string }) {
+  const { id } = useVibe();
   const key = `erosiq-reveal-${sessionId}`;
   const [small, setSmall] = useState(true);
   useEffect(() => {
@@ -32,8 +48,8 @@ export function ResultsReveal({ sessionId }: { sessionId: string }) {
     return () => clearTimeout(t);
   }, [key]);
   return (
-    <div className={cn('flex justify-center overflow-hidden transition-[height,width] duration-500 ease-out', small ? 'h-16 w-16 shrink-0' : 'h-[240px] w-full')}>
-      <ThemeMoment name="results" className="h-full w-full [&>div]:h-full [&>div]:max-w-none" />
+    <div className={cn('flex justify-center overflow-hidden transition-[height,width] duration-500 ease-out', small ? 'h-16 w-[86px] shrink-0' : 'h-[240px] w-full')}>
+      {small ? <LineArt name={BADGE[id]} size={86} title="Your results are ready" /> : <ThemeMoment name="results" className="h-full w-full [&>div]:h-full [&>div]:max-w-none" />}
     </div>
   );
 }

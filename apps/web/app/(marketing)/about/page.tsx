@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Eye, Scale, Shield } from 'lucide-react';
+import { Polaroids } from '@/components/art/line-art';
 import { Button } from '@/components/ui/button';
 import { Eyebrow } from '@/components/ui/eyebrow';
 
@@ -28,7 +29,8 @@ const PRINCIPLES = [
 export default function AboutPage() {
   return (
     <div className="mx-auto flex max-w-app flex-col gap-12 px-4 py-14 sm:px-8 sm:py-20">
-      <section className="flex max-w-[70ch] flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-10">
+      <section className="flex min-w-0 max-w-[70ch] flex-[1_1_420px] flex-col gap-4">
         <Eyebrow>Who we are</Eyebrow>
         <h1 className="font-display text-h1 font-normal">A calmer way to understand a connection</h1>
         <p className="max-w-[640px] text-lead text-muted">A private compatibility assessment for two people who already know each other. Not a dating app.</p>
@@ -41,6 +43,8 @@ export default function AboutPage() {
           , and every modelling choice is written down and versioned.
         </p>
       </section>
+      <Polaroids title="A few polaroid photographs" size={300} draw className="min-w-0 flex-[0_1_300px]" />
+      </div>
       <ul className="grid gap-4 sm:grid-cols-3">
         {PRINCIPLES.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-6">

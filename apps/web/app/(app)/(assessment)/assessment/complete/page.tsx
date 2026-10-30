@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { Check, Info } from 'lucide-react';
 import { InviteEntry } from '@/components/connection/invite-entry';
 import { MomentPage } from '@/components/theme/theme-slots';
+import { TwoCups } from '@/components/art/line-art';
 import { Button } from '@/components/ui/button';
 import { requireProfile } from '@/server/auth/session';
 import { getEditorState } from '@/server/loaders/assessment';
@@ -55,7 +56,7 @@ export default async function AssessmentCompletePage() {
         </Button>
       </div>
       </div>
-      <div id="complete-art" className="h-[200px] min-w-0 flex-[1_1_260px]" />
+      <TwoCups title="Two cups side by side" size={260} draw className="min-w-0 flex-[1_1_260px]" />
     </main>
   );
 }

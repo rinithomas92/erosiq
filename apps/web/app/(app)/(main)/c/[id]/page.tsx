@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { CompatibilityMap } from '@/components/connection/compatibility-map';
 import { FreeResultView } from '@/components/results/free-result';
 import { Analyzing, CancelConnection, InviteLinkCard, RequestCard, YourPart } from '@/components/connection/connection-parts';
-import { CoupleDessert } from '@/components/theme/couple-art';
+import { TwoCups } from '@/components/art/line-art';
 import { ReminderCard } from '@/components/connection/reminder-card';
 import { StepTracker, stepsOf } from '@/components/connection/step-tracker';
 import { BackLink } from '@/components/ui/back-link';
@@ -125,7 +125,7 @@ export default async function ConnectionPage({ params }: Props) {
         <section className="flex max-w-[640px] flex-col gap-3">
           <h2 className="font-display text-h2 font-normal">{c.status === 'declined' ? `${name} chose not to take part` : 'This connection is no longer available'}</h2>
           <p className="text-muted">Nothing either of you answered was shared. Your assessment stays yours for other connections.</p>
-          <CoupleDessert className="max-w-[180px]" />
+          <TwoCups size={180} />
         </section>
       )}
       {['invite-sent', 'answering', 'review', 'waiting-partner'].includes(c.status) && (

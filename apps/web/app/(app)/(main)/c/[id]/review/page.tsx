@@ -5,6 +5,7 @@ import { StatusChip } from '@/components/ui/status-chip';
 import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 import { OpenDraftButton } from '@/components/assessment/open-draft-link';
+import { Journal } from '@/components/art/line-art';
 import { BackLink } from '@/components/ui/back-link';
 import { Button } from '@/components/ui/button';
 import { ConfirmButton } from '@/components/connection/confirm-button';
@@ -34,7 +35,7 @@ export default async function ReviewPage({ params }: Props) {
     <div className="flex max-w-[760px] flex-col gap-6">
       <BackLink href={`/c/${id}`} className="mb-0">{`Back to You & ${name}`}</BackLink>
       <div className="flex flex-col gap-3">
-        <div id="review-art" className="h-[120px] w-[160px]" />
+        <Journal size={120} />
         <Eyebrow className="mb-0">Step 3 of 5 · Only you see this</Eyebrow>
         <h1 className="font-display text-h1 heading-weight">Review and confirm</h1>
         <p className="max-w-[560px] text-[18px] leading-normal text-muted">Check your answers. Confirming locks them for this connection; {name} never sees them.</p>

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { CircleAlert, Coins, Lock } from 'lucide-react';
 import { RadioGroup } from 'radix-ui';
 import { t } from '@erosiq/content';
+import { Bouquet, Envelope } from '@/components/art/line-art';
 import { Button } from '@/components/ui/button';
 import { SplitPill } from '@/components/connection/split-pill';
 import { MomentPage, ThemeMoment } from '@/components/theme/theme-slots';
@@ -162,11 +163,13 @@ export function BillPanel({ sessionId, meName, partnerName, initial, startConfir
     const headline = bill.coveredBy === 'partner' ? t('BUILDING.GIFT', { x: partnerName }) : t('BUILDING.BOTH');
     return (
       <section aria-live="polite" className={shell}>
-        {!ready && (
+        {!ready ? (
           <>
             <MomentPage />
             <ThemeMoment name="calculating" />
           </>
+        ) : (
+          <Bouquet title="A bouquet of flowers" size={200} draw />
         )}
         <h1 className="font-display text-h1 font-normal">{ready ? t('PAY.READ') : t('BUILDING.TITLE')}</h1>
         <p className="text-muted">{ready ? headline : `${headline} ${t('BUILDING.WAIT')}`}</p>
@@ -188,6 +191,7 @@ export function BillPanel({ sessionId, meName, partnerName, initial, startConfir
   if (bill.state === 'I_PAID_HALF') {
     return (
       <section aria-live="polite" className={shell}>
+        <Envelope title="A letter on its way" size={180} />
         <SplitPill me={meName} partner={partnerName} mePaid partnerPaid={false} />
         <h1 className="font-display text-h1 font-normal">{t('PAY.WAIT.TITLE', { partner: partnerName })}</h1>
         <p className="text-muted">{t('PAY.WAIT.BODY', { partner: partnerName })}</p>

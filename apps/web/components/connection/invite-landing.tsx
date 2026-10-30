@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { CircleCheck, Clock, Shield } from 'lucide-react';
+import { LoveLetters } from '@/components/art/line-art';
 import { Avatar } from '@/components/profile/avatar';
 import { Button } from '@/components/ui/button';
 import { acceptInvite, declineInvite } from '@/server/actions/sessions';
@@ -60,6 +61,7 @@ export function InviteLanding({
   return (
     <main id="main" className="mx-auto flex max-w-[1080px] flex-wrap items-start gap-8 px-4 py-10 sm:px-8 sm:py-16">
       <section className="flex min-w-0 flex-[999_1_520px] flex-col gap-5 rounded-card border border-line bg-surface p-6 sm:p-9">
+        <LoveLetters title="Two love letters" size={200} draw className="self-start" />
         <div className="flex items-center gap-4">
           <Avatar avatarKey={inviterAvatar} name={inviterName} size={72} />
           <div>

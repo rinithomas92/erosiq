@@ -20,7 +20,7 @@
   --heading-weight: 600;
   --progress-style: icons;
   --primary-fill: var(--primary);
-  /* Line-art colour and weight for the couple illustrations (components/theme/couple-art.tsx). */
+  /* Line-art colour and weight for the old couple illustrations (removed; kept for tokens that still read them). */
   --art-line: var(--text);
   --art-stroke: 2.5px;
 }
@@ -230,3 +230,17 @@
   to { transform: scaleX(1); }
 }
 
+
+/* Line-art draw-on (UI brief, Phase 4): strokes draw in over 1.2s, then accent fills fade in. Transform-free, opacity and dash only. */
+@keyframes art-stroke { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes art-fill { from { opacity: 0; } to { opacity: 1; } }
+.art-draw :where(path, circle, rect, ellipse, line, polyline)[pathLength] {
+  stroke-dasharray: 1;
+  animation: art-stroke 1.2s ease-out both;
+}
+.art-draw [fill*='accent'] { animation: art-fill 0.4s ease-out 1.1s both; stroke-dasharray: none; }
+html[data-decor='subtle'] .art-draw *,
+html[data-decor='off'] .art-draw * { animation: none !important; stroke-dasharray: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .art-draw * { animation: none !important; stroke-dasharray: none !important; }
+}
