@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
-import { CircleAlert } from 'lucide-react';
+import { CircleAlert, Coins, Lock } from 'lucide-react';
+import { RadioGroup } from 'radix-ui';
 import { t } from '@erosiq/content';
 import { Button } from '@/components/ui/button';
 import { SplitPill } from '@/components/connection/split-pill';
@@ -49,6 +50,7 @@ export function BillPanel({ sessionId, meName, partnerName, initial, startConfir
   const [phase, setPhase] = useState<Phase>(startFailed ? 'failed' : startConfirming ? 'confirming' : 'idle');
   const [note, setNote] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [choice, setChoice] = useState<'HALF' | 'FULL'>('HALF');
   // What the payer was paying and where the bill stood before: together they say when the payment has arrived.
   const paying = useRef<{ share: Share; was: BillView['state'] }>({ share: awaiting ?? 'FULL', was: awaiting === 'HALF' ? 'CHOOSE' : initial.state });
   const ticks = useRef(0);
@@ -223,7 +225,7 @@ export function BillPanel({ sessionId, meName, partnerName, initial, startConfir
         <h1 className="font-display text-h1 font-normal">{t('PAY.HALF.NEEDED', { partner: partnerName })}</h1>
         {phase === 'failed' && <FailedNote />}
         <div className="flex flex-wrap gap-3">
-          <Button variant="premium" onClick={() => begin('HALF')} disabled={pending}>
+          <Button  onClick={() => begin('HALF')} disabled={pending}>
             {t('PAY.HALF.PAY', { amount: fmtRupees(bill.myHalf ?? 0) })}
           </Button>
           <Button asChild variant="secondary">
@@ -242,7 +244,7 @@ export function BillPanel({ sessionId, meName, partnerName, initial, startConfir
       <section className={shell}>
         <h1 className="font-display text-h1 font-normal">{t('PAY.MAP.CTA')}</h1>
         <p className="text-muted">{t('PAY.CHOOSE.NOTE')}</p>
-        <Button variant="premium" onClick={() => begin('FULL')} disabled={pending}>
+        <Button  onClick={() => begin('FULL')} disabled={pending}>
           {t('PAY.MAP.CTA')}
         </Button>
       </section>
@@ -254,16 +256,49 @@ export function BillPanel({ sessionId, meName, partnerName, initial, startConfir
         {t('PAY.CHOOSE.TITLE')}
       </h1>
       {phase === 'failed' && <FailedNote />}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <button type="button" onClick={() => begin('HALF')} disabled={pending} className="flex min-h-40 flex-col items-start gap-2 rounded-card border-2 border-action bg-surface p-6 text-left transition-colors hover:bg-tint disabled:opacity-60">
-          <span className="font-display text-title font-medium">{t('PAY.CHOOSE.SPLIT.TITLE')}</span>
-          <span className="text-base text-fg">{t('PAY.CHOOSE.SPLIT.BODY', { half: fmtRupees(half), partner: partnerName })}</span>
-        </button>
-        <button type="button" onClick={() => begin('FULL')} disabled={pending} className="flex min-h-40 flex-col items-start gap-2 rounded-card border-2 border-action bg-surface p-6 text-left transition-colors hover:bg-tint disabled:opacity-60">
-          <span className="font-display text-title font-medium">{t('PAY.CHOOSE.COVER.TITLE')}</span>
-          <span className="text-base text-fg">{t('PAY.CHOOSE.COVER.BODY', { price: fmtRupees(cover) })}</span>
-        </button>
-      </div>
+      <RadioGroup.Root value={choice} onValueChange={(v) => setChoice(v as 'HALF' | 'FULL')} aria-labelledby="choose" className="grid gap-4 sm:grid-cols-2">
+        {(
+          [
+            { v: 'HALF', title: t('PAY.CHOOSE.SPLIT.TITLE'), price: fmtRupees(half), body: `You pay now, ${partnerName} pays their half.`, coins: 2 },
+            { v: 'FULL', title: t('PAY.CHOOSE.COVER.TITLE'), price: fmtRupees(cover), body: 'Opens for both of you right away.', coins: 1 },
+          ] as const
+        ).map((o) => (
+          <RadioGroup.Item
+            key={o.v}
+            value={o.v}
+            className="group relative flex min-h-[140px] items-start gap-4 rounded-card border border-line bg-surface p-5 pl-12 text-left transition-colors hover:bg-tint data-[state=checked]:border-2 data-[state=checked]:border-accent data-[state=checked]:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)]"
+          >
+            <span aria-hidden className="absolute top-5 left-5 grid size-5 place-items-center rounded-full border-[1.5px] border-ctl group-data-[state=checked]:border-accent">
+              <RadioGroup.Indicator>
+                <span className="block size-2.5 rounded-full bg-accent" />
+              </RadioGroup.Indicator>
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <span className="font-display text-[20px] font-medium">{o.title}</span>
+              <span className="text-[24px] leading-tight tabular">{o.price}</span>
+              <span className="text-[14px] text-muted">{o.body}</span>
+            </span>
+            <span aria-hidden className="flex shrink-0 -space-x-2 text-accent">
+              {Array.from({ length: o.coins }, (_, i) => (
+                <Coins key={i} className="size-10" strokeWidth={1.4} />
+              ))}
+            </span>
+          </RadioGroup.Item>
+        ))}
+      </RadioGroup.Root>
+      {choice === 'HALF' && (
+        <p className="max-w-[60ch] text-[14px] text-muted">The report opens for both of you once {partnerName} pays. We’ll remind {partnerName}, and you can switch to paying the rest anytime.</p>
+      )}
+      <Button onClick={() => begin(choice)} disabled={pending} className="w-full">
+        {choice === 'HALF' ? `Pay ${fmtRupees(half)}` : `Pay ${fmtRupees(cover)}`}
+      </Button>
+      <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
+        <Lock aria-hidden className="size-3.5" />
+        Secure payment by Razorpay · UPI, cards, netbanking ·{' '}
+        <Link href="/privacy#refunds" className="underline">
+          Refund policy
+        </Link>
+      </p>
       <p className="max-w-[60ch] text-base text-muted">{t('PAY.CHOOSE.NOTE')}</p>
     </section>
   );

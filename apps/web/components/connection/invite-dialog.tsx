@@ -1,7 +1,7 @@
 'use client';
 
 import { Dialog } from 'radix-ui';
-import { Check, Copy, MessageCircle, QrCode, Share2, X } from 'lucide-react';
+import { Check, Copy, MessageCircle, QrCode, X } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useState, type ReactNode } from 'react';
 import { INVITE_EXPIRY_DAYS } from '@erosiq/content';
@@ -18,24 +18,11 @@ export function InviteLinkPanel({ inviteUrl }: { inviteUrl: string }) {
   const [showQr, setShowQr] = useState(false);
   const message = `I'm trying ErosIQ, a private way for two people to see where they line up. Your answers stay yours. Want to do it with me? ${inviteUrl}`;
 
-  async function share() {
-    if (typeof navigator !== 'undefined' && 'share' in navigator) {
-      try {
-        await navigator.share({ title: 'ErosIQ invitation', text: message });
-        return;
-      } catch {
-        // User closed the share sheet; nothing to do.
-        return;
-      }
-    }
-    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-  }
-
   async function copy() {
     try {
       await navigator.clipboard.writeText(inviteUrl);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard blocked: the link stays visible to copy by hand.
     }
@@ -48,9 +35,9 @@ export function InviteLinkPanel({ inviteUrl }: { inviteUrl: string }) {
         <span className="min-w-0 flex-1 truncate font-mono text-label" title={inviteUrl}>
           {inviteUrl}
         </span>
-        <Button variant="secondary" size="sm" onClick={copy} aria-label="Copy invite link">
+        <Button variant="secondary" size="sm" onClick={copy}>
           {copied ? <Check aria-hidden className="animate-pop" /> : <Copy aria-hidden />}
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? 'Copied' : 'Copy link'}
         </Button>
       </div>
       <p role="status" aria-live="polite" className="sr-only">
@@ -58,14 +45,10 @@ export function InviteLinkPanel({ inviteUrl }: { inviteUrl: string }) {
       </p>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button onClick={share} className="flex-1">
-          <Share2 aria-hidden />
-          Share invite
-        </Button>
-        <Button variant="secondary" asChild className="flex-1">
+        <Button asChild className="flex-1">
           <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer">
             <MessageCircle aria-hidden />
-            WhatsApp
+            Share on WhatsApp
           </a>
         </Button>
       </div>

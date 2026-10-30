@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { INTENTION_OPTIONS } from '@erosiq/content';
+import { GENDER_OPTIONS, INTENTION_OPTIONS, ORIENTATION_OPTIONS } from '@erosiq/content';
+import { ageNow } from '@/lib/age';
 import { ErosIdChip } from '@/components/connection/eros-id-chip';
 import { Avatar } from '@/components/profile/avatar';
 import { SignOutButtons } from '@/components/settings/sign-out-buttons';
@@ -18,7 +19,7 @@ export const metadata: Metadata = { title: 'Settings' };
 
 function Row({ title, detail, action }: { title: string; detail?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 border-b border-line py-5 last:border-0 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-b border-line/50 py-5 last:border-0 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1">
         <p className="font-semibold">{title}</p>
         {detail && <div className="text-label text-muted">{detail}</div>}
@@ -52,6 +53,9 @@ export default async function SettingsPage() {
   const theme = pickTheme(user.theme, jar.get(THEME_KEY)?.value);
   const decor = pickDecor(jar.get(DECOR_KEY)?.value);
   const intention = INTENTION_OPTIONS.find((o) => o.code === profile.relationshipIntention)?.label;
+  const gender = GENDER_OPTIONS.find((o) => o.code === profile.gender)?.label;
+  const orientation = ORIENTATION_OPTIONS.find((o) => o.code === profile.orientation)?.label;
+  const details = [ageNow(profile.dateOfBirth), gender, orientation, intention ? `Looking for ${intention.toLowerCase()}` : null].filter(Boolean).join(' · ');
   return (
     <div className="mx-auto flex max-w-[760px] flex-col gap-8">
       <h1 className="font-display text-h1 font-normal">Settings</h1>
@@ -69,8 +73,21 @@ export default async function SettingsPage() {
         {photosOn() && (
           <Row title="Photo (optional)" detail="Shown only to people you’re connected with. Your initials are used otherwise." action={<PhotoPicker hasPhoto={Boolean(profile.photoKey)} />} />
         )}
-        <Row title="Personal details" detail={`Age, gender, orientation${intention ? `, ${intention.toLowerCase()}` : ', what you’re hoping for'}`} action={edit} />
-        <Row title="Sign-in" detail={user.email} />
+        <Row title="Personal details" detail={details} action={edit} />
+        <Row
+          title="Sign-in"
+          detail={user.email}
+          action={
+            <span className="flex gap-4 text-[14px] font-semibold">
+              <Link href="/forgot-password" className="underline">
+                Change password
+              </Link>
+              <Link href="/privacy#contact" className="underline">
+                Change email
+              </Link>
+            </span>
+          }
+        />
         <Row title="ErosIQ ID" detail="Tap to copy. It shows nothing else about you." action={<ErosIdChip erosId={profile.erosId} />} />
       </Section>
 
@@ -98,12 +115,10 @@ export default async function SettingsPage() {
             </a>
           }
         />
-        <Row title="Connections" detail="Open a connection from Home to cancel it before results, or see its map." action={<Link href="/home" className="self-start font-semibold underline">Home</Link>} />
       </Section>
 
       <Section id="appearance" title="Appearance">
         <AppearanceSettings theme={theme} decor={decor} />
-        <Row title="Text size" detail="Uses your browser zoom; layouts reflow up to 200%." />
       </Section>
 
       <Section id="account" title="Account">

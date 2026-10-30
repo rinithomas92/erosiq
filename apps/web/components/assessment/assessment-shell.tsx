@@ -18,9 +18,9 @@ export function AssessmentHeader({ exitLabel = 'Save & exit' }: { exitLabel?: st
     router.push('/home');
   }
   return (
-    <div className="border-b border-line bg-surface">
-      <div className="mx-auto flex min-h-12 max-w-app items-center justify-between gap-4 px-4 py-1 sm:px-8">
-        <p className="text-small font-bold ui-label">Your assessment</p>
+    <div className="sticky top-[72px] z-20 border-b border-line bg-surface">
+      <div className="mx-auto flex h-14 max-w-app items-center justify-between gap-4 px-4 sm:px-8">
+        <p className="ui-label">Your assessment</p>
         <div className="flex items-center gap-5">
           {editor && <SavedIndicator state={editor.status} />}
           <button type="button" onClick={exit} className="min-h-11 rounded-full px-2 font-semibold underline underline-offset-4 hover:bg-tint">
@@ -42,7 +42,13 @@ export function ProgressRail({ current }: { current: PartSlug }) {
         Part {ci + 1} of {PARTS.length} · <span className="text-fg">{PARTS[ci]!.title}</span>
       </p>
       <nav aria-label="Assessment progress" className="hidden w-[260px] shrink-0 flex-col gap-0.5 lg:flex">
-        <p className="px-3 pb-2 text-small font-bold ui-label">Assessment</p>
+        <p className="ui-label px-3">Assessment</p>
+        <p className="px-3 pt-2 text-[14px] text-muted">
+          {PARTS.filter((p) => (editor ? isPartComplete(p.slug, editor.ctx) : false)).length} of {PARTS.length} parts done
+        </p>
+        <div aria-hidden className="mx-3 mt-2 mb-3 h-1 overflow-hidden rounded-sm bg-[color-mix(in_srgb,var(--accent)_15%,transparent)]">
+          <div className="h-full rounded-sm bg-accent" style={{ width: `${(PARTS.filter((p) => (editor ? isPartComplete(p.slug, editor.ctx) : false)).length / PARTS.length) * 100}%` }} />
+        </div>
         <ol className="flex flex-col gap-0.5">
           {PARTS.map((p, i) => {
             const done = editor ? isPartComplete(p.slug, editor.ctx) : false;
@@ -52,13 +58,14 @@ export function ProgressRail({ current }: { current: PartSlug }) {
                 <span
                   aria-hidden
                   className={cn(
-                    'grid size-[26px] shrink-0 place-items-center rounded-full border-[1.5px] border-current text-small font-bold',
-                    done && 'border-action bg-action text-on-action',
+                    'grid size-6 shrink-0 place-items-center rounded-full',
+                    done ? 'bg-accent text-on-action' : on ? 'border-2 border-accent' : 'border-[1.5px] border-line',
                   )}
                 >
-                  {done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
+                  {done ? <Check className="size-3.5" strokeWidth={3} /> : on ? <span className="size-2 rounded-full bg-accent" /> : <span className="sr-only">{i + 1}</span>}
                 </span>
                 <span>{p.title}</span>
+                {on && !done && <span className="sr-only">(current)</span>}
                 {done && <span className="sr-only">(complete)</span>}
               </>
             );

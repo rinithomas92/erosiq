@@ -2,8 +2,6 @@
 
 import { RadioGroup } from 'radix-ui';
 import type { ReactNode } from 'react';
-import { ThemeIcon } from '@/components/theme/icons';
-import { useVibe } from '@/components/theme/use-vibe';
 import { cn } from '@/lib/utils';
 
 /**
@@ -13,33 +11,25 @@ import { cn } from '@/lib/utils';
  * Render inside `AnswerList` (a Radix radio group: arrow keys move, Space selects).
  */
 export function AnswerOption({ value, children, hotkey }: { value: string; children: ReactNode; hotkey?: number | undefined }) {
-  const { config } = useVibe();
   return (
     <RadioGroup.Item
       value={value}
       className={cn(
         'group flex min-h-14 w-full items-center gap-4 rounded-control border border-ctl bg-surface px-[19px] py-3 text-left text-base text-fg',
         'transition-[background-color,border-color,transform] duration-200 ease-out-soft hover:bg-tint active:scale-[0.99]',
-        'data-[state=checked]:border-2 data-[state=checked]:border-sel-border data-[state=checked]:bg-sel data-[state=checked]:px-[18px] data-[state=checked]:font-semibold data-[state=checked]:text-on-sel data-[state=checked]:hover:bg-sel',
+        'data-[state=checked]:border-2 data-[state=checked]:border-accent data-[state=checked]:bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] data-[state=checked]:px-[18px] data-[state=checked]:font-semibold data-[state=checked]:hover:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)]',
       )}
     >
-      <span aria-hidden className="size-6 shrink-0 rounded-full border-[1.5px] border-ctl group-data-[state=checked]:border-sel-border group-data-[state=checked]:bg-sel-border" />
+      <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full border-[1.5px] border-ctl group-data-[state=checked]:border-2 group-data-[state=checked]:border-accent">
+        <RadioGroup.Indicator className="animate-pop">
+          <span className="block size-3 rounded-full bg-accent" />
+        </RadioGroup.Indicator>
+      </span>
       <span className="flex-1">{children}</span>
-      <RadioGroup.Indicator className="animate-pop">
-        <span
-          aria-hidden
-          className={cn(
-            'grid size-8 place-items-center text-sel-border',
-            config.seal && 'rounded-full bg-sel-border text-sel',
-          )}
-        >
-          <ThemeIcon name={config.selectedIcon} className={config.seal ? 'size-5' : 'size-6'} />
-        </span>
-      </RadioGroup.Indicator>
       {hotkey !== undefined && (
         <kbd
           aria-hidden
-          className="hidden rounded-md border border-line px-2 font-sans text-small font-semibold text-muted group-data-[state=checked]:border-sel-border group-data-[state=checked]:text-on-sel md:inline-block"
+          className="hidden rounded-md border border-line px-2 font-sans text-[12px] font-semibold text-muted group-data-[state=checked]:border-accent md:inline-block"
         >
           {hotkey}
         </kbd>
@@ -67,7 +57,7 @@ export function AnswerList({
       aria-labelledby={labelledBy}
       value={value ?? ''}
       onValueChange={onValueChange}
-      className={cn('flex flex-col gap-3', className)}
+      className={cn('flex flex-col gap-2.5', className)}
       loop={false}
     >
       {children}

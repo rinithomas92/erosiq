@@ -6,26 +6,55 @@ import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { DEFAULT_DARK, DEFAULT_LIGHT, THEME_IDS, THEMES, isThemeId } from '@/themes';
-import { ThemeIcon } from './icons';
+import { DEFAULT_DARK, DEFAULT_LIGHT, THEME_IDS, THEMES, isThemeId, type ThemeId } from '@/themes';
 import { ThemeTile } from './theme-slots';
 import { useVibe } from './use-vibe';
 
-/** Romance meter: 1 to 3 hearts out of 3. The hearts are decoration, so the meter also says it in words. */
-function RomanceMeter({ level }: { level: number }) {
+const LIGHT = THEME_IDS.filter((t) => THEMES[t].mode === 'light');
+const DARK = THEME_IDS.filter((t) => THEMES[t].mode === 'dark');
+
+function Group({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
-    <span role="img" aria-label={`Romance ${level} of 3`} className="flex items-center gap-0.5 text-accent">
-      {[1, 2, 3].map((n) => (
-        <ThemeIcon key={n} name="heart" filled={n <= level} className="size-4" />
-      ))}
-    </span>
+    <div className="flex flex-col gap-3">
+      <p className="ui-label text-[12px]">{label}</p>
+      <div className={className}>{children}</div>
+    </div>
+  );
+}
+
+function Card({ id, wide }: { id: ThemeId; wide?: boolean }) {
+  const c = THEMES[id];
+  return (
+    <RadioGroup.Item
+      value={id}
+      className={cn(
+        'group relative overflow-hidden rounded-card border border-ctl bg-tint text-left',
+        'transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_8px_16px_rgba(0,0,0,0.08)]',
+        'focus-visible:outline-2 focus-visible:outline-offset-2',
+        'data-[state=checked]:-translate-y-1 data-[state=checked]:border-2 data-[state=checked]:border-accent data-[state=checked]:shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_20%,transparent),0_12px_24px_rgba(0,0,0,0.12)]',
+        wide ? 'grid grid-cols-2' : 'flex flex-col',
+      )}
+    >
+      <ThemeTile id={id} />
+      {/* Solid label strip in the lightest surface: name and mood line never sit over the picture. */}
+      <span className={cn('flex flex-col gap-1.5 bg-surface px-5 pt-4 pb-5 text-fg', wide ? 'justify-center border-l border-line/40' : 'border-t border-line/40')}>
+        <span className="flex items-center justify-between gap-2">
+          <span className="font-display text-[21px] font-semibold heading-weight">{c.name}</span>
+          <span aria-hidden className="hidden size-6 place-items-center rounded-full bg-accent text-on-action group-data-[state=checked]:grid">
+            <Check className="size-3.5" strokeWidth={3} />
+          </span>
+          <RadioGroup.Indicator className="sr-only">Selected</RadioGroup.Indicator>
+        </span>
+        <span className="text-[14px] text-muted">{c.mood}</span>
+      </span>
+    </RadioGroup.Item>
   );
 }
 
 /**
- * "Choose your vibe": seven tiles (a row of 4 and a centred row of 3) over the chosen theme's scene, which changes
- * live as tiles are tapped. The browser saves each tap at once; Continue also saves to the account when signed in.
- * On a first visit it preselects Sweetheart on light devices and Moonlit on dark ones, never Velvet Rose.
+ * "Choose your vibe": one panel, the heading inside it, cards grouped Light (5 across) and After dark (2 wide), over the
+ * chosen theme's scene, which changes live as cards are tapped. The browser saves each tap at once; Continue also saves
+ * to the account when signed in. On a first visit it preselects Sweetheart on light devices and Moonlit on dark ones.
  */
 export function ThemePicker({ signedIn, hasChoice, next }: { signedIn: boolean; hasChoice: boolean; next: string }) {
   const router = useRouter();
@@ -42,53 +71,43 @@ export function ThemePicker({ signedIn, hasChoice, next }: { signedIn: boolean; 
   }, []);
 
   return (
-    <div className="flex flex-col items-center gap-8">
-      <RadioGroup.Root
-        aria-label="Choose your vibe"
-        value={id}
-        onValueChange={(v) => isThemeId(v) && void choose(v, signedIn)}
-        className="flex flex-wrap justify-center gap-4"
-      >
-        {THEME_IDS.map((t) => {
-          const c = THEMES[t];
-          return (
-            <RadioGroup.Item
-              key={t}
-              value={t}
-              className={cn(
-                'group relative flex w-[calc(50%-8px)] flex-col overflow-hidden rounded-card border border-ctl bg-tint text-left lg:w-[calc(25%-12px)]',
-                'transition-transform duration-200 ease-out-soft hover:-translate-y-0.5 active:scale-[0.99]',
-                'data-[state=checked]:border-[3px] data-[state=checked]:border-sel-border',
-              )}
-            >
-              <ThemeTile id={t} />
-              {/* Solid label strip: name and mood line never sit over the picture. */}
-              <span className="flex flex-col gap-1 border-t border-line bg-tint px-3 py-3 text-fg">
-                <span className="flex items-center justify-between gap-2">
-                  <span className="font-display text-lead font-semibold heading-weight">{c.name}</span>
-                  <span className="text-small text-muted">{c.mode === 'dark' ? 'Dark' : 'Light'}</span>
-                </span>
-                <span className="text-small text-muted">{c.mood}</span>
-                <RomanceMeter level={c.romance} />
-              </span>
-              <RadioGroup.Indicator className="absolute top-2 right-2 grid size-7 place-items-center rounded-full border-2 border-sel-border bg-sel text-on-sel animate-pop">
-                <Check aria-hidden className="size-4" strokeWidth={3} />
-                <span className="sr-only">Selected</span>
-              </RadioGroup.Indicator>
-            </RadioGroup.Item>
-          );
-        })}
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col items-center gap-3 pt-6 text-center sm:pt-10">
+        <p className="ui-label">Welcome to ErosIQ · a private compatibility check for two</p>
+        <h1 className="font-display text-h1 heading-weight">Choose your vibe</h1>
+        <p className="max-w-[560px] text-[18px] leading-normal text-muted">Pick the look that feels like you. It only changes colours and scenes, never your questions or results.</p>
+        <p className="text-[14px] text-muted">Tap a vibe to preview it.</p>
+      </header>
+
+      <RadioGroup.Root aria-label="Choose your vibe" value={id} onValueChange={(v) => isThemeId(v) && void choose(v, signedIn)} className="flex flex-col gap-6">
+        <Group label="Light" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {LIGHT.map((t) => (
+            <Card key={t} id={t} />
+          ))}
+        </Group>
+        <hr className="border-line/40" />
+        <Group label="After dark" className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {DARK.map((t) => (
+            <Card key={t} id={t} wide />
+          ))}
+        </Group>
       </RadioGroup.Root>
-      <Button
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          await choose(id, signedIn);
-          router.push(next);
-        }}
-      >
-        Continue with {THEMES[id].name}
-      </Button>
+
+      {/* Sticky to the viewport bottom whenever the panel's own bottom is off-screen. */}
+      <div className="sticky bottom-0 -mx-4 flex flex-col items-center gap-3 bg-linear-to-t from-(--surface) via-(--surface) to-transparent px-4 pt-6 pb-4 sm:-mx-6">
+        <Button
+          disabled={busy}
+          className="h-14 min-w-[320px] text-[18px]"
+          onClick={async () => {
+            setBusy(true);
+            await choose(id, signedIn);
+            router.push(next);
+          }}
+        >
+          Continue with {THEMES[id].name}
+        </Button>
+        <p className="text-[14px] text-muted">Change it anytime from the palette icon. Your partner picks their own.</p>
+      </div>
     </div>
   );
 }

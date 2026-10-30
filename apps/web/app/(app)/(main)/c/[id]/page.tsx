@@ -25,6 +25,11 @@ type Props = { params: Promise<{ id: string }> };
 
 const date = (d: Date | null) => (d ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(d) : '');
 
+function ago(d: Date): string {
+  const days = Math.floor((Date.now() - d.getTime()) / 86_400_000);
+  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
+}
+
 // 19–21 · Connection page /c/:id (wireframes 19–21). One page for both people, with the step tracker on top:
 // waiting to join, your part, review and confirm, waiting for your partner, analysing, then the free map.
 const TRACKED = ['invite-sent', 'answering', 'review', 'waiting-partner', 'analyzing', 'failed', 'map-ready'];
@@ -53,10 +58,10 @@ export default async function ConnectionPage({ params }: Props) {
         </div>
       )}
 
-      {TRACKED.includes(c.status) && <StepTracker steps={stepsOf(c, c.unlocked)} partnerName={c.name ?? 'Your partner'} />}
+      {TRACKED.includes(c.status) && !(c.status === 'map-ready' && c.free) && <StepTracker steps={stepsOf(c, c.unlocked)} partnerName={c.name ?? 'Your partner'} />}
 
       {c.status === 'map-ready' && c.free && (
-        <FreeResultView free={c.free} me={profile.firstName} them={name} sessionId={c.id} unlocked={c.unlocked} date={date(c.map?.createdAt ?? null)} billCard={bill ? <BillCard sessionId={c.id} bill={bill} meName={profile.firstName} partnerName={name} /> : undefined} />
+        <FreeResultView free={c.free} me={profile.firstName} them={name} sessionId={c.id} unlocked={c.unlocked} date={date(c.map?.createdAt ?? null)} stepper={<StepTracker steps={stepsOf(c, c.unlocked)} partnerName={c.name ?? 'Your partner'} />} billCard={bill ? <BillCard sessionId={c.id} bill={bill} meName={profile.firstName} partnerName={name} /> : undefined} />
       )}
       {c.status === 'map-ready' && !c.free && c.map && <CompatibilityMap map={c.map} partnerName={name} sessionId={c.id} />}
       {(c.status === 'analyzing' || c.status === 'failed') && <Analyzing name={name} failed={c.status === 'failed'} sessionId={c.id} />}
@@ -90,9 +95,9 @@ export default async function ConnectionPage({ params }: Props) {
         <div className="flex flex-wrap items-start gap-7">
           <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
             {c.status === 'review' && (
-              <section aria-labelledby="rv" className="flex flex-col items-start gap-3 rounded-card border-2 border-sel-border bg-surface p-6">
-                <h2 id="rv" className="font-display text-h2 heading-weight">
-                  Your part is done. Review and confirm.
+              <section aria-labelledby="rv" className="flex flex-col items-start gap-3 rounded-card border border-l-4 border-line border-l-accent bg-surface p-6">
+                <h2 id="rv" className="font-display text-[24px] heading-weight">
+                  Your part is done
                 </h2>
                 <p className="text-muted">Look over your answers by section, change anything you like, then confirm. {name} never sees them.</p>
                 <Button asChild>
@@ -102,11 +107,7 @@ export default async function ConnectionPage({ params }: Props) {
             )}
             <YourPart detail={c} name={name} />
           </div>
-          <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-card border border-line bg-surface p-6">
-            <h2 className="font-display text-title font-medium">Need to stop?</h2>
-            <p className="text-label text-muted">Either of you can end this connection before results. Nothing either of you answered is shared.</p>
-            <CancelConnection sessionId={c.id} />
-          </aside>
+          <WhatsNext name={name} />
         </div>
       )}
 
@@ -114,12 +115,9 @@ export default async function ConnectionPage({ params }: Props) {
         <div className="flex flex-wrap items-start gap-7">
           <div className="min-w-0 flex-[999_1_560px]">
             <MomentPage />
-            <ReminderCard name={name} />
+            <ReminderCard name={name} joined={c.joinedAt ? ago(c.joinedAt) : null} />
           </div>
-          <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-card border border-line bg-surface p-6">
-            <h2 className="font-display text-title font-medium">Need to stop?</h2>
-            <CancelConnection sessionId={c.id} />
-          </aside>
+          <WhatsNext name={name} />
         </div>
       )}
 
@@ -130,6 +128,32 @@ export default async function ConnectionPage({ params }: Props) {
           <CoupleDessert className="max-w-[180px]" />
         </section>
       )}
+      {['invite-sent', 'answering', 'review', 'waiting-partner'].includes(c.status) && (
+        <div className="mt-4 border-t border-line pt-6">
+          <CancelConnection sessionId={c.id} label="Need to stop? Cancel this connection" />
+        </div>
+      )}
     </div>
+  );
+}
+
+/** Right-hand column while a connection is open: the three steps that come next (UI brief 16.1). */
+function WhatsNext({ name }: { name: string }) {
+  const steps = ['You review and confirm your answers', `${name} finishes their part`, 'Results open for both of you'];
+  return (
+    <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 rounded-card border border-line bg-surface p-6">
+      <Eyebrow className="mb-0">What happens next</Eyebrow>
+      <ol className="flex flex-col gap-3 text-base">
+        {steps.map((s, i) => (
+          <li key={s} className="flex items-start gap-3">
+            <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full border border-ctl text-small font-semibold">
+              {i + 1}
+            </span>
+            <span className="pt-0.5">{s}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="text-[14px] text-muted">Nothing either of you answered is shared with the other.</p>
+    </aside>
   );
 }

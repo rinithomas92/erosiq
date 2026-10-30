@@ -10,7 +10,7 @@ export function ErosIdChip({ erosId }: { erosId: string }) {
     try {
       await navigator.clipboard.writeText(erosId);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard can be blocked; the ID stays visible and selectable.
     }
@@ -24,7 +24,7 @@ export function ErosIdChip({ erosId }: { erosId: string }) {
     >
       <span className="tabular select-all">{erosId}</span>
       {copied ? <Check aria-hidden className="size-4 animate-pop" strokeWidth={2.5} /> : <Copy aria-hidden className="size-4 text-muted" strokeWidth={2} />}
-      <span role="status" aria-live="polite" className="sr-only">
+      <span role="status" aria-live="polite" className={copied ? 'text-[13px]' : 'sr-only'}>
         {copied ? 'Copied' : ''}
       </span>
     </button>

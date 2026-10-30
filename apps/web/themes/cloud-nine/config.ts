@@ -3,7 +3,7 @@ import type { ThemeConfig } from '../index';
 export const cloudNine: ThemeConfig = {
   id: 'cloud-nine',
   name: 'Cloud nine',
-  mood: 'Light. Airy. Floating.',
+  mood: 'Airy. Hopeful. Floating.',
   mode: 'light',
   chrome: '#d3e6f8',
   romance: 1,

@@ -62,3 +62,10 @@ export async function sendStatusEmail(to: string, kind: string, subject: string,
   const { html, text } = await renderEmail(createElement(StatusEmail, { line, link }));
   return send({ to, subject, text, html }, kind);
 }
+
+/** Password reset link. Console notifier in dev (no paid provider needed); Resend when a key is set. */
+export async function sendResetEmail(to: string, url: string): Promise<void> {
+  const text = `Use this link to choose a new ErosIQ password. It works for one hour.\n\n${url}\n\nIf you didn't ask for this, you can ignore this email.`;
+  const html = `<p>Use this link to choose a new ErosIQ password. It works for one hour.</p><p><a href="${url}">Choose a new password</a></p><p>If you didn't ask for this, you can ignore this email.</p>`;
+  return send({ to, subject: 'Reset your ErosIQ password', text, html }, 'reset');
+}

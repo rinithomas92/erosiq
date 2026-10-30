@@ -1,12 +1,6 @@
 import type { ReactNode } from 'react';
-import { PageFrame } from '@/components/shell/page-frame';
-import { CoupleWalk } from '@/components/theme/couple-art';
 
+// Sign in and sign up: no big panel, the form card sits on the scene (UI brief G1).
 export default function Layout({ children }: { children: ReactNode }) {
-  return (
-    <PageFrame>
-      {children}
-      <CoupleWalk className="mx-auto mb-10 max-w-[200px]" />
-    </PageFrame>
-  );
+  return <div className="flex flex-1 flex-col">{children}</div>;
 }

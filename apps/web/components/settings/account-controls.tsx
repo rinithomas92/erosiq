@@ -21,24 +21,24 @@ function Toggle({ label, initial, save }: { label: string; initial: boolean; sav
   const [on, setOn] = useState(initial);
   const [pending, start] = useTransition();
   return (
-    <label className="flex items-center gap-3 font-semibold">
-      <input
-        type="checkbox"
-        aria-label={label}
-        className="size-5 accent-[var(--selected-border)]"
-        checked={on}
-        disabled={pending}
-        onChange={(e) => {
-          const v = e.target.checked;
-          setOn(v);
-          start(async () => {
-            const r = await save(v);
-            if (!r.ok) setOn(!v);
-          });
-        }}
-      />
-      {on ? 'On' : 'Off'}
-    </label>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      disabled={pending}
+      onClick={() => {
+        const v = !on;
+        setOn(v);
+        start(async () => {
+          const r = await save(v);
+          if (!r.ok) setOn(!v);
+        });
+      }}
+      className={`relative h-6 w-10 shrink-0 rounded-full border transition-colors disabled:opacity-60 ${on ? 'border-accent bg-accent' : 'border-ctl bg-tint'}`}
+    >
+      <span aria-hidden className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-(--surface) shadow transition-transform ${on ? 'translate-x-4' : ''}`} />
+    </button>
   );
 }
 
@@ -52,7 +52,7 @@ export function DeleteAccount() {
   const [pending, start] = useTransition();
   if (!open)
     return (
-      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="quiet" size="sm" className="text-err" onClick={() => setOpen(true)}>
         Delete account
       </Button>
     );

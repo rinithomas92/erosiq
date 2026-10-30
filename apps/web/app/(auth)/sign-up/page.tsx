@@ -12,7 +12,7 @@ export default async function Page() {
   if (await getCurrentUser()) redirect('/welcome');
   const inviter = await pendingInviterName();
   return (
-    <main id="main" className="flex flex-col items-center gap-6 px-4 py-12 sm:py-20">
+    <main id="main" className="flex flex-1 flex-col items-center gap-6 px-4 py-12 sm:py-20">
       {inviter && <p className="w-full max-w-[460px] rounded-panel bg-tint px-5 py-3 text-label font-semibold">You’re joining {inviter}’s invitation.</p>}
       <AuthForm mode="sign-up" googleEnabled={googleEnabled()} />
     </main>

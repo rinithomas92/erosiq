@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { CloudCheck, Clock, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { item, rowKeys, type Answers } from '@/lib/assessment/flow';
 import { CoupleSofa } from '@/components/theme/couple-art';
@@ -38,25 +39,33 @@ export function PrioritiesIntro() {
   return (
     <AssessmentFrame part="priorities">
       <div className="flex flex-col gap-4">
-        <p className="text-small font-bold ui-label">
-          <span className="hidden lg:inline">Part 8 of 8 · </span>Last step
-        </p>
-        <h1 className="font-display text-h1 heading-weight">Last step: what matters most to you</h1>
-        <p className="text-lead text-muted">
+        <p className="ui-label">Part 8 of 8 · Last step</p>
+        <h1 className="font-display text-h1 heading-weight">What matters most to you</h1>
+        <p className="max-w-[600px] text-lead text-muted">
           Tell us how much each area should count in your results. Several can be equally important; this isn’t a ranking, and your choices stay private.
         </p>
-        <ul className="flex flex-col gap-1 text-label text-muted">
-          <li>About 2 minutes</li>
-          <li>{PRIORITY_PAGES} short pages, then a quick check</li>
-          <li>Saved as you go, so you can leave and come back</li>
+        <ul className="flex flex-wrap gap-2 text-[14px]">
+          {[
+            [Clock, 'About 2 min'],
+            [Layers, `${PRIORITY_PAGES} short pages`],
+            [CloudCheck, 'Saved as you go'],
+          ].map(([Icon, text]) => {
+            const I = Icon as typeof Clock;
+            return (
+              <li key={text as string} className="flex items-center gap-2 rounded-full border border-line px-3 py-1.5">
+                <I aria-hidden className="size-4" />
+                {text as string}
+              </li>
+            );
+          })}
         </ul>
         <CoupleSofa className="max-w-[220px] self-center pt-4 lg:self-start" />
         <div className="flex flex-wrap gap-3 pt-2">
-          <Button asChild>
-            <Link href={`${base}/${started ? step : 1}`}>{started ? 'Continue' : 'Start'}</Link>
-          </Button>
           <Button asChild variant="secondary" className="btn-back">
             <Link href="/assessment/needs/boundaries">Back</Link>
+          </Button>
+          <Button asChild>
+            <Link href={`${base}/${started ? step : 1}`}>{started ? 'Continue' : 'Start'}</Link>
           </Button>
         </div>
       </div>

@@ -30,6 +30,7 @@ async function reviewAndConfirm(page: Page, connection: string) {
   await page.getByRole('link', { name: 'Review and confirm' }).first().click();
   await expect(page.getByRole('heading', { name: 'Review and confirm' })).toBeVisible();
   await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await page.getByRole('button', { name: 'Lock my answers' }).click();
   await expect(page).toHaveURL(new RegExp(`${connection}$`));
 }
 

@@ -9,7 +9,7 @@ import { ThemeMoment } from '@/components/theme/theme-slots';
  * The friendly waiting state after you've confirmed: nothing to do but wait, with an in-app way to nudge your
  * partner (copy a message or share it with the phone's own share sheet; no email or SMS service involved).
  */
-export function ReminderCard({ name }: { name: string }) {
+export function ReminderCard({ name, joined }: { name: string; joined: string | null }) {
   const [copied, setCopied] = useState(false);
   const message = () => `Hi! I've finished my part on ErosIQ. Whenever you're ready, your part is waiting: ${window.location.origin}/home`;
 
@@ -34,21 +34,22 @@ export function ReminderCard({ name }: { name: string }) {
     <section aria-labelledby="wait-h" className="flex flex-col items-start gap-4 rounded-card border border-line bg-surface p-6 sm:p-7">
       <ThemeMoment name="waiting" className="self-center" />
       <h2 id="wait-h" className="font-display text-h2 heading-weight">
-        You’re all set. Waiting for {name}.
+        Waiting for {name}
+        {joined && <span className="text-base font-normal text-muted"> · joined {joined}</span>}
       </h2>
       <p className="max-w-prose text-muted">
         Your answers are confirmed and frozen for this connection. As soon as {name} finishes and confirms, your Compatibility Map is made automatically and we’ll tell you.
         You never see how far along they are.
       </p>
       <div className="flex flex-wrap gap-3">
-        <Button variant="secondary" onClick={copy}>
+        <Button variant="secondary" size="sm" onClick={copy}>
           {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-          {copied ? 'Copied' : 'Copy a reminder'}
+          {copied ? 'Copied' : 'Send a reminder'}
         </Button>
         {typeof navigator !== 'undefined' && 'share' in navigator && (
-          <Button variant="secondary" onClick={share}>
+          <Button variant="secondary" size="sm" onClick={share}>
             <Share2 aria-hidden />
-            Send a reminder
+            Share it
           </Button>
         )}
       </div>

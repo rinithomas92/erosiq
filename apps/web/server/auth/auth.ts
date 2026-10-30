@@ -7,7 +7,7 @@ import { normalizePhone, PASSWORD_MAX, PASSWORD_MIN } from '@/lib/auth-identifie
 import { after } from 'next/server';
 import { authAdapter } from '@/server/db/auth-adapter';
 import { consumeQuota } from '@/server/db/queries/rate-limit';
-import { sendOtpEmail } from '@/server/notify/email';
+import { sendOtpEmail, sendResetEmail } from '@/server/notify/email';
 import { e2eTestMode } from '@/server/test-mode';
 
 // Better Auth (technical architecture - mvp.md, "Authentication and identity"), D-090: Google, email +
@@ -54,6 +54,11 @@ function build() {
       maxPasswordLength: PASSWORD_MAX,
       autoSignIn: true,
       requireEmailVerification: false,
+      resetPasswordTokenExpiresIn: 60 * 60,
+      // Sent after the response returns, so timing never reveals whether an account exists.
+      sendResetPassword: async ({ user, url }) => {
+        after(() => sendResetEmail(user.email, url));
+      },
     },
     user: {
       additionalFields: {

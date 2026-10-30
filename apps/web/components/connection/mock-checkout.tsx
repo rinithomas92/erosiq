@@ -13,7 +13,7 @@ type Outcome = 'success' | 'fail' | 'delay' | 'duplicate' | 'abandon';
  * real, signed webhook to the real handler; the test switches below exercise a failed payment, a late webhook,
  * the same webhook delivered twice, and walking away. Real Razorpay Checkout replaces this page; nothing else changes.
  */
-export function MockCheckout({ sessionId, orderId, price, partnerName, share }: { sessionId: string; orderId: string; price: string; partnerName: string; share: 'HALF' | 'FULL' | 'REST' }) {
+export function MockCheckout({ sessionId, orderId, price, full, other, partnerName, share }: { sessionId: string; orderId: string; price: string; full: string; other: string; partnerName: string; share: 'HALF' | 'FULL' | 'REST' }) {
   const router = useRouter();
   const [error, setError] = useState(false);
   const [pending, start] = useTransition();
@@ -39,11 +39,17 @@ export function MockCheckout({ sessionId, orderId, price, partnerName, share }: 
       </h1>
       <div className="flex flex-col">
         <div className="flex justify-between gap-4 border-b border-line py-3">
-          <span>{what}</span>
-          <b className="tabular">{price}</b>
+          <span>{share === 'FULL' ? what : `Couple report for you and ${partnerName}`}</span>
+          <b className="tabular">{share === 'FULL' ? price : full}</b>
         </div>
+        {share !== 'FULL' && (
+          <div className="flex justify-between gap-4 border-b border-line py-3">
+            <span>{share === 'HALF' ? `${partnerName}’s half` : 'Already paid'}</span>
+            <b className="tabular">−{other}</b>
+          </div>
+        )}
         <div className="flex justify-between py-3">
-          <span>Total</span>
+          <span>You pay</span>
           <b className="text-lead tabular">{price}</b>
         </div>
       </div>
@@ -54,7 +60,7 @@ export function MockCheckout({ sessionId, orderId, price, partnerName, share }: 
           That didn’t go through. Nothing changed on your bill; try again.
         </p>
       )}
-      <Button variant="premium" onClick={() => go('success')} disabled={pending}>
+      <Button  onClick={() => go('success')} disabled={pending}>
         {pending ? 'Processing…' : 'Pay (test)'}
       </Button>
       <details className="rounded-panel border border-line p-3">

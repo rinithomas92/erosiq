@@ -35,10 +35,11 @@ test('editing from the review holds Confirm until the update is finished', async
   const confirm = page.getByRole('button', { name: 'Confirm and continue' });
   await expect(confirm).toBeEnabled();
 
-  // Start editing the first assessment section: a draft opens and the review holds Confirm back.
+  // Start editing the first assessment section: a draft opens, and confirming with the current version stays available.
+  await page.locator('summary').first().click();
   await page.getByRole('button', { name: /Edit/ }).first().click();
   await expect(page).toHaveURL(/\/assessment\//);
   await page.goto(`${connection}/review`);
-  await expect(page.getByText(/part-way through an update/).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Confirm and continue' })).toBeDisabled();
+  await expect(page.getByText(/unfinished changes/).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /Confirm with version/ })).toBeEnabled();
 });

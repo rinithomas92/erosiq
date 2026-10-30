@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
-import { Check, CircleAlert, Eye, EyeOff, Mail, Phone } from 'lucide-react';
+import { Check, CircleAlert, Eye, EyeOff, Loader2, Mail, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
 import { isEmail, normalizePhone, PASSWORD_RULES, passwordProblems, placeholderEmailForPhone } from '@/lib/auth-identifiers';
@@ -38,6 +38,7 @@ export function AuthForm({ mode, googleEnabled, next }: { mode: Mode; googleEnab
   const [show, setShow] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
+  const [keep, setKeep] = useState(true);
   const signUp = mode === 'sign-up';
   const other = signUp ? { href: '/sign-in', label: 'Sign in instead' } : { href: '/sign-up', label: 'Create an account' };
   const pwProblems = passwordProblems(password);
@@ -104,8 +105,8 @@ export function AuthForm({ mode, googleEnabled, next }: { mode: Mode; googleEnab
       } else {
         const { error } =
           method === 'email'
-            ? await authClient.signIn.email({ email: v.value, password })
-            : await authClient.signIn.phoneNumber({ phoneNumber: v.value, password });
+            ? await authClient.signIn.email({ email: v.value, password, rememberMe: keep })
+            : await authClient.signIn.phoneNumber({ phoneNumber: v.value, password, rememberMe: keep });
         if (error) return await explainSignInFailure(v.value, errorCode(error).status);
       }
       router.push(next ?? '/welcome');
@@ -136,7 +137,7 @@ export function AuthForm({ mode, googleEnabled, next }: { mode: Mode; googleEnab
             </Button>
             <div className="flex items-center gap-3 text-label text-muted">
               <span className="h-px flex-1 bg-line" />
-              or with a password
+              or
               <span className="h-px flex-1 bg-line" />
             </div>
           </>
@@ -185,8 +186,11 @@ export function AuthForm({ mode, googleEnabled, next }: { mode: Mode; googleEnab
               <label htmlFor={`${id}-pw`} className="text-[14px] font-semibold">
                 Password
               </label>
-              {/* TODO(password reset): needs email/SMS sending; until then this explains the way back in. */}
-              {!signUp && <span className="text-small text-muted">Forgot it? Contact us from the footer.</span>}
+              {!signUp && method === 'email' && (
+                <Link href="/forgot-password" className="text-[14px] font-semibold text-accent underline">
+                  Forgot password?
+                </Link>
+              )}
             </div>
             <div className="relative">
               <input
@@ -240,11 +244,31 @@ export function AuthForm({ mode, googleEnabled, next }: { mode: Mode; googleEnab
             )}
           </div>
 
+          {!signUp && (
+            <label className="flex items-center gap-2 text-[14px]">
+              <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="size-4 accent-(--accent)" />
+              Keep me signed in
+            </label>
+          )}
           <Button type="submit" disabled={busy}>
+            {busy && <Loader2 aria-hidden className="animate-spin" />}
             {busy ? (signUp ? 'Creating your account…' : 'Signing in…') : signUp ? 'Create account' : 'Sign in'}
           </Button>
         </form>
 
+        {!signUp ? (
+          <p className="text-center text-[13px] text-muted">
+            By signing in you agree to our{' '}
+            <Link href="/privacy#terms" className="underline">
+              Terms
+            </Link>{' '}
+            and{' '}
+            <Link href="/privacy" className="underline">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        ) : (
         <p className="text-small text-muted">
           By continuing you agree to the{' '}
           <Link href="/privacy#terms" className="underline">
@@ -256,6 +280,7 @@ export function AuthForm({ mode, googleEnabled, next }: { mode: Mode; googleEnab
           </Link>
           . You must be 18 or over to use ErosIQ.
         </p>
+        )}
       </div>
     </div>
   );

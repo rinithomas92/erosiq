@@ -8,7 +8,8 @@ import { createInvite, requestConnection } from '@/server/actions/sessions';
 import { ErosIdChip } from './eros-id-chip';
 import { CloseButton, InviteLinkPanel, OVERLAY, SHEET, WHO_SEES } from './invite-dialog';
 
-const field = 'min-h-12 w-full rounded-control border border-ctl bg-page px-4 py-2.5 text-base text-fg';
+const field =
+  'h-12 w-full rounded-[12px] border border-ctl bg-(--surface) px-4 text-base text-fg focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-[color-mix(in_srgb,var(--accent)_20%,transparent)]';
 
 /**
  * 18 · Invite dialog (wireframe 18): create + share in one dialog. A private single-use link for anyone,
@@ -96,7 +97,7 @@ export function InviteEntry({ erosId, trigger }: { erosId: string; trigger: Reac
                 <label className="flex flex-col gap-1.5 font-semibold" htmlFor={`${id}-label`}>
                   Their first name (optional)
                   <input id={`${id}-label`} value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} className={field} placeholder="Jamie" autoComplete="off" />
-                  <span className="text-small font-normal text-muted">Only for your list. They’ll see your name, not this.</span>
+                  <span className="text-small font-normal text-muted">Just so you know who’s who on Home. They won’t see it.</span>
                 </label>
                 <label className="flex flex-col gap-1.5 font-semibold" htmlFor={`${id}-email`}>
                   Their email (optional)
@@ -108,7 +109,12 @@ export function InviteEntry({ erosId, trigger }: { erosId: string; trigger: Reac
                 </Button>
               </div>
 
-              <div className="flex flex-col gap-3 border-t border-line pt-5">
+              <div className="flex items-center gap-3 text-[13px] text-muted" role="separator" aria-label="or">
+                <span className="h-px flex-1 bg-line/50" />
+                or
+                <span className="h-px flex-1 bg-line/50" />
+              </div>
+              <div className="flex flex-col gap-3">
                 <p className="font-semibold">Already on ErosIQ? Send a request to their ErosIQ ID</p>
                 <form
                   className="flex flex-wrap gap-2"

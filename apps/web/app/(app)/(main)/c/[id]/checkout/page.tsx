@@ -3,7 +3,7 @@ import { BackLink } from '@/components/ui/back-link';
 import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 import { MockCheckout } from '@/components/connection/mock-checkout';
-import { checkoutPage } from '@/server/loaders/payments';
+import { billFor, checkoutPage } from '@/server/loaders/payments';
 import { getConnection } from '@/server/loaders/connections';
 
 export const metadata: Metadata = { title: 'Checkout (test)' };
@@ -21,11 +21,13 @@ export default async function CheckoutPage({ params, searchParams }: { params: P
   const c = await getConnection(id);
   if (!o || o.sessionId !== id || !c || !order) notFound();
   if (c.unlocked) redirect(`/c/${id}/report`);
-  const price = new Intl.NumberFormat('en-IN', { style: 'currency', currency: o.currency, minimumFractionDigits: o.amountPaise % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 }).format(o.amountPaise / 100);
+  const money = (paise: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: o.currency, minimumFractionDigits: paise % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 }).format(paise / 100);
+  const bill = await billFor(id);
+  const fullPaise = Math.max(bill?.price ?? o.amountPaise, o.amountPaise);
   return (
     <div className="flex flex-col gap-7">
       <BackLink href={`/c/${id}/unlock`} className="mb-0">Back to payment</BackLink>
-      <MockCheckout sessionId={id} orderId={order} price={price} partnerName={c.name ?? 'your partner'} share={o.share} />
+      <MockCheckout sessionId={id} orderId={order} price={money(o.amountPaise)} full={money(fullPaise)} other={money(fullPaise - o.amountPaise)} partnerName={c.name ?? 'your partner'} share={o.share} />
     </div>
   );
 }

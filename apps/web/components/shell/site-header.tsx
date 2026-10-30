@@ -61,9 +61,7 @@ export async function SiteHeader() {
             </span>
           ) : (
             <span className="hidden items-center gap-1 md:flex">
-              <Link href="/sign-in" className="rounded-full px-3.5 py-2.5 text-label font-semibold hover:bg-tint">
-                Sign in
-              </Link>
+              <NavLinks links={[{ href: '/sign-in', label: 'Sign in' }]} />
               <Button asChild size="sm" className="ml-1">
                 <Link href="/sign-up">Sign up</Link>
               </Button>

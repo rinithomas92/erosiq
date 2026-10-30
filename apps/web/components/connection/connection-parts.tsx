@@ -23,9 +23,9 @@ export function CancelConnection({ sessionId, label = 'Cancel this connection' }
   const [pending, start] = useTransition();
   if (!confirm)
     return (
-      <Button variant="quiet" size="sm" className="self-start" onClick={() => setConfirm(true)}>
+      <button type="button" className="self-start text-[14px] text-muted underline-offset-4 hover:text-fg hover:underline" onClick={() => setConfirm(true)}>
         {label}
-      </Button>
+      </button>
     );
   return (
     <div className="flex flex-col gap-2 rounded-panel bg-tint p-4">
@@ -243,20 +243,17 @@ export function YourPart({ detail, name }: { detail: ConnectionDetail; name: str
 
   return (
     <div className="flex flex-col gap-6">
-      <section className={card} aria-labelledby="mine">
-        <h2 id="mine" className="font-display text-title font-medium">
+      <section className={part.assessment === 'submitted' ? undefined : card} aria-labelledby="mine">
+        <h2 id="mine" className={part.assessment === 'submitted' ? 'sr-only' : 'font-display text-title font-medium'}>
           Your assessment
         </h2>
         {part.assessment === 'submitted' ? (
-          <>
-            <p>
-              Version {part.assessmentVersion} will be used for this connection. When you review and confirm, your answers and priorities are frozen into it, so later
-              changes won’t alter this result.
-            </p>
-            <Link href="/assessment/me" className="self-start font-semibold underline">
+          <p className="text-[14px] text-muted">
+            Uses version {part.assessmentVersion} of your assessment ·{' '}
+            <Link href="/assessment/me" className="font-semibold underline">
               Review or update first
             </Link>
-          </>
+          </p>
         ) : (
           <>
             <p>{part.assessment === 'in-progress' ? 'Finish your assessment so your map can be made.' : 'Your map needs your assessment. It takes about [15–20] minutes and saves as you go.'}</p>

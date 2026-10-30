@@ -39,13 +39,15 @@ export function rangeText(s: PublicScore | null) {
 export function ScoreGauge({ s, className }: { s: PublicScore | null; className?: string }) {
   if (!s || !s.numeric) return null;
   return (
-    <div aria-hidden className={cn('relative h-8 w-full', className)}>
-      <div className="absolute inset-x-0 top-3 h-2 rounded-full bg-tint" />
-      <div className="absolute top-3 h-2 rounded-full bg-tint" style={{ left: `${s.lo}%`, width: `${Math.max(1, s.hi - s.lo)}%` }} />
+    <div aria-hidden className={cn('relative mb-6 h-8 w-full', className)}>
+      <div className="absolute inset-x-0 top-3 h-2 rounded-[4px] bg-tint" />
+      <div className="absolute top-3 h-2 rounded-[4px] bg-[color-mix(in_srgb,var(--accent)_25%,transparent)]" style={{ left: `${s.lo}%`, width: `${Math.max(1, s.hi - s.lo)}%` }} />
       <div className="absolute top-1 h-6 w-px bg-ctl" style={{ left: '50%' }} />
       <div className="absolute top-1.5 size-5 -translate-x-1/2 rounded-full border-[3px] border-page bg-action" style={{ left: `${s.score}%` }} />
-      <span className="absolute -bottom-4 -translate-x-1/2 text-small font-semibold text-muted" style={{ left: '50%' }}>
-        50
+      <span className="absolute top-8 left-0 text-[12px] text-muted">0</span>
+      <span className="absolute top-8 right-0 text-[12px] text-muted">100</span>
+      <span className="absolute top-8 -translate-x-1/2 text-[12px] font-semibold text-muted" style={{ left: '50%' }}>
+        50 · Typical pair
       </span>
     </div>
   );
@@ -77,5 +79,5 @@ export function Pill({ children, tone = 'plain' }: { children: ReactNode; tone?:
 }
 
 export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="text-small font-bold ui-label">{children}</p>;
+  return <p className="ui-label mb-0">{children}</p>;
 }

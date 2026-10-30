@@ -45,7 +45,7 @@ export function QuestionScreen({ slug, q }: { slug: PartSlug; q: number }) {
         {title}, question {index} of {total}
       </h1>
       <QuestionProgress section={title} current={index} total={total} />
-      {optional && <p className="text-small font-bold ui-label">Optional</p>}
+      {optional && <p className="ui-label">Optional</p>}
       <div key={it.id} className="animate-fade-in">
         <ItemInput it={it} answers={answers} onSet={onSet} onContinue={canNext ? next : undefined} />
       </div>
@@ -55,15 +55,16 @@ export function QuestionScreen({ slug, q }: { slug: PartSlug; q: number }) {
         </Button>
         <div className="flex flex-wrap items-center gap-3">
           {optional && !answered && (
-            <Button variant="quiet" onClick={next}>
-              Skip
-            </Button>
+            <button type="button" onClick={next} className="text-[15px] text-muted underline underline-offset-4 hover:text-fg">
+              Skip this one
+            </button>
           )}
           <Button onClick={next} disabled={!canNext} aria-describedby={canNext ? undefined : `${it.id}-need`}>
             Next
           </Button>
         </div>
       </div>
+      {it.format !== 'MX' && <p className="hidden text-[13px] text-muted md:block">Tip: press 1–5 to answer, Enter for next.</p>}
       {!canNext && (
         <p id={`${it.id}-need`} className="text-small text-muted">
           {it.format === 'MX' ? 'Answer every row to continue.' : 'Choose an answer to continue.'}

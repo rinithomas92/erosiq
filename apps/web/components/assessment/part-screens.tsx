@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Check, Compass, Heart, Info, Lightbulb, MessagesSquare, ShieldCheck, Sparkles, Users, type LucideIcon } from 'lucide-react';
+import { Check, Clock, Compass, Heart, Info, Lightbulb, MessagesSquare, ShieldCheck, Sparkles, Users, type LucideIcon } from 'lucide-react';
 import { MomentPage, PairBanner, ThemeMoment } from '@/components/theme/theme-slots';
 import { useVibe } from '@/components/theme/use-vibe';
 import { Button } from '@/components/ui/button';
-import { DIMENSION_PARTS, isOptional, isPartComplete, isTouched, PARTS, part, partIndex, partQuestions, resumeIndex, type PartSlug } from '@/lib/assessment/flow';
+import { isOptional, isPartComplete, isTouched, PARTS, part, partIndex, partQuestions, resumeIndex, type PartSlug } from '@/lib/assessment/flow';
 import { AssessmentFrame } from './assessment-shell';
 import { useEditor } from './editor-provider';
 
@@ -21,7 +21,7 @@ export const PART_ICONS: Record<PartSlug, LucideIcon> = {
   priorities: Check,
 };
 
-const eyebrow = 'text-small font-bold ui-label';
+const eyebrow = 'ui-label';
 
 function firstScreen(slug: PartSlug, hasQuestions: boolean) {
   if (slug === 'priorities') return '/assessment/priorities';
@@ -41,15 +41,17 @@ export function SectionIntro({ slug }: { slug: PartSlug }) {
   return (
     <AssessmentFrame part={slug}>
       <div className="flex flex-col gap-5 lg:pt-10">
-        <p className={eyebrow}>{n <= DIMENSION_PARTS.length ? `Section ${n} of ${DIMENSION_PARTS.length}` : `Part ${n} of ${PARTS.length}`}</p>
+        <p className={eyebrow}>{`Part ${n} of ${PARTS.length}`}</p>
         <span aria-hidden className="grid size-[72px] place-items-center rounded-full bg-tint">
           <Icon className="size-[34px]" strokeWidth={1.6} />
         </span>
-        <h1 className="animate-fade-up font-display text-h1 font-normal sm:text-[46px]">{p.title}</h1>
-        <p className="text-lead text-muted">{p.blurb}</p>
-        <p className="font-semibold">
+        <h1 className="animate-fade-up font-display text-[48px] leading-[1.1] font-normal">{p.title}</h1>
+        <p className="max-w-[560px] text-lead text-muted">{p.blurb}</p>
+        <p className="flex items-center gap-2 text-[14px] text-muted">
+          <Clock aria-hidden className="size-4" />
           {qs.length} questions
           {qs.length > required ? ` · ${qs.length - required} optional` : ''}
+          {` · about ${Math.max(1, Math.round(qs.length * 0.3))} min`}
           {slug === 'needs' ? ', then one page on qualities and boundaries' : ''}
         </p>
         <div>
@@ -121,7 +123,7 @@ export function SectionComplete({ slug }: { slug: PartSlug }) {
         <PairBanner />
         <ThemeMoment name="section-complete" caption={false} className="self-start" />
         <p className="self-start rounded-button border border-line bg-tint px-4 py-2 font-display text-lead text-fg italic">{config.copy.sectionComplete(i + 1)}</p>
-        <p className={eyebrow}>{i < DIMENSION_PARTS.length ? `Section ${i + 1} of ${DIMENSION_PARTS.length} complete` : `Part ${i + 1} of ${PARTS.length} complete`}</p>
+        <p className={eyebrow}>{`Part ${i + 1} of ${PARTS.length} complete`}</p>
         <h1 className="font-display text-h1 font-normal">{p.title} — done</h1>
         <div className="flex max-w-[420px] flex-col gap-2">
           <div className="flex justify-between text-label font-semibold">

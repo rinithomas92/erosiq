@@ -30,13 +30,23 @@ export function ProgressTracker({ current, total, label, valueText }: { current:
       ) : (
         <div className="flex items-center justify-between gap-1" aria-hidden>
           {Array.from({ length: SLOTS }, (_, i) => {
-            const fill = Math.min(1, Math.max(0, pct * SLOTS - i));
+            // Answered: filled in the accent colour. Current: filled, 20% larger. Unanswered: outline at 40%.
+            const done = Math.floor(((current - 1) / Math.max(total, 1)) * SLOTS);
+            const answered = i < done || current > total;
+            const isCurrent = !answered && i === done;
             return (
-              <span key={i} className="relative block size-6 shrink-0 sm:size-7">
-                <ThemeIcon name={config.progressIcon} filled={false} className={cn('absolute inset-0 size-full text-ctl')} />
-                <span className="absolute inset-0 overflow-hidden transition-[width] duration-300 ease-out-soft" style={{ width: `${fill * 100}%` }}>
-                  <ThemeIcon name={config.progressIcon} className="size-6 text-action sm:size-7" />
-                </span>
+              <span key={i} className={cn('relative block size-[22px] shrink-0 transition-transform duration-200', isCurrent && 'scale-[1.2]')}>
+                <ThemeIcon
+                  name={config.progressIcon}
+                  filled={answered || isCurrent}
+                  className={cn('absolute inset-0 size-full', answered || isCurrent ? 'text-accent' : 'text-ctl opacity-40')}
+                />
+                {isCurrent && (
+                  <>
+                    <span className="steam absolute -top-2 left-[6px] h-2 w-px rounded bg-accent/60" />
+                    <span className="steam absolute -top-2 left-[13px] h-2 w-px rounded bg-accent/60 [animation-delay:-0.8s]" />
+                  </>
+                )}
               </span>
             );
           })}

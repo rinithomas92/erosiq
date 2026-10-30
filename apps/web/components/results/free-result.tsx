@@ -4,7 +4,9 @@ import { Lock, TriangleAlert } from 'lucide-react';
 import { DIMENSIONS, fillCopy, REPORT_V5 } from '@erosiq/content';
 import type { FreeResult as Free } from '@/server/loaders/report';
 import { Button } from '@/components/ui/button';
-import { MomentPage, PairBanner, ThemeMoment } from '@/components/theme/theme-slots';
+import { MomentPage, PairBanner } from '@/components/theme/theme-slots';
+import { ResultsReveal } from './results-reveal';
+import { StatusChip } from '@/components/ui/status-chip';
 import { Eyebrow, rangeText, ScoreGauge, ScoreValue } from './score-parts';
 
 const DIM_NAME: Record<string, string> = { ...Object.fromEntries(DIMENSIONS.map((d) => [d.key, d.name])), PN: 'What you each look for in a partner' };
@@ -23,7 +25,7 @@ export function bandKey(f: Free): keyof typeof REPORT_V5.map.band {
  * band, likely range and confidence, a flag if a consideration exists, and three paragraphs of fixed copy
  * keyed on the band and the signature. No area scores here.
  */
-export function FreeResultView({ free, me, them, sessionId, unlocked, date, billCard }: { free: Free; me: string; them: string; sessionId: string; unlocked: boolean; date: string; billCard?: ReactNode }) {
+export function FreeResultView({ free, me, them, sessionId, unlocked, date, billCard, stepper }: { free: Free; me: string; them: string; sessionId: string; unlocked: boolean; date: string; billCard?: ReactNode; stepper?: ReactNode }) {
   const m = REPORT_V5.map;
   const o = free.overall;
   const anchors = free.anchors.map((a) => REPORT_V5.anchorPhrase[a as keyof typeof REPORT_V5.anchorPhrase]);
@@ -38,13 +40,18 @@ export function FreeResultView({ free, me, them, sessionId, unlocked, date, bill
     <div className="flex flex-col gap-7">
       <MomentPage />
       <PairBanner />
-      <div className="flex flex-col gap-2">
-        <Eyebrow>
-          {me} &amp; {them} · Compatibility Map · {date}
-        </Eyebrow>
-        <h1 className="font-display text-h1 font-normal">Your results are ready</h1>
-        <ThemeMoment name="results" className="mt-2 items-start" />
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-4">
+          <ResultsReveal sessionId={sessionId} />
+          <div className="flex flex-col">
+            <Eyebrow>
+              {me} &amp; {them} · Compatibility Map · {date}
+            </Eyebrow>
+            <h1 className="font-display text-h1 font-normal">Your results are ready</h1>
+          </div>
+        </div>
       </div>
+      {stepper}
 
       <div className="flex flex-wrap items-start gap-7">
         <div className="flex min-w-0 flex-[999_1_540px] flex-col gap-6">
@@ -58,7 +65,17 @@ export function FreeResultView({ free, me, them, sessionId, unlocked, date, bill
               </div>
               <dl className="grid grid-cols-[auto_auto] gap-x-4 gap-y-1 text-label">
                 <dt className="text-muted">Band</dt>
-                <dd className="font-semibold">{o.band}</dd>
+                <dd className="flex flex-wrap gap-1.5 font-semibold">
+                  {(o.band ?? '').includes(' to ') ? (
+                    <>
+                      {(o.band ?? '').replace(/ alignment$/, '').split(' to ').map((b) => (
+                        <StatusChip key={b}>{b}</StatusChip>
+                      ))}
+                    </>
+                  ) : (
+                    o.band
+                  )}
+                </dd>
                 {rangeText(o) && (
                   <>
                     <dt className="text-muted">Likely range</dt>
@@ -68,7 +85,10 @@ export function FreeResultView({ free, me, them, sessionId, unlocked, date, bill
                   </>
                 )}
                 <dt className="text-muted">Confidence</dt>
-                <dd className="font-semibold">{o.grade ?? 'Low'}</dd>
+                <dd className="font-semibold">
+                  {o.grade ?? 'Low'}
+                  {(o.grade ?? 'Low') === 'Low' && <span className="block text-[13px] font-normal text-muted">A few areas have fewer answers</span>}
+                </dd>
               </dl>
             </div>
             <ScoreGauge s={o} className="mb-3" />
@@ -93,14 +113,14 @@ export function FreeResultView({ free, me, them, sessionId, unlocked, date, bill
               What this means
             </h2>
             {paragraphs.map((p) => (
-              <p key={p} className="max-w-[70ch] text-report">
+              <p key={p} className="max-w-[640px] text-[17px]">
                 {p}
               </p>
             ))}
           </section>
         </div>
 
-        {billCard ?? <aside aria-labelledby="unlock" className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 rounded-card border-2 border-premium bg-surface p-6 sm:p-7">
+        {billCard ?? <aside aria-labelledby="unlock" className="sticky top-24 flex min-w-0 flex-[1_1_320px] flex-col gap-4 self-start rounded-card border-2 border-premium bg-surface p-6 sm:p-7">
           <h2 id="unlock" className="font-display text-title font-medium">
             {unlocked ? 'Your detailed reports are ready' : 'Unlock your detailed reports'}
           </h2>
@@ -113,10 +133,10 @@ export function FreeResultView({ free, me, them, sessionId, unlocked, date, bill
               </li>
             ))}
           </ul>
-          <Button asChild variant="premium">
+          <Button asChild>
             <Link href={unlocked ? `/c/${sessionId}/report` : `/c/${sessionId}/unlock`}>{unlocked ? 'Read your report' : 'See what’s in the reports'}</Link>
           </Button>
-          <p className="text-small text-muted">Your report is written for you; {them}’s is written for {them}. Neither shows the other’s answers.</p>
+          <p className="text-small text-muted">You read one report together; each of you also gets a private tab. Neither shows the other’s answers.</p>
         </aside>}
       </div>
 

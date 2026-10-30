@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 // The journey both people see on /c/:id: Invite accepted, Complete assessment, Review and confirm, Results, Report.
 // Each person's own status and the partner's are shown as done / not yet only, with words as well as icons; nothing
-// about the partner's answers or how far along they are.
+// about the partner's answers or how far along they are. A line joins the steps; the current step has a ring.
 
 type Who = { me: boolean; partner: boolean };
 interface Step {
@@ -29,39 +29,37 @@ export function stepsOf(c: Pick<ConnectionView, 'status' | 'progress' | 'joinedA
   ];
 }
 
-const yes = 'Done';
-const no = 'Not yet';
+/** One 13px meta line per step: "Both done", or who is still to go. */
+function meta(s: Step, i: number, current: number, partnerName: string): string {
+  if (s.who) {
+    if (s.who.me && s.who.partner) return 'Both done';
+    if (s.who.me) return `${partnerName}: not yet`;
+    if (s.who.partner) return 'You: not yet';
+    return 'Neither yet';
+  }
+  return s.done ? 'Done' : i === current ? 'Up next' : 'Not yet';
+}
 
 export function StepTracker({ steps, partnerName }: { steps: Step[]; partnerName: string }) {
   const current = steps.findIndex((s) => !s.done);
   return (
     <nav aria-label="Where this connection is" className="rounded-card border border-line bg-surface p-4 sm:p-5">
-      <ol className="grid gap-4 sm:grid-cols-5 sm:gap-3">
+      <ol className="grid gap-4 sm:grid-cols-5 sm:gap-0">
         {steps.map((s, i) => (
-          <li key={s.key} aria-current={i === current ? 'step' : undefined} className="flex gap-3 sm:flex-col sm:gap-2">
+          <li key={s.key} aria-current={i === current ? 'step' : undefined} className="relative flex gap-3 sm:flex-col sm:items-center sm:gap-2 sm:text-center">
+            {i > 0 && <span aria-hidden className={cn('absolute top-4 right-1/2 hidden h-0.5 w-full sm:block', s.done || i === current ? 'bg-accent' : 'bg-line/30')} />}
             <span
               aria-hidden
               className={cn(
-                'grid size-8 shrink-0 place-items-center rounded-full border-2 text-small font-bold',
-                s.done ? 'border-action bg-action text-on-action' : i === current ? 'border-sel-border bg-sel text-on-sel' : 'border-ctl text-muted',
+                'relative z-10 grid size-8 shrink-0 place-items-center rounded-full border-2 text-small font-bold',
+                s.done ? 'border-accent bg-accent text-on-action' : i === current ? 'border-accent bg-accent text-on-action ring-4 ring-[color-mix(in_srgb,var(--accent)_25%,transparent)]' : 'border-line bg-surface text-muted',
               )}
             >
               {s.done ? <Check className="size-4" strokeWidth={3} /> : i + 1}
             </span>
             <span className="flex min-w-0 flex-col gap-0.5">
-              <b className={cn('text-label', i === current && 'underline underline-offset-4')}>{s.label}</b>
-              {s.who ? (
-                <>
-                  <span className="text-small text-muted">
-                    You: {s.who.me ? yes : no}
-                  </span>
-                  <span className="text-small text-muted">
-                    {partnerName}: {s.who.partner ? yes : no}
-                  </span>
-                </>
-              ) : (
-                <span className="text-small text-muted">{s.done ? yes : i === current ? 'Up next' : no}</span>
-              )}
+              <span className={cn('text-label', i === current ? 'font-bold' : 'font-semibold')}>{s.label}</span>
+              <span className="text-[13px] text-muted">{meta(s, i, current, partnerName)}</span>
             </span>
           </li>
         ))}

@@ -46,7 +46,8 @@ async function toChoice(page: Page, conn: string) {
 
 /** From the choice screen, picks an option and pays on the practice checkout with the given test switch. */
 async function pay(page: Page, option: 'Split it' | 'I’ll cover it', how: 'Pay (test)' | 'Payment fails' | 'Webhook arrives late' | 'Webhook sent twice' | 'Walk away' = 'Pay (test)') {
-  await page.getByRole('button', { name: new RegExp(`^${option}`) }).click();
+  await page.getByRole('radio', { name: new RegExp(`^${option}`) }).click();
+  await page.getByRole('button', { name: /^Pay ₹/ }).click();
   await expect(page).toHaveURL(/\/checkout\?order=order_mock_/);
   if (how !== 'Pay (test)') await page.getByText('Test switches').click();
   await page.getByRole('button', { name: how, exact: true }).click();
@@ -126,7 +127,7 @@ test.describe('the session bill', () => {
     await expect(alex.getByText('Nothing changed on your bill.')).toBeVisible();
     await expect(alex.getByText('If any money left your account, it is refunded automatically.')).toBeVisible();
     await expectNoAxeViolations(alex, 'payment failed');
-    await expect(alex.getByRole('button', { name: /^I’ll cover it/ })).toBeVisible(); // still unpaid: both options again
+    await expect(alex.getByRole('radio', { name: /^I’ll cover it/ })).toBeVisible(); // still unpaid: both options again
   });
 
   test('a late webhook shows "Confirming" and then catches up', async ({ browser }) => {

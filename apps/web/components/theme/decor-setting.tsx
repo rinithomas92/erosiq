@@ -1,35 +1,48 @@
 'use client';
 
+import { RadioGroup } from 'radix-ui';
 import { useState } from 'react';
-import { Segmented } from '@/components/assessment/segmented';
+import { cn } from '@/lib/utils';
 import { DECOR_KEY, isDecor, type Decor } from '@/themes';
 
+// The stored values stay full / subtle / off (the scene CSS keys on them); "subtle" is shown as "Calm".
 const OPTIONS = [
   { code: 'full', label: 'Full' },
-  { code: 'subtle', label: 'Subtle' },
+  { code: 'subtle', label: 'Calm' },
   { code: 'off', label: 'Off' },
 ] as const;
 
-/** Decorations: Full (everything moves), Subtle (no ambient motion; moments play as one fade), Off (no art, colours only). */
+/** Animations & decorations: Full (everything moves), Calm (only the slowest loop in each scene), Off (still scene). */
 export function DecorSetting({ initial }: { initial: Decor }) {
   const [decor, setDecor] = useState<Decor>(initial);
   return (
     <div className="flex max-w-sm flex-col gap-2">
       <p id="decor-label" className="font-semibold">
-        Decorations
+        Animations &amp; decorations
       </p>
-      <Segmented
-        label="Decorations"
-        options={OPTIONS}
+      <RadioGroup.Root
+        aria-labelledby="decor-label"
         value={decor}
-        onChange={(v) => {
+        onValueChange={(v) => {
           if (!isDecor(v)) return;
           setDecor(v);
           document.documentElement.setAttribute('data-decor', v);
           document.cookie = `${DECOR_KEY}=${v}; path=/; max-age=31536000; samesite=lax`;
         }}
-      />
-      <p className="text-small text-muted">Motion also stops by itself when your device asks for less of it.</p>
+        orientation="horizontal"
+        className="grid h-11 grid-cols-3 gap-1 rounded-full bg-tint p-1"
+      >
+        {OPTIONS.map((o) => (
+          <RadioGroup.Item
+            key={o.code}
+            value={o.code}
+            className={cn('rounded-full text-[15px] font-semibold text-muted transition-colors', 'data-[state=checked]:bg-(--surface) data-[state=checked]:text-fg data-[state=checked]:shadow-[0_1px_3px_rgba(0,0,0,0.1)]')}
+          >
+            {o.label}
+          </RadioGroup.Item>
+        ))}
+      </RadioGroup.Root>
+      <p className="text-[13px] text-muted">Motion also stops by itself when your device asks for less of it.</p>
     </div>
   );
 }
