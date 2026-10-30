@@ -145,7 +145,7 @@ function Results() {
           <path d="M0-7C0-8 1-10 3-10 9-10 12 0 0 9Z" transform="scale(1.5)" fill={C.seal} style={anim('sw-breakR', '0.8s', 'ease-out 0.2s both')} />
         </g>
       </g>
-      <g style={{ opacity: 0, ...anim('sw-paper', '1.4s', 'ease-out 0.9s both') }}>
+      <g style={anim('sw-paper', '1.4s', 'ease-out 0.9s both')}>
         <rect x="140" y="70" width="120" height="100" rx="8" fill={C.paper} stroke={C.edge} strokeWidth="3" />
         <rect x="160" y="92" width="80" height="8" rx="4" fill={C.hillBack} />
         <rect x="160" y="112" width="60" height="8" rx="4" fill={C.hillBack} />

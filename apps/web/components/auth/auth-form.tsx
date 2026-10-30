@@ -28,7 +28,7 @@ function errorCode(e: unknown): { status?: number; code?: string } {
  * (emailAndPassword.requireEmailVerification; phoneNumber plugin sendOTP + requireVerification) before
  * treating it as proven.
  */
-export function AuthForm({ mode, googleEnabled }: { mode: Mode; googleEnabled: boolean }) {
+export function AuthForm({ mode, googleEnabled, next }: { mode: Mode; googleEnabled: boolean; next?: string | null }) {
   const router = useRouter();
   const id = useId();
   const [method, setMethod] = useState<Method>('email');
@@ -107,7 +107,7 @@ export function AuthForm({ mode, googleEnabled }: { mode: Mode; googleEnabled: b
             : await authClient.signIn.phoneNumber({ phoneNumber: v.value, password });
         if (error) return await explainSignInFailure(v.value, errorCode(error).status);
       }
-      router.push('/welcome');
+      router.push(next ?? '/welcome');
       router.refresh();
     } finally {
       setBusy(false);
@@ -129,7 +129,7 @@ export function AuthForm({ mode, googleEnabled }: { mode: Mode; googleEnabled: b
 
         {googleEnabled && (
           <>
-            <Button variant="secondary" type="button" onClick={() => authClient.signIn.social({ provider: 'google', callbackURL: '/welcome' })}>
+            <Button variant="secondary" type="button" onClick={() => authClient.signIn.social({ provider: 'google', callbackURL: next ?? '/welcome' })}>
               <GoogleMark />
               Continue with Google
             </Button>

@@ -89,7 +89,7 @@ export function ThemeTile({ id }: { id: ThemeId }) {
  * One of the themed moments: art in a fixed-ratio box (no layout shift) with its caption. The caption doubles as
  * the art's text alternative. Under Decorations: Off the art is hidden and the caption remains.
  */
-export function ThemeMoment({ name, caption = true, className }: { name: MomentName; caption?: boolean; className?: string }) {
+export function ThemeMoment({ name, caption = false, className }: { name: MomentName; caption?: boolean; className?: string }) {
   const { id } = useVibe();
   const Moment = MOMENT_SLOTS[id][name];
   const text = THEMES[id].copy.captions[name];

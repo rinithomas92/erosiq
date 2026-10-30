@@ -66,6 +66,11 @@ export function BillPanel({ sessionId, meName, partnerName, initial, startConfir
 
   // While confirming: every 2 seconds for about two minutes. Waiting on a partner: every 15 seconds.
   const building = bill.state === 'PAID' && bill.reportState !== 'READY';
+  const goToReport = bill.state === 'PAID' && bill.reportState === 'READY';
+  useEffect(() => {
+    // Paid and the report is ready: open it directly instead of stopping on another page.
+    if (goToReport) router.replace(`/c/${sessionId}/report?paid=1`);
+  }, [goToReport, router, sessionId]);
   useEffect(() => {
     const fast = phase === 'confirming' || building;
     const slow = bill.state === 'I_PAID_HALF' && phase === 'idle';
@@ -185,10 +190,10 @@ export function BillPanel({ sessionId, meName, partnerName, initial, startConfir
         <h1 className="font-display text-h1 font-normal">{t('PAY.WAIT.TITLE', { partner: partnerName })}</h1>
         <p className="text-muted">{t('PAY.WAIT.BODY', { partner: partnerName })}</p>
         <div className="flex flex-wrap gap-3">
-          <Button variant="premium" onClick={() => begin('REST')} disabled={pending}>
+          <Button variant="secondary" onClick={() => begin('REST')} disabled={pending}>
             {t('PAY.WAIT.REST', { partner: partnerName, amount: fmtRupees(bill.rest ?? 0) })}
           </Button>
-          <Button variant="secondary" onClick={nudge} disabled={pending || !bill.nudge.ok}>
+          <Button onClick={nudge} disabled={pending || !bill.nudge.ok}>
             {t('PAY.WAIT.NUDGE', { partner: partnerName })}
           </Button>
         </div>

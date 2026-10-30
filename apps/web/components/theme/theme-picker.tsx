@@ -46,7 +46,7 @@ export function ThemePicker({ signedIn, hasChoice, next }: { signedIn: boolean; 
       <RadioGroup.Root
         aria-label="Choose your vibe"
         value={id}
-        onValueChange={(v) => isThemeId(v) && choose(v)}
+        onValueChange={(v) => isThemeId(v) && void choose(v, signedIn)}
         className="flex flex-wrap justify-center gap-4"
       >
         {THEME_IDS.map((t) => {
@@ -81,9 +81,9 @@ export function ThemePicker({ signedIn, hasChoice, next }: { signedIn: boolean; 
       </RadioGroup.Root>
       <Button
         disabled={busy}
-        onClick={() => {
+        onClick={async () => {
           setBusy(true);
-          choose(id, signedIn);
+          await choose(id, signedIn);
           router.push(next);
         }}
       >

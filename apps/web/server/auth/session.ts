@@ -13,6 +13,11 @@ export interface CurrentUser {
   theme: string | null;
 }
 
+/** A same-site path only (no scheme, no "//"), so a sign-in link can never send someone elsewhere. */
+export function safeNext(p: string | null | undefined): string | null {
+  return p && p.startsWith('/') && !p.startsWith('//') && !p.startsWith('/\\') &&!p.startsWith('/sign-') ? p : null;
+}
+
 /** The signed-in user for this request, or null. Cached per request. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const s = await getAuth().api.getSession({ headers: await headers() });
@@ -22,7 +27,10 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 /** Pages that need a signed-in user. */
 export async function requireUser(): Promise<CurrentUser> {
   const u = await getCurrentUser();
-  if (!u) redirect('/sign-in');
+  if (!u) {
+    const path = (await headers()).get('x-next-path');
+    redirect(path && safeNext(path) ? `/sign-in?next=${encodeURIComponent(path)}` : '/sign-in');
+  }
   return u;
 }
 

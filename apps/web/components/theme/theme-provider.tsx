@@ -13,6 +13,14 @@ export function writeThemeCookie(id: ThemeId) {
   document.cookie = `${THEME_KEY}=${id}; path=/; max-age=31536000; samesite=lax`;
 }
 
+/** Set when a theme is picked while signed out, so the next sign-in saves that pick to the account instead of losing it. */
+const PENDING_KEY = 'erosiq-theme-pending';
+const pendingSet = (on: boolean) => {
+  document.cookie = on ? `${PENDING_KEY}=1; path=/; max-age=31536000; samesite=lax` : `${PENDING_KEY}=; path=/; max-age=0; samesite=lax`;
+};
+export const markPendingTheme = () => pendingSet(true);
+const hasPending = () => document.cookie.split('; ').some((c) => c === `${PENDING_KEY}=1`);
+
 /**
  * next-themes with data-theme and the seven ids. enableSystem is off ("system" only knows light and dark); the
  * first-visit preselection from the device lives in the picker. Also pauses ambient motion while the tab is hidden
@@ -62,7 +70,13 @@ function ThemeRuntime({ accountTheme, signedIn }: { accountTheme: string | null;
 
   useEffect(() => {
     if (!signedIn) return;
-    if (isThemeId(accountTheme)) {
+    const chosen = document.cookie.match(new RegExp(`(?:^|; )${THEME_KEY}=([^;]+)`))?.[1];
+    if (hasPending() && isThemeId(chosen)) {
+      // Picked while signed out: that pick wins over whatever the account had, and is saved to it.
+      pendingSet(false);
+      if (chosen !== accountTheme) void saveTheme({ theme: chosen });
+      if (theme !== chosen) setTheme(chosen);
+    } else if (isThemeId(accountTheme)) {
       // The account wins over whatever this browser had saved.
       if (theme !== accountTheme) setTheme(accountTheme);
       writeThemeCookie(accountTheme);

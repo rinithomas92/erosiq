@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 import { BillPanel } from '@/components/connection/bill-panel';
 import { requireProfile } from '@/server/auth/session';
@@ -20,6 +20,7 @@ export default async function UnlockPage({ params, searchParams }: { params: Pro
   const name = c.name ?? 'your partner';
   const [bill, { profile }] = await Promise.all([billFor(id), requireProfile()]);
   if (!bill) notFound();
+  if (bill.state === 'PAID' && bill.reportState === 'READY') redirect(`/c/${id}/report${q.confirming === '1' ? '?paid=1' : ''}`);
   return (
     <div className="flex flex-col gap-7">
       <Link href={`/c/${id}`} className="self-start font-semibold underline">

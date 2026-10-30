@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 import { OpenDraftButton } from '@/components/assessment/open-draft-link';
+import { Button } from '@/components/ui/button';
 import { ConfirmButton } from '@/components/connection/confirm-button';
 import { CoupleSofa } from '@/components/theme/couple-art';
 import { getConnection } from '@/server/loaders/connections';
@@ -23,6 +24,8 @@ export default async function ReviewPage({ params }: Props) {
   if (c.status !== 'review') redirect(`/c/${id}`);
   const name = c.name ?? 'your partner';
   const { sections, hasDraft, version } = await reviewSections(c);
+  const incomplete = (s: (typeof sections)[number]) => s.rows.some((r) => /not answered/i.test(r.a));
+  const first = sections.find(incomplete);
 
   return (
     <div className="flex max-w-[760px] flex-col gap-6">
@@ -40,23 +43,26 @@ export default async function ReviewPage({ params }: Props) {
       </div>
 
       {hasDraft && (
-        <p role="status" className="rounded-panel border border-line bg-tint px-5 py-4 text-label">
-          You’re part-way through an update to your assessment. Finish it with <b>Finish assessment</b> to include those changes; until then confirming uses version{' '}
-          {version ?? '—'}.{' '}
-          <Link href="/assessment" className="font-semibold underline">
-            Continue my update
-          </Link>
-        </p>
+        <div role="status" className="flex flex-col items-start gap-3 rounded-panel border border-line bg-tint px-5 py-4 text-label">
+          <p>You have unfinished changes to your assessment.</p>
+          <div className="flex flex-wrap gap-3">
+            <ConfirmButton sessionId={id} label={`Confirm with version ${version ?? 1}`} firstIncomplete={first ? { id: `sec-${first.key}`, title: first.title } : null} />
+            <Button asChild variant="secondary">
+              <Link href="/assessment">Finish my changes first</Link>
+            </Button>
+          </div>
+        </div>
       )}
 
       <ul className="flex flex-col gap-3">
         {sections.map((s) => (
-          <li key={s.key} className="rounded-card border border-line bg-surface">
+          <li key={s.key} id={`sec-${s.key}`} className="scroll-mt-24 rounded-card border border-line bg-surface">
             <details>
               <summary className="flex min-h-14 cursor-pointer flex-wrap items-center justify-between gap-3 px-5 py-3">
                 <span className="font-semibold">
-                  {s.title} <span className="text-label font-normal text-muted">· {s.rows.length} answers</span>
+                  {s.title} <span className="text-label font-normal text-muted">· {s.rows.length} {s.rows.length === 1 ? 'answer' : 'answers'}</span>
                 </span>
+                {incomplete(s) && <span className="rounded-full border border-line bg-tint px-2.5 py-0.5 text-small font-semibold">Some unanswered</span>}
               </summary>
               <dl className="divide-y divide-line border-t border-line px-5">
                 {s.rows.map((r, i) => (
@@ -82,7 +88,7 @@ export default async function ReviewPage({ params }: Props) {
         ))}
       </ul>
 
-      <ConfirmButton sessionId={id} disabled={hasDraft} />
+      {!hasDraft && <ConfirmButton sessionId={id} label="Confirm and continue" firstIncomplete={first ? { id: `sec-${first.key}`, title: first.title } : null} />}
     </div>
   );
 }

@@ -38,7 +38,7 @@ export function proxy(req: NextRequest) {
   if (PROTECTED.some((p) => path === p.replace(/\/$/, '') || path.startsWith(p.endsWith('/') ? p : `${p}/`)) && !getSessionCookie(req)) {
     const url = req.nextUrl.clone();
     url.pathname = '/sign-in';
-    url.search = '';
+    url.search = `?next=${encodeURIComponent(path + req.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
   const gated = !getSessionCookie(req) && !req.cookies.has(THEME_COOKIE) && !NO_GATE.some((p) => path === p || path.startsWith(`${p}/`));
@@ -52,6 +52,7 @@ export function proxy(req: NextRequest) {
   const policy = csp(nonce, process.env.NODE_ENV !== 'production');
   const headers = new Headers(req.headers);
   headers.set('x-nonce', nonce);
+  headers.set('x-next-path', path + req.nextUrl.search);
   headers.set('content-security-policy', policy);
   const res = NextResponse.next({ request: { headers } });
   res.headers.set('content-security-policy', policy);

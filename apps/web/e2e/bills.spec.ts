@@ -76,7 +76,7 @@ test.describe('the session bill', () => {
     await pay(alex, 'Split it');
     await expect(alex.getByRole('heading', { name: 'Waiting for Jamie' })).toBeVisible({ timeout: 60_000 });
     await expect(alex.getByText('Your half is in. The report opens when Jamie adds theirs.')).toBeVisible();
-    await expect(alex.getByRole('button', { name: 'Pay the rest for Jamie · ₹149.50' })).toBeVisible();
+    await expect(alex.getByRole('button', { name: 'Pay the rest (₹149.50)' })).toBeVisible();
     await expectNoAxeViolations(alex, 'waiting for partner');
 
     // Jamie sees the banner on Home and the same message on the connection.
@@ -148,7 +148,7 @@ test.describe('the session bill', () => {
     await pay(alex, 'Split it', 'Webhook sent twice');
     await expect(alex.getByRole('heading', { name: 'Waiting for Jamie' })).toBeVisible({ timeout: 60_000 });
     // One half is in, not two.
-    await expect(alex.getByRole('button', { name: 'Pay the rest for Jamie · ₹149.50' })).toBeVisible();
+    await expect(alex.getByRole('button', { name: 'Pay the rest (₹149.50)' })).toBeVisible();
   });
 
   test('nudges: one every 24 hours, and the button says so', async ({ browser }) => {
@@ -158,9 +158,9 @@ test.describe('the session bill', () => {
     await toChoice(alex, conn);
     await pay(alex, 'Split it');
     await expect(alex.getByRole('heading', { name: 'Waiting for Jamie' })).toBeVisible({ timeout: 60_000 });
-    await alex.getByRole('button', { name: 'Send Jamie a nudge' }).click();
+    await alex.getByRole('button', { name: 'Remind Jamie' }).click();
     await expect(alex.getByText('Nudge sent.')).toBeVisible();
-    await expect(alex.getByRole('button', { name: 'Send Jamie a nudge' })).toBeDisabled();
+    await expect(alex.getByRole('button', { name: 'Remind Jamie' })).toBeDisabled();
     await expect(alex.getByText(/You can send another one after/)).toBeVisible();
     await jamie.goto('/home');
     await expect(jamie.getByText(/would like to read your couple report with you/).first()).toBeVisible();
