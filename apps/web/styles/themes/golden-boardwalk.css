@@ -10,3 +10,10 @@
   --premium: #963f55; --error: #a12c3a;
   --card-alpha: 0.88;
 }
+
+/* The Ferris wheel stands in the right margin, so the pair (footprints around a sand heart) sits lower, on the sand. */
+[data-theme='golden-boardwalk'] .scene-pair {
+  top: auto;
+  bottom: 3vh;
+  translate: none;
+}

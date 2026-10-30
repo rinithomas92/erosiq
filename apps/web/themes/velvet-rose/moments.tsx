@@ -122,8 +122,8 @@ function Calculating() {
 function Results() {
   return (
     <Svg>
-      <g transform="translate(300 220)">
-        <g transform="scale(0.35)">
+      <g transform="translate(330 92)">
+        <g transform="scale(0.4)">
           <g style={anim('vr-bloom', '2.4s', 'ease-out 1s both')}>
             <Rose />
           </g>

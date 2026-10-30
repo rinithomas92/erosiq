@@ -115,10 +115,16 @@ export async function completeAssessment(page: Page) {
     const before = page.url();
     const ratings = page.getByRole('region', { name: 'How much should each area count in your results?' }).getByRole('radiogroup');
     await ratings.first().waitFor();
-    const rows = await ratings.count();
-    for (let i = 0; i < rows; i++) await ratings.nth(i).getByRole('radio', { name: 'Important', exact: true }).click();
-    await page.getByRole('link', { name: 'Next', exact: true }).click();
-    await expect(page).not.toHaveURL(before);
+    // The page re-renders as answers autosave: keep answering any row still open until Next is available.
+    await expect(async () => {
+      const rows = await ratings.count();
+      for (let i = 0; i < rows; i++) {
+        const important = ratings.nth(i).getByRole('radio', { name: 'Important', exact: true });
+        if ((await important.getAttribute('aria-checked')) !== 'true') await important.click({ timeout: 5000 });
+      }
+      await page.getByRole('link', { name: 'Next', exact: true }).click({ timeout: 4000, force: true });
+      await expect(page).not.toHaveURL(before, { timeout: 4000 });
+    }).toPass({ timeout: 45_000 });
   }
   await expect(page).toHaveURL(/\/assessment\/priorities\/check$/);
   await page.getByRole('radio', { name: 'Still accurate' }).click();

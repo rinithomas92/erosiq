@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 
-// Settings controls in each theme (Cloud nine and Golden boardwalk are skipped for now by request): the theme link
+// Settings controls in each of the seven themes: the theme link
 // opens "Choose your vibe", the Decorations setting changes the page, and the data download answers. Demo person Alex.
 test.skip(!process.env.DATABASE_URL && !process.env.CI, 'needs the local database (pnpm db:up)');
 test.describe.configure({ mode: 'serial' });
 
-const THEMES = ['sweetheart', 'plush-picnic', 'rainy-cafe', 'moonlit', 'velvet-rose'] as const;
+const THEMES = ['sweetheart', 'plush-picnic', 'rainy-cafe', 'golden-boardwalk', 'cloud-nine', 'moonlit', 'velvet-rose'] as const;
 const psql = (sql: string) => execFileSync('docker', ['exec', 'erosiq-app-postgres-1', 'psql', '-U', 'erosiq_owner', '-d', 'erosiq', '-c', sql], { stdio: 'ignore' });
 
 for (const theme of THEMES) {

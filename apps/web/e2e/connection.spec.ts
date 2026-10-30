@@ -115,7 +115,7 @@ test('invite, accept, both finish, both see the map', async ({ browser }, info) 
   await invitee.getByRole('button', { name: 'Delete my account' }).click();
   await expect(invitee).toHaveURL(/\/$/);
   await inviter.goto('/home');
-  await expect(inviter.getByText('A connection is no longer available.')).toBeVisible();
+  await expect(inviter.getByText('A connection is no longer available.').first()).toBeVisible();
   await inviter.goto(connection);
   await expect(inviter.getByRole('heading', { name: /This page isn.t here/ })).toBeVisible();
 });

@@ -122,7 +122,7 @@ function Calculating() {
       {[0, 1, 2].map((i) => (
         <g key={i} transform={`translate(0 ${150 + i * 22})`}>
           <g style={anim('gb-wash', '5s', `ease-in-out ${-i * 0.8}s infinite`)}>
-            <path d="M-20 0q40 -22 80 0t80 0 80 0 80 0 80 0V30H-20Z" fill={C.sea} opacity={0.65 - i * 0.12} />
+            <path d="M-20 0q40 -22 80 0t80 0 80 0 80 0 80 0 80 0 80 0V40H-20Z" fill={C.sea} opacity={0.65 - i * 0.12} />
           </g>
         </g>
       ))}

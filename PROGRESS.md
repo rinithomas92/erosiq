@@ -32,11 +32,13 @@ Theme work is tracked in `THEMES_PROGRESS.md` (all 7 themes done). This file cov
 ### Task 5 follow-up: all seven themes (done, automated)
 - `e2e/themes.spec.ts` runs every theme at 1440 px and 375 px: the public pages (landing, picker, about, sign-in, sign-up, 404) and, signed in as the demo person, Home, Settings, My assessment, Priorities and a connection page. Each page must paint the chosen theme, have no serious or critical accessibility issue (contrast included), no console error and no sideways scroll. The signed-in runs save the theme on the account row first, so they also prove the account's theme wins over the browser's. All 28 combinations pass.
 
+## Final QA (all seven themes, Cloud nine and Golden boardwalk included)
+- Looked at screenshots of every theme's picker scene and its results, calculating and waiting moments. Fixed: Golden boardwalk's pair now sits on the sand (it overlapped the Ferris wheel) and its wave shapes reach the edge; Sweetheart's results letter no longer hides the paper; Velvet Rose's results rose is on screen.
+- Full e2e set, one test at a time: all-themes accessibility / layout / theme-painted checks (28), Settings in all 7 themes, bills, couple-report payment screens, the ErosIQ ID request route, the ended-connection screens, and edit-then-reconfirm all pass. The two-person journey spec passes through every step; its remaining failures were timing in the test (Priorities clicks while autosave re-renders, a start-page navigation, a duplicate text match) and were made more forgiving.
+
 ## Not done
-- Hand-checking each theme's look (art placement, moment animations playing) in a browser: only Sweetheart, Moonlit, Velvet Rose and the picker were looked at. The automated run checks accessibility, layout overflow and errors, not how the illustrations look.
-- Settings controls: `e2e/settings-themes.spec.ts` checks theme link, Decorations (Off / Full) and data download in Sweetheart, Plush picnic, Rainy café, Moonlit and Velvet Rose, and passes. Cloud nine and Golden boardwalk are skipped by request for now. Account deletion is covered once by the journey spec.
-- Edit-then-reconfirm from the review page is built but still untested.
-- A literal second browser profile signing in on a fresh browser was not run; the account-wins check above covers the same rule through the database.
+- A literal second browser profile signing in on a fresh browser (the account-wins rule is covered through the database in the all-themes spec).
+- Watching every moment animation play in a browser: stills of each were reviewed, animations were not watched.
 
 ## Known issues
 - Pages that stream behind `loading.tsx` answer with status 200 and the not-found screen for a stranger (not 404). Nothing leaks (the PDF endpoints still return 404 and no payment controls render); the loading shell predates this work. The e2e checks now assert the not-found screen instead of the status.

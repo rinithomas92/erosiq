@@ -130,12 +130,6 @@ function Calculating() {
 function Results() {
   return (
     <Svg>
-      <g style={anim('sw-paper', '1.4s', 'ease-out 0.9s both')}>
-        <rect x="140" y="70" width="120" height="100" rx="8" fill={C.paper} stroke={C.edge} strokeWidth="3" />
-        <rect x="160" y="92" width="80" height="8" rx="4" fill={C.hillBack} />
-        <rect x="160" y="112" width="60" height="8" rx="4" fill={C.hillBack} />
-        <path d={HEART} transform="translate(200 146) scale(1.3)" fill={C.seal} opacity="0.85" />
-      </g>
       <g transform="translate(200 135)">
         <rect x="-65" y="-44" width="130" height="88" rx="8" fill={C.paper} stroke={C.edge} strokeWidth="4" />
         <path
@@ -150,6 +144,12 @@ function Results() {
           <path d="M0 9C-12 0-9-10-3-10-1-10 0-8 0-7Z" transform="scale(1.5)" fill={C.sealDark} style={anim('sw-breakL', '0.8s', 'ease-out 0.2s both')} />
           <path d="M0-7C0-8 1-10 3-10 9-10 12 0 0 9Z" transform="scale(1.5)" fill={C.seal} style={anim('sw-breakR', '0.8s', 'ease-out 0.2s both')} />
         </g>
+      </g>
+      <g style={{ opacity: 0, ...anim('sw-paper', '1.4s', 'ease-out 0.9s both') }}>
+        <rect x="140" y="70" width="120" height="100" rx="8" fill={C.paper} stroke={C.edge} strokeWidth="3" />
+        <rect x="160" y="92" width="80" height="8" rx="4" fill={C.hillBack} />
+        <rect x="160" y="112" width="60" height="8" rx="4" fill={C.hillBack} />
+        <path d={HEART} transform="translate(200 146) scale(1.3)" fill={C.seal} opacity="0.85" />
       </g>
     </Svg>
   );
