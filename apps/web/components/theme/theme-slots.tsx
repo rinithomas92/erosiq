@@ -4,6 +4,7 @@ import { lazy, Suspense } from 'react';
 import { MOMENTS, SCENES } from '@/themes/loaders';
 import { THEME_IDS, THEMES, type MomentName, type ThemeId } from '@/themes';
 import { cn } from '@/lib/utils';
+import { ThemeExtras } from './theme-extras';
 import { useVibe } from './use-vibe';
 
 // The slots screens use: <ThemeScene />, <ThemePair />, <ThemeTile id /> and <ThemeMoment name />. Each loads
@@ -34,18 +35,19 @@ export function ThemeScene() {
   const Pair = SCENE_SLOTS[id].Pair;
   const Ambient = SCENE_SLOTS[id].Ambient;
   return (
-    <div aria-hidden className="scene-art pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div aria-hidden className="scene-art pointer-events-none fixed inset-x-0 top-[72px] bottom-0 -z-10 overflow-hidden">
       <Suspense fallback={null}>
         <div className="absolute inset-0">
           <Backdrop />
         </div>
         <div className="scene-ambient absolute inset-0">
           <Ambient />
+          <ThemeExtras />
         </div>
         <div className="scene-pair absolute top-1/2 right-[1.5vw] w-[clamp(140px,14vw,210px)] -translate-y-1/2">
           <Pair />
         </div>
-        <div className="scene-prop absolute bottom-0 left-0 w-[clamp(150px,19vw,290px)]">
+        <div className="scene-prop absolute bottom-14 left-0 w-[clamp(150px,19vw,290px)]">
           <Prop />
         </div>
       </Suspense>

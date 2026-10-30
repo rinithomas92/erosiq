@@ -61,6 +61,41 @@ html[data-hidden] .amb, html[data-hidden] .moment * { animation-play-state: paus
 body:has([data-density='moment']) .scene-pair { display: block; }
 body:has([data-density='moment']) .scene-ambient { display: block; }
 .scene-prop { display: block; }
+body:has([data-subheader]) .scene-art { top: 128px; }
 @media (max-width: 899.98px) {
   .scene-pair, .scene-prop { display: none !important; }
 }
+
+/* ---- Theme animations (UI brief): gutter-only loops from components/theme/theme-extras.tsx ------------------------- */
+.x {
+  animation-duration: var(--d, 8s);
+  animation-delay: var(--delay, 0s);
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+  will-change: transform, opacity;
+}
+@keyframes x-fall { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10%, 85% { opacity: 0.85; } 100% { transform: translate(30px, 95vh) rotate(220deg); opacity: 0; } }
+@keyframes x-rain { 0% { transform: translateY(0) rotate(15deg); opacity: 0; } 15%, 80% { opacity: 0.8; } 100% { transform: translateY(70vh) rotate(15deg); opacity: 0; } }
+@keyframes x-pop { 0%, 80% { transform: translateY(0) scale(0.6); opacity: 0; } 85% { opacity: 1; } 100% { transform: translateY(-48px) scale(1); opacity: 0; } }
+@keyframes x-drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(40px); } }
+@keyframes x-flutter { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(8px, -8px); } 50% { transform: translate(0, -4px); } 75% { transform: translate(-8px, -8px); } }
+@keyframes x-steam { 0% { transform: translateY(0); opacity: 0; } 30%, 70% { opacity: 0.7; } 100% { transform: translateY(-8px); opacity: 0; } }
+@keyframes x-slide { 0%, 100% { transform: translateX(-12px); } 50% { transform: translateX(12px); } }
+@keyframes x-twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+@keyframes x-glide { 0% { transform: translateX(0); opacity: 0; } 10%, 90% { opacity: 0.9; } 100% { transform: translateX(20vw); opacity: 0; } }
+@keyframes x-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+@keyframes x-wander { 0%, 100% { transform: translate(0, 0); opacity: 0.4; } 33% { transform: translate(8px, -8px); opacity: 1; } 66% { transform: translate(-6px, -4px); opacity: 0.6; } }
+@keyframes x-shoot { 0%, 92% { transform: translateX(0) rotate(25deg); opacity: 0; } 94% { opacity: 1; } 100% { transform: translateX(-12vw) rotate(25deg); opacity: 0; } }
+@keyframes x-rise { 0% { transform: translateY(0); opacity: 0; } 20%, 70% { opacity: 0.8; } 100% { transform: translateY(-60px); opacity: 0; } }
+
+/* Same density rule as the rest of the ambient layer: moment pages only, and not on phones. */
+@media (max-width: 899.98px) { .theme-extras { display: none; } }
+
+/* Settings: Full = everything; Calm = only the .x-calm loops; Off and reduced motion = a still scene. */
+html[data-decor='subtle'] .x-full { animation: none; opacity: 0; }
+html[data-decor='off'] .x { animation: none; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .x { animation: none; opacity: 0; } }
+html[data-hidden] .x { animation-play-state: paused; }
+/* Off keeps the scene art, only still (Calm used to hide ambient entirely; now it keeps its slow loop). */
+html[data-decor='off'] .scene-art, html[data-decor='off'] .moment-art { display: block; }
+html[data-decor='subtle'] .amb:not(.calm) { animation: none; }

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { C, Fan, Flute, Rose, Sparkle } from './art';
+import { C, Flute, Rose, Sparkle } from './art';
 
 // Velvet Rose scene (spec): near-black with a faint warm wine glow in the middle, two deep red silk drapes (top-left
 // and bottom-right) with a pink sheen, gold art-deco fans in the other two corners and a hairline gold frame at low
@@ -26,14 +26,6 @@ export function Backdrop() {
       {/* silk, bottom-right */}
       <path d="M1600 900H1080C1240 880 1340 800 1420 730 1500 660 1550 650 1600 640Z" fill="url(#vr-silk)" />
       <path d="M1130 900C1260 870 1350 800 1440 730 1510 676 1560 662 1600 654" fill="none" stroke={C.sheen} strokeWidth="12" opacity="0.35" strokeLinecap="round" />
-      {/* art-deco fans in the other two corners, and the hairline frame */}
-      <g opacity="0.22" transform="translate(1600 0) scale(-1 1)">
-        <Fan />
-      </g>
-      <g opacity="0.22" transform="translate(0 900) scale(1 -1)">
-        <Fan />
-      </g>
-      <rect x="40" y="40" width="1520" height="820" fill="none" stroke={C.gold} strokeWidth="1" opacity="0.3" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

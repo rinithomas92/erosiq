@@ -42,7 +42,7 @@ export function Backdrop() {
 /** Raindrops sliding down the glass (7 to 10 s, staggered), curling steam, twinkling fairy lights. Snow in Winter. */
 export function Ambient() {
   const season = useSeason();
-  const n = season === 'monsoon' ? 14 : season === 'winter' ? 10 : 8;
+  const n = season === 'monsoon' ? 16 : season === 'winter' ? 10 : 14;
   return (
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="size-full">
       <svg x="112" y="162" width="1376" height="500" viewBox="0 0 1376 500" overflow="hidden">
@@ -51,7 +51,7 @@ export function Ambient() {
             {season === 'winter' ? (
               <circle className="amb amb-fall" style={{ '--d': `${9 + (i % 4)}s`, '--delay': `${-i * 1.3}s` } as CSSProperties} r="6" fill={C.rain} />
             ) : (
-              <path className="amb amb-fall" style={{ '--d': `${7 + (i % 4)}s`, '--delay': `${-i * 1.1}s` } as CSSProperties} d="M0 0v34" stroke={C.rain} strokeWidth="5" strokeLinecap="round" />
+              <path className="amb amb-fall" style={{ '--d': `${7 + (i % 4)}s`, '--delay': `${-i * 1.1}s` } as CSSProperties} d={i % 2 ? 'M0 0l-9 46' : 'M0 0l-6 30'} stroke={C.rain} strokeWidth="5" strokeLinecap="round" />
             )}
           </g>
         ))}

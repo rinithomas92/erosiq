@@ -15,7 +15,10 @@ const LINKS = [
 /** The one footer on every page (D-092). */
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-line bg-surface">
+    <footer className="relative mt-auto bg-(--surface)">
+      <svg aria-hidden viewBox="0 0 1440 48" preserveAspectRatio="none" className="absolute inset-x-0 -top-[47px] h-12 w-full" style={{ fill: 'var(--surface)' }}>
+        <path d="M0 48V28C240 4 480 4 720 24S1200 44 1440 18V48Z" />
+      </svg>
       <div className="mx-auto flex max-w-app flex-col gap-6 px-4 pt-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <Logo height={32} />
         <nav aria-label="Footer" className="flex flex-wrap gap-x-1 gap-y-1 text-label font-semibold">
