@@ -51,7 +51,7 @@ const edit = (
 export default async function SettingsPage() {
   const [{ user, profile }, { research, reminders }, jar] = await Promise.all([requireProfile(), settingsData(), cookies()]);
   const theme = pickTheme(user.theme, jar.get(THEME_KEY)?.value);
-  const decor = pickDecor(jar.get(DECOR_KEY)?.value);
+  const decor = pickDecor(user.decor, jar.get(DECOR_KEY)?.value);
   const intention = INTENTION_OPTIONS.find((o) => o.code === profile.relationshipIntention)?.label;
   const gender = GENDER_OPTIONS.find((o) => o.code === profile.gender)?.label;
   const orientation = ORIENTATION_OPTIONS.find((o) => o.code === profile.orientation)?.label;

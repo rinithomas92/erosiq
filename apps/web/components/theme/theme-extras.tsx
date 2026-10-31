@@ -54,11 +54,8 @@ const SCENES: Record<ThemeId, Item[]> = {
     { k: 'butterfly', side: 'r', x: 4, y: 48, d: 18, delay: -11 },
     { k: 'heart', side: 'r', x: 5, y: 72, d: 15, delay: -3 },
   ],
-  'rainy-cafe': [
-    ...range(12, (i) => ({ k: i % 2 ? 'rain2' : 'rain', side: i % 2 ? 'r' : 'l', x: (i * 13) % 9, y: -6, d: 1.4 + (i % 5) * 0.2, delay: -i * 0.23 })),
-    { k: 'steam', side: 'l', x: 7, y: 80, d: 4, delay: -1, calm: true },
-    { k: 'steam', side: 'r', x: 6, y: 78, d: 4, delay: -2.4, calm: true },
-  ],
+  // Rainy café animates its own scene art (themes/rainy-cafe/scene.tsx and art.tsx), so nothing extra here.
+  'rainy-cafe': [],
   'golden-boardwalk': [
     { k: 'wave', side: 'l', x: 1, y: 76, d: 9, delay: -2, calm: true },
     { k: 'wave', side: 'r', x: 1, y: 82, d: 9, delay: -6, calm: true },

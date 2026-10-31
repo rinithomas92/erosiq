@@ -18,6 +18,8 @@ export const user = pgTable('user', {
   role: text('role').notNull().default('user'),
   /** The person's chosen ErosIQ theme id (themes/index.ts); null until they pick one. Follows them across devices. */
   theme: text('theme'),
+  /** 'full' | 'calm' | 'off': the Animations & decorations level; null until they choose. Follows them across devices. */
+  decor: text('decor'),
   createdAt: ts('created_at').notNull().defaultNow(),
   updatedAt: ts('updated_at').notNull().defaultNow(),
 });

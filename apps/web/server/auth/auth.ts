@@ -64,6 +64,7 @@ function build() {
       additionalFields: {
         role: { type: 'string', input: false, defaultValue: 'user' },
         theme: { type: 'string', required: false, input: false },
+        decor: { type: 'string', required: false, input: false },
       },
     },
     account: {

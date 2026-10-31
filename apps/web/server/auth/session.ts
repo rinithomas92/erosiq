@@ -11,6 +11,8 @@ export interface CurrentUser {
   name: string;
   /** The theme saved on the account (themes/index.ts), or null before they pick one. */
   theme: string | null;
+  /** The Animations & decorations level saved on the account, or null. */
+  decor: string | null;
 }
 
 /** A same-site path only (no scheme, no "//"), so a sign-in link can never send someone elsewhere. */
@@ -21,7 +23,7 @@ export function safeNext(p: string | null | undefined): string | null {
 /** The signed-in user for this request, or null. Cached per request. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const s = await getAuth().api.getSession({ headers: await headers() });
-  return s ? { id: s.user.id, email: s.user.email, name: s.user.name, theme: s.user.theme ?? null } : null;
+  return s ? { id: s.user.id, email: s.user.email, name: s.user.name, theme: s.user.theme ?? null, decor: s.user.decor ?? null } : null;
 });
 
 /** Pages that need a signed-in user. */

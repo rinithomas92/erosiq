@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 // Rainy café art parts: two mugs with latte-art hearts, steam, a rainy window, a plant, books and a croissant.
 // Seasonal variants (spec): Monsoon (June to September) chai glasses and heavier rain; Winter (December to February)
 // snow and cocoa with marshmallows; otherwise coffee and light rain. Colours live here, never in UI components.
@@ -92,8 +93,9 @@ export function Vessel({ season, alt = false }: { season: Season; alt?: boolean 
 export function Steam({ x = 0 }: { x?: number }) {
   return (
     <g transform={`translate(${x} -96)`} fill="none" stroke={C.steam} strokeWidth="6" strokeLinecap="round">
-      <path d="M-14 0C-26 -14 -2 -26 -14 -42" />
-      <path d="M14 0C2 -14 26 -26 14 -42" />
+      {/* Steam curls rise 8px and fade (4s). Calm keeps them. */}
+      <path className="rc rc-steam calm" style={{ '--d': '4s', '--delay': '-0.6s' } as CSSProperties} d="M-14 0C-26 -14 -2 -26 -14 -42" />
+      <path className="rc rc-steam calm" style={{ '--d': '4s', '--delay': '-2.6s' } as CSSProperties} d="M14 0C2 -14 26 -26 14 -42" />
     </g>
   );
 }

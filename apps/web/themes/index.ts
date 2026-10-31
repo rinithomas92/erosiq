@@ -15,7 +15,7 @@ export type ThemeId = (typeof THEME_IDS)[number];
 /** The cookie and localStorage key the choice is saved under (the cookie lets the server paint the right theme). */
 export const THEME_KEY = 'erosiq-theme';
 export const DECOR_KEY = 'erosiq-decor';
-export const DECOR_LEVELS = ['full', 'subtle', 'off'] as const;
+export const DECOR_LEVELS = ['full', 'calm', 'off'] as const;
 export type Decor = (typeof DECOR_LEVELS)[number];
 
 export type IconName = 'heart' | 'paw' | 'cup' | 'shell' | 'balloon' | 'star' | 'diamond';
@@ -72,8 +72,10 @@ export function pickTheme(...candidates: unknown[]): ThemeId {
   return candidates.find(isThemeId) ?? DEFAULT_LIGHT;
 }
 
-export function pickDecor(v: unknown): Decor {
-  return isDecor(v) ? v : 'full';
+/** The first valid level among the candidates (account, then cookie), else Full. The old stored word "subtle" means Calm. */
+export function pickDecor(...candidates: unknown[]): Decor {
+  const norm = (v: unknown) => (v === 'subtle' ? 'calm' : v);
+  return candidates.map(norm).find(isDecor) ?? 'full';
 }
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];

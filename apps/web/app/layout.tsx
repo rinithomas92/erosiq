@@ -41,8 +41,8 @@ export const metadata: Metadata = {
 async function paintedTheme() {
   const [jar, user] = await Promise.all([cookies(), getCurrentUser().catch(() => null)]);
   const id = pickTheme(user?.theme, jar.get(THEME_KEY)?.value);
-  const decor = pickDecor(jar.get(DECOR_KEY)?.value);
-  return { id, decor, accountTheme: user?.theme ?? null, signedIn: Boolean(user) };
+  const decor = pickDecor(user?.decor, jar.get(DECOR_KEY)?.value);
+  return { id, decor, accountTheme: user?.theme ?? null, accountDecor: user?.decor ?? null, signedIn: Boolean(user) };
 }
 
 export async function generateViewport(): Promise<Viewport> {
@@ -56,7 +56,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="en-IN" data-theme={painted.id} data-decor={painted.decor} suppressHydrationWarning className={`${newsreader.variable} ${jakarta.variable}`}>
       <body className="flex min-h-dvh flex-col">
-        <ThemeProvider nonce={nonce} initial={painted.id} accountTheme={painted.accountTheme} signedIn={painted.signedIn}>
+        <ThemeProvider nonce={nonce} initial={painted.id} accountTheme={painted.accountTheme} accountDecor={painted.accountDecor} signedIn={painted.signedIn}>
           <ThemeScene />
           {/* One header and one footer on every page, signed in or not (D-092). */}
           <SkipLink />

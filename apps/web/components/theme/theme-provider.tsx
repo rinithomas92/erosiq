@@ -2,7 +2,7 @@
 
 import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes';
 import { createContext, useEffect, type ReactNode } from 'react';
-import { saveTheme } from '@/server/actions/theme';
+import { saveDecor, saveTheme } from '@/server/actions/theme';
 import { THEME_IDS, THEME_KEY, isThemeId, type ThemeId } from '@/themes';
 
 /** The theme the server painted; use-vibe shows it until the browser's own choice is known, so hydration matches. */
@@ -30,12 +30,14 @@ export function ThemeProvider({
   children,
   initial,
   accountTheme,
+  accountDecor,
   signedIn,
   nonce,
 }: {
   children: ReactNode;
   initial: ThemeId;
   accountTheme: string | null;
+  accountDecor: string | null;
   signedIn: boolean;
   nonce?: string | undefined;
 }) {
@@ -50,14 +52,14 @@ export function ThemeProvider({
       nonce={nonce}
     >
       <InitialThemeContext value={initial}>
-        <ThemeRuntime accountTheme={accountTheme} signedIn={signedIn} />
+        <ThemeRuntime accountTheme={accountTheme} accountDecor={accountDecor} signedIn={signedIn} />
         {children}
       </InitialThemeContext>
     </NextThemesProvider>
   );
 }
 
-function ThemeRuntime({ accountTheme, signedIn }: { accountTheme: string | null; signedIn: boolean }) {
+function ThemeRuntime({ accountTheme, accountDecor, signedIn }: { accountTheme: string | null; accountDecor: string | null; signedIn: boolean }) {
   const { theme, setTheme } = useTheme();
 
   useEffect(() => {
@@ -84,9 +86,12 @@ function ThemeRuntime({ accountTheme, signedIn }: { accountTheme: string | null;
       // First sign-in with no saved theme: copy the browser's choice to the account.
       void saveTheme({ theme });
     }
+    // Animations & decorations: if the account has no level yet, keep the one this browser already uses.
+    const d = document.cookie.match(/(?:^|; )erosiq-decor=([^;]+)/)?.[1];
+    if (!accountDecor && d && ['full', 'calm', 'off'].includes(d)) void saveDecor({ decor: d });
     // Runs when sign-in state or the account's theme changes, not on every pick (the picker saves explicitly).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signedIn, accountTheme]);
+  }, [signedIn, accountTheme, accountDecor]);
 
   return null;
 }

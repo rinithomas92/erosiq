@@ -1,6 +1,6 @@
 /*
  * Shared ambient-motion classes (spec: Motion is slow and optional). Opacity and transform only.
- * Full = everything runs; Subtle and Off = no ambient motion; reduced motion = still frame; hidden tab = paused.
+ * html[data-decor] = full | calm | off drives everything (see the end of this file); reduced motion = off; hidden tab = paused.
  * Set --d (duration) and --delay per element.
  */
 @keyframes amb-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -41,32 +41,24 @@
 /* Moments: each plays once (or loops where the spec says "loop") from its own keyframes inside the component. */
 @keyframes moment-fade { from { opacity: 0; } to { opacity: 1; } }
 
-/* Decorations setting: Subtle drops ambient motion and plays moments as a single fade; Off removes the art. */
-html[data-decor='subtle'] .amb,
-html[data-decor='off'] .amb { animation: none; }
-html[data-decor='subtle'] .moment *,
-html[data-decor='off'] .moment * { animation: none !important; }
-html[data-decor='subtle'] .moment { animation: moment-fade 400ms ease-out both; }
-html[data-decor='off'] .scene-art,
-html[data-decor='off'] .moment-art { display: none; }
-
-/* Still frame under reduced motion; paused while the tab is hidden (set by ThemeRuntime). */
-@media (prefers-reduced-motion: reduce) {
-  .amb, .moment * { animation: none !important; }
-}
-html[data-hidden] .amb, html[data-hidden] .moment * { animation-play-state: paused !important; }
-
-/* Scene density: focus pages show the layers and the foreground prop; moment pages add the pair and ambient motion. */
-.scene-pair, .scene-ambient { display: none; }
+/* ---- Scene layers ------------------------------------------------------------------------------------------------ */
+/* One scene on every page, signed in or not. The pair shows on moment pages; the ambient layer shows everywhere but
+   only in the side gutters (a mask clears the middle, so nothing moves behind the panel or text); the prop stays put. */
+.scene-pair { display: none; }
 body:has([data-density='moment']) .scene-pair { display: block; }
-body:has([data-density='moment']) .scene-ambient { display: block; }
+.scene-ambient {
+  display: block;
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(50% - 600px), transparent calc(50% - 600px), transparent calc(50% + 600px), #000 calc(50% + 600px));
+  mask-image: linear-gradient(to right, #000 0, #000 calc(50% - 600px), transparent calc(50% - 600px), transparent calc(50% + 600px), #000 calc(50% + 600px));
+}
 .scene-prop { display: block; }
 body:has([data-subheader]) .scene-art { top: 128px; }
 @media (max-width: 899.98px) {
   .scene-pair, .scene-prop { display: none !important; }
+  .theme-extras { display: none; }
 }
 
-/* ---- Theme animations (UI brief): gutter-only loops from components/theme/theme-extras.tsx ------------------------- */
+/* ---- Gutter loops from components/theme/theme-extras.tsx -------------------------------------------------------- */
 .x {
   animation-duration: var(--d, 8s);
   animation-delay: var(--delay, 0s);
@@ -88,14 +80,42 @@ body:has([data-subheader]) .scene-art { top: 128px; }
 @keyframes x-shoot { 0%, 92% { transform: translateX(0) rotate(25deg); opacity: 0; } 94% { opacity: 1; } 100% { transform: translateX(-12vw) rotate(25deg); opacity: 0; } }
 @keyframes x-rise { 0% { transform: translateY(0); opacity: 0; } 20%, 70% { opacity: 0.8; } 100% { transform: translateY(-60px); opacity: 0; } }
 
-/* Same density rule as the rest of the ambient layer: moment pages only, and not on phones. */
-@media (max-width: 899.98px) { .theme-extras { display: none; } }
+/* ---- Rainy café (scene art animated in place; transform and opacity only) ---------------------------------------- */
+@keyframes rc-rain { 0% { transform: translate(0, 0); opacity: 0; } 12%, 85% { opacity: 0.85; } 100% { transform: translate(-134px, 500px); opacity: 0; } }
+@keyframes rc-glow { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+@keyframes rc-steam { 0% { transform: translateY(0); opacity: 0; } 30%, 65% { opacity: 0.8; } 100% { transform: translateY(-8px); opacity: 0; } }
+@keyframes rc-drop { 0%, 72% { transform: translateY(0); opacity: 0; } 76% { opacity: 0.9; } 100% { transform: translateY(380px); opacity: 0; } }
+.rc { animation-iteration-count: infinite; animation-delay: var(--delay, 0s); animation-duration: var(--d, 2s); transform-box: fill-box; will-change: transform, opacity; }
+.rc-rain { animation-name: rc-rain; animation-timing-function: linear; }
+.rc-glow { animation-name: rc-glow; animation-timing-function: ease-in-out; }
+.rc-steam { animation-name: rc-steam; animation-timing-function: ease-out; }
+.rc-drop { animation-name: rc-drop; animation-timing-function: ease-in; }
 
-/* Settings: Full = everything; Calm = only the .x-calm loops; Off and reduced motion = a still scene. */
-html[data-decor='subtle'] .x-full { animation: none; opacity: 0; }
-html[data-decor='off'] .x { animation: none; opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .x { animation: none; opacity: 0; } }
-html[data-hidden] .x { animation-play-state: paused; }
-/* Off keeps the scene art, only still (Calm used to hide ambient entirely; now it keeps its slow loop). */
-html[data-decor='off'] .scene-art, html[data-decor='off'] .moment-art { display: block; }
-html[data-decor='subtle'] .amb:not(.calm) { animation: none; }
+/* ---- Landing hero art (cafe-date): fades in once, then, in Full, three small loops ----------------------------- */
+@keyframes cd-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cd-glow { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+@keyframes cd-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes cd-twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+.cd-art { animation: cd-in 0.6s ease-out both; }
+.cd { animation-iteration-count: infinite; animation-timing-function: ease-in-out; animation-delay: var(--delay, 0s); animation-duration: var(--d, 3s); transform-box: fill-box; transform-origin: center; will-change: transform, opacity; }
+.cd-glow { animation-name: cd-glow; }
+.cd-float { animation-name: cd-float; }
+.cd-twinkle { animation-name: cd-twinkle; }
+
+/* ---- Decorations: <html data-decor="full|calm|off"> is the one switch ---------------------------------------------
+   full = everything. calm = only elements marked .calm (the "Calm mode keeps" column). off = completely still.
+   prefers-reduced-motion: reduce forces off. A hidden tab pauses everything. */
+html[data-decor='calm'] :is(.amb, .rc, .cd, .x):not(.calm, .x-calm) { animation: none !important; }
+html[data-decor='calm'] .x:not(.x-calm) { opacity: 0; }
+html[data-decor='calm'] .moment * { animation: none !important; }
+html[data-decor='calm'] .moment { animation: moment-fade 400ms ease-out both; }
+html[data-decor='off'] .art-draw * { animation: none !important; stroke-dasharray: none !important; }
+
+html[data-decor='off'] :is(.amb, .rc, .cd, .cd-art, .moment, .moment *) { animation: none !important; }
+html[data-decor='off'] .x { animation: none !important; opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.amb, .rc, .cd, .cd-art, .moment, .moment *, .art-draw *) { animation: none !important; stroke-dasharray: none !important; }
+  .x { animation: none !important; opacity: 0; }
+}
+html[data-hidden] :is(.amb, .rc, .cd, .x, .moment *) { animation-play-state: paused !important; }

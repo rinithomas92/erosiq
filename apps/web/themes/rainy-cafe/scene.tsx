@@ -39,25 +39,41 @@ export function Backdrop() {
   );
 }
 
-/** Raindrops sliding down the glass (7 to 10 s, staggered), curling steam, twinkling fairy lights. Snow in Winter. */
+/**
+ * Ambient loops (UI brief "Theme animations", Rainy café). Full: 14 rain streaks at a 15° slant on 1.4–2.2s loops, a droplet
+ * sliding down the glass about every 12s, string-light bulbs glowing 70% → 100% (3s, staggered), steam curls (in art.tsx).
+ * Calm keeps the bulb glow and the steam. Snow in Winter. The layer is masked to the side gutters (theme-motion.css).
+ */
 export function Ambient() {
   const season = useSeason();
-  const n = season === 'monsoon' ? 16 : season === 'winter' ? 10 : 14;
+  const n = 14;
   return (
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="size-full">
       <svg x="112" y="162" width="1376" height="500" viewBox="0 0 1376 500" overflow="hidden">
         {Array.from({ length: n }, (_, i) => (
-          <g key={i} transform={`translate(${80 + ((i * 163) % 1220)} 0)`}>
+          <g key={i} transform={`translate(${150 + ((i * 97) % 1250)} -40)`}>
             {season === 'winter' ? (
-              <circle className="amb amb-fall" style={{ '--d': `${9 + (i % 4)}s`, '--delay': `${-i * 1.3}s` } as CSSProperties} r="6" fill={C.rain} />
+              <circle className="rc rc-rain" style={{ '--d': `${6 + (i % 4)}s`, '--delay': `${-i * 0.9}s` } as CSSProperties} r="6" fill={C.rain} />
             ) : (
-              <path className="amb amb-fall" style={{ '--d': `${7 + (i % 4)}s`, '--delay': `${-i * 1.1}s` } as CSSProperties} d={i % 2 ? 'M0 0l-9 46' : 'M0 0l-6 30'} stroke={C.rain} strokeWidth="5" strokeLinecap="round" />
+              <path
+                className="rc rc-rain"
+                style={{ '--d': `${1.4 + ((i * 3) % 5) * 0.2}s`, '--delay': `${-i * 0.37}s` } as CSSProperties}
+                d={i % 2 ? 'M0 0l-12 46' : 'M0 0l-8 30'}
+                stroke={C.rain}
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
             )}
           </g>
         ))}
+        {[260, 1100].map((x, i) => (
+          <g key={x} transform={`translate(${x} 30)`}>
+            <circle className="rc rc-drop" style={{ '--d': '12s', '--delay': `${-i * 6.5 - 2}s` } as CSSProperties} r="6" fill={C.rain} />
+          </g>
+        ))}
       </svg>
-      {[220, 520, 1080, 1380].map((x, i) => (
-        <circle key={x} className="amb amb-twinkle" style={{ '--d': '4s', '--delay': `${-i}s` } as CSSProperties} cx={x} cy="124" r="26" fill={C.light} opacity="0.4" />
+      {[220, 520, 800, 1080, 1380].map((x, i) => (
+        <circle key={x} className="rc rc-glow calm" style={{ '--d': '3s', '--delay': `${-i * 0.7}s` } as CSSProperties} cx={x} cy={x === 800 ? 130 : 124} r="26" fill={C.light} opacity="0.5" />
       ))}
     </svg>
   );

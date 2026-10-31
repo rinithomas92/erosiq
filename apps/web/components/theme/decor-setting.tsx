@@ -3,12 +3,13 @@
 import { RadioGroup } from 'radix-ui';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { saveDecor } from '@/server/actions/theme';
 import { DECOR_KEY, isDecor, type Decor } from '@/themes';
 
-// The stored values stay full / subtle / off (the scene CSS keys on them); "subtle" is shown as "Calm".
+// One value drives everything: <html data-decor> (server-rendered from the account or cookie), set here at once without a reload.
 const OPTIONS = [
   { code: 'full', label: 'Full' },
-  { code: 'subtle', label: 'Calm' },
+  { code: 'calm', label: 'Calm' },
   { code: 'off', label: 'Off' },
 ] as const;
 
@@ -28,6 +29,7 @@ export function DecorSetting({ initial }: { initial: Decor }) {
           setDecor(v);
           document.documentElement.setAttribute('data-decor', v);
           document.cookie = `${DECOR_KEY}=${v}; path=/; max-age=31536000; samesite=lax`;
+          void saveDecor({ decor: v });
         }}
         orientation="horizontal"
         className="grid h-11 grid-cols-3 gap-1 rounded-full bg-tint p-1"
