@@ -33,7 +33,7 @@ export function rangeText(s: PublicScore | null) {
 }
 
 /**
- * A 0–100 track: the likely range as a band, the score as a marker, and 50 ("typical pair") as a tick.
+ * A 0–100 track: the likely range as a band, the score as a marker, and 50 ("random pair") as a tick.
  * Hidden from assistive tech: the same facts are in the text next to it.
  */
 export function ScoreGauge({ s, className }: { s: PublicScore | null; className?: string }) {
@@ -47,7 +47,7 @@ export function ScoreGauge({ s, className }: { s: PublicScore | null; className?
       <span className="absolute top-8 left-0 text-[12px] text-muted">0</span>
       <span className="absolute top-8 right-0 text-[12px] text-muted">100</span>
       <span className="absolute top-8 -translate-x-1/2 text-[12px] font-semibold text-muted" style={{ left: '50%' }}>
-        50 · Typical pair
+        50 · Random pair
       </span>
     </div>
   );

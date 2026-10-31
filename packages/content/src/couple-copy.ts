@@ -84,9 +84,9 @@ const RAW: Record<string, string> = {
   'CH.9.GLANCE': 'More answers mean a firmer picture.',
 
   // ---------------------------------------------------------------- chapter 1: the big picture
-  'BIG.BAND.STRONG': 'Your answers line up more closely than most pairs. A typical pair scores 50. This describes how your answers line up today.',
+  'BIG.BAND.STRONG': 'Your answers line up more closely than most randomly paired people. A typical pair scores 50. This describes how your answers line up today.',
   'BIG.BAND.MODERATE': 'You are close to a typical pair, who score 50. You line up well in some areas and differ in others, which is common.',
-  'BIG.BAND.SOME': 'Your answers differ more than most pairs. A typical pair scores 50. That is not a verdict. It shows where talking could help most.',
+  'BIG.BAND.SOME': 'Your answers differ more than most randomly paired people. A typical pair scores 50. That is not a verdict. It shows where talking could help most.',
   'BIG.BAND.RANGE': 'Your score sits between two bands, so we show both. A typical pair scores 50.',
   'BIG.BAND.BAND_ONLY': 'We need a few more answers before we put a number here. A typical pair scores 50.',
   'BIG.RANGE': 'Somewhere between {lo} and {hi}',

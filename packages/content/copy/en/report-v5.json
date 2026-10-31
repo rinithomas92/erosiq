@@ -4,9 +4,9 @@
 
   "map": {
     "band": {
-      "STRONG": "A score of {score} means your answers line up more closely than most pairs on ErosIQ. A typical pair scores 50. This describes how your answers line up today; it isn’t a forecast of how things will go.",
+      "STRONG": "A score of {score} means your answers line up more closely than most randomly paired people. A typical pair scores 50. This describes how your answers line up today; it isn’t a forecast of how things will go.",
       "MODERATE": "A score of {score} puts you close to a typical pair on ErosIQ, which scores 50. You line up well in some areas and differ in others, which is common. This describes how your answers line up today; it isn’t a forecast of how things will go.",
-      "SOME": "A score of {score} means your answers differ more than most pairs on ErosIQ. A typical pair scores 50. That isn’t a verdict: it shows where talking things through could help most. It describes how your answers line up today, not how things will go.",
+      "SOME": "A score of {score} means your answers differ more than most randomly paired people. A typical pair scores 50. That isn’t a verdict: it shows where talking things through could help most. It describes how your answers line up today, not how things will go.",
       "RANGE": "A score of {score} sits between two bands, so we show both. A typical pair scores 50. This describes how your answers line up today; it isn’t a forecast of how things will go.",
       "BAND_ONLY": "Your answers aren’t yet precise enough for an exact number, so we show the band. A typical pair scores 50. This describes how your answers line up today; it isn’t a forecast of how things will go."
     },
@@ -15,7 +15,7 @@
     "reportShows": "Your couple report shows how well {them} fits what you’re looking for and how well you fit what {them} is looking for, all six areas scored both ways, and which answers moved each score. You read it together; each of you also gets a private tab.",
     "capped": "Limited by a non-negotiable. Details are in your report.",
     "consideration": "A consideration was flagged in {areas}. It sits outside the score; your reports explain it to whoever raised it.",
-    "what50": "What 50 means: a typical pair of ErosIQ users scores 50.",
+    "what50": "What 50 means: two people picked at random would typically score 50.",
     "notPrediction": "This is a starting point for a conversation, not a prediction of how things will go."
   },
 
