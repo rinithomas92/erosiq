@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown, LogOut, Menu, UserRound, Users, X } from 'lucide-react';
+import { ChevronDown, LogOut, UserRound, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { MobileSheet } from './mobile-sheet';
 
 export interface NavLink {
   href: string;
@@ -108,53 +109,7 @@ function MenuItem({ href, icon, children }: { href: string; icon: ReactNode; chi
   );
 }
 
-/** Phones: the same links and account items in one panel under the header. */
+/** Phones: the same links and account items in a bottom sheet, with the theme picker (components/shell/mobile-sheet.tsx). */
 export function MobileMenu({ links, signedIn, extra }: { links: NavLink[]; signedIn: boolean; extra?: ReactNode }) {
-  const { open, setOpen, ref } = useDisclosure();
-  return (
-    <div ref={ref} className="md:hidden">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls="mobile-menu"
-        onClick={() => setOpen((o) => !o)}
-        className="grid size-11 place-items-center rounded-full hover:bg-tint"
-      >
-        {open ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
-        <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
-      </button>
-      {open && (
-        <nav id="mobile-menu" aria-label="Main" className="absolute inset-x-0 top-full z-40 border-b border-line bg-page px-4 pt-2 pb-5 animate-fade-in">
-          <div className="flex flex-col gap-1">
-            <NavLinks links={links} className="px-3 py-3 text-base" />
-            {extra}
-            {signedIn ? (
-              <>
-                <hr className="my-2 border-line" />
-                <Link href="/settings" className="rounded-full px-3 py-3 font-semibold hover:bg-tint">
-                  Profile
-                </Link>
-                <Link href="/home" className="rounded-full px-3 py-3 font-semibold hover:bg-tint">
-                  My connections
-                </Link>
-                <button type="button" onClick={signOut} className="rounded-full px-3 py-3 text-left font-semibold hover:bg-tint">
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <>
-                <hr className="my-2 border-line" />
-                <Link href="/sign-in" className="rounded-full px-3 py-3 font-semibold hover:bg-tint">
-                  Sign in
-                </Link>
-                <Link href="/sign-up" className="rounded-full px-3 py-3 font-semibold hover:bg-tint">
-                  Create an account
-                </Link>
-              </>
-            )}
-          </div>
-        </nav>
-      )}
-    </div>
-  );
+  return <MobileSheet links={links} signedIn={signedIn} extra={extra} onSignOut={signOut} />;
 }

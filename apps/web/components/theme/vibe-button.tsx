@@ -15,7 +15,7 @@ export function VibeButton() {
       aria-label="Change theme"
       aria-current={onPicker ? 'page' : undefined}
       title="Change theme"
-      className="relative grid size-11 shrink-0 place-items-center rounded-full text-fg hover:bg-tint"
+      className="relative hidden size-12 shrink-0 place-items-center rounded-full text-fg transition-transform duration-150 ease-out active:scale-95 hover:bg-tint md:grid"
     >
       <Palette aria-hidden className="size-5" strokeWidth={1.9} />
       {onPicker && <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-accent" />}
