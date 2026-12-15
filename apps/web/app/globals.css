@@ -23,6 +23,31 @@
   /* Line-art colour and weight for the old couple illustrations (removed; kept for tokens that still read them). */
   --art-line: var(--text);
   --art-stroke: 2.5px;
+  /* Site header: compact on phones, roomier from md up. Sticky offsets and the scene read it. */
+  --header-h: 56px;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+@media (min-width: 768px) {
+  :root {
+    --header-h: 72px;
+  }
+}
+
+/* Hover styles apply only where a mouse can really hover; on touch they would stick after a tap (mobile-native). */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+@custom-variant group-hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:is(:where(.group):hover *) {
+      @slot;
+    }
+  }
 }
 
 @theme {
@@ -130,6 +155,21 @@
   html {
     background: var(--background);
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Edge to edge under the notch (viewport-fit=cover); content is padded back out in landscape. */
+  body {
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
+  /* No 300ms tap delay and no double-tap zoom on controls; pinch zoom stays available. */
+  a, button, summary, label, [role='button'], [role='radio'], [role='checkbox'], [role='switch'], [role='tab'], [role='menuitem'] {
+    touch-action: manipulation;
+  }
+  /* Control labels are not content: no long-press selection or callout. */
+  button, [role='button'], [role='radio'], [role='tab'], summary {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
   /* Transparent so the fixed theme scene (components/theme/theme-scene.tsx) shows behind the cards. */
   body {
@@ -240,3 +280,11 @@
 }
 .art-draw [fill*='accent'] { animation: art-fill 0.4s ease-out 1.1s both; stroke-dasharray: none; }
 /* The draw-on is switched off for Decorations: Off and reduced motion in styles/theme-motion.css. */
+
+/* Inputs are never smaller than 16px, so iOS Safari doesn't zoom on focus (zoom itself stays enabled).
+   Unlayered on purpose: it wins over text-* utilities. */
+input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+textarea,
+select {
+  font-size: max(16px, 1rem);
+}

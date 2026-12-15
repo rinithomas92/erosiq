@@ -35,7 +35,7 @@ export function ThemeScene() {
   const Pair = SCENE_SLOTS[id].Pair;
   const Ambient = SCENE_SLOTS[id].Ambient;
   return (
-    <div aria-hidden className="scene-art pointer-events-none fixed inset-x-0 top-[72px] bottom-0 -z-10 overflow-hidden">
+    <div aria-hidden className="scene-art pointer-events-none fixed inset-x-0 top-[calc(var(--header-h)+var(--sat))] bottom-0 -z-10 overflow-hidden">
       <Suspense fallback={null}>
         <div className="absolute inset-0">
           <Backdrop />

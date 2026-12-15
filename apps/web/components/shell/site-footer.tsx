@@ -31,10 +31,10 @@ export function SiteFooter() {
       </div>
       <div className="mx-auto max-w-app px-4 sm:px-8">
         <hr className="my-6 border-line" />
-        <p className="max-w-[720px] text-[13px] leading-relaxed text-muted">
+        <p className="max-w-[720px] text-[14px] leading-relaxed text-muted">
           ErosIQ describes how two sets of answers line up at one point in time. It can&apos;t predict whether a relationship will work. For people 18 and over.
         </p>
-        <p className="pt-4 pb-10 text-[13px] text-muted">© 2026 ErosIQ</p>
+        <p className="pt-4 pb-[calc(2.5rem+var(--sab))] text-[14px] text-muted">© 2026 ErosIQ</p>
       </div>
     </footer>
   );

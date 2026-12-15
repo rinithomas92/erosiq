@@ -44,8 +44,8 @@ export async function SiteHeader() {
   ) : null;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface">
-      <div className="relative mx-auto flex h-[72px] max-w-app items-center justify-between gap-3 px-4 sm:px-8">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface pt-(--sat)">
+      <div className="relative mx-auto flex h-(--header-h) max-w-app items-center justify-between gap-3 px-4 sm:px-8">
         <Link href={h.signedIn ? '/home' : '/'} aria-label="ErosIQ home" className="rounded-md">
           <Logo height={40} priority />
         </Link>

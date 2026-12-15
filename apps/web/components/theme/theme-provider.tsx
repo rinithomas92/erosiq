@@ -3,7 +3,7 @@
 import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes';
 import { createContext, useEffect, type ReactNode } from 'react';
 import { saveDecor, saveTheme } from '@/server/actions/theme';
-import { THEME_IDS, THEME_KEY, isThemeId, type ThemeId } from '@/themes';
+import { THEME_IDS, THEME_KEY, THEMES, isThemeId, type ThemeId } from '@/themes';
 
 /** The theme the server painted; use-vibe shows it until the browser's own choice is known, so hydration matches. */
 export const InitialThemeContext = createContext<ThemeId>('sweetheart');
@@ -69,6 +69,18 @@ function ThemeRuntime({ accountTheme, accountDecor, signedIn }: { accountTheme: 
     document.addEventListener('visibilitychange', sync);
     return () => document.removeEventListener('visibilitychange', sync);
   }, []);
+
+  // The browser chrome (status bar, address bar) follows the theme chosen on the client, not just the one the server painted.
+  useEffect(() => {
+    if (!isThemeId(theme)) return;
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      document.head.appendChild(meta);
+    }
+    meta.content = THEMES[theme].chrome;
+  }, [theme]);
 
   useEffect(() => {
     if (!signedIn) return;

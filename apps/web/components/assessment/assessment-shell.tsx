@@ -18,7 +18,7 @@ export function AssessmentHeader({ exitLabel = 'Save & exit' }: { exitLabel?: st
     router.push('/home');
   }
   return (
-    <div data-subheader className="sticky top-[72px] z-20 border-b border-line bg-surface">
+    <div data-subheader className="sticky top-[calc(var(--header-h)+var(--sat))] z-20 border-b border-line bg-surface">
       <div className="mx-auto flex h-14 max-w-app items-center justify-between gap-4 px-4 sm:px-8">
         <p className="ui-label">Your assessment</p>
         <div className="flex items-center gap-5">
