@@ -3,11 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { isAnswered, isOptional, part, partQuestions, type PartSlug } from '@/lib/assessment/flow';
 import { AssessmentFrame } from './assessment-shell';
 import { useEditor } from './editor-provider';
 import { ItemInput } from './item-input';
 import { QuestionProgress } from './progress';
+import { setQuestionPosition } from './question-progress-store';
 
 /** After a part's last question: its "Section complete" page, or the merged Needs page. */
 export const afterLastQuestion = (slug: PartSlug) => (slug === 'needs' ? `/assessment/needs/boundaries` : `/assessment/${slug}/done`);
@@ -30,6 +32,12 @@ export function QuestionScreen({ slug, q }: { slug: PartSlug; q: number }) {
     if (total && q !== index) router.replace(`/assessment/${slug}/${index}`);
   }, [q, index, total, slug, router]);
 
+  // The slim top bar on phones shows "Question n of N" from here.
+  useEffect(() => {
+    if (total) setQuestionPosition({ current: index, total });
+    return () => setQuestionPosition(null);
+  }, [index, total]);
+
   if (!it) return null;
   const optional = isOptional(it);
   const answered = isAnswered(it, answers);
@@ -49,22 +57,24 @@ export function QuestionScreen({ slug, q }: { slug: PartSlug; q: number }) {
       <div key={it.id} className="animate-fade-in">
         <ItemInput it={it} answers={answers} onSet={onSet} onContinue={canNext ? next : undefined} />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <Button variant="secondary" className="btn-back" onClick={back}>
-          Back
-        </Button>
-        <div className="flex flex-wrap items-center gap-3">
-          {optional && !answered && (
-            <button type="button" onClick={next} className="text-[15px] text-muted underline underline-offset-4 hover:text-fg">
-              Skip this one
-            </button>
-          )}
-          <Button onClick={next} disabled={!canNext} aria-describedby={canNext ? undefined : `${it.id}-need`}>
-            Next
+      <StickyActions>
+        <div className="flex items-center justify-between gap-3">
+          <Button variant="secondary" className="btn-back" onClick={back}>
+            Back
           </Button>
+          <div className="flex min-w-0 flex-1 items-center justify-end gap-3 md:flex-none">
+            {optional && !answered && (
+              <button type="button" onClick={next} className="min-h-12 rounded-full px-2 text-[15px] text-muted underline underline-offset-4 hover:text-fg">
+                Skip this one
+              </button>
+            )}
+            <Button onClick={next} disabled={!canNext} aria-describedby={canNext ? undefined : `${it.id}-need`} className="flex-1 md:flex-none">
+              Next
+            </Button>
+          </div>
         </div>
-      </div>
-      {it.format !== 'MX' && <p className="hidden text-[13px] text-muted md:block">Tip: press 1–5 to answer, Enter for next.</p>}
+      </StickyActions>
+      {it.format !== 'MX' && <p className="hidden text-[14px] text-muted md:block">Tip: press 1–5 to answer, Enter for next.</p>}
       {!canNext && (
         <p id={`${it.id}-need`} className="text-small text-muted">
           {it.format === 'MX' ? 'Answer every row to continue.' : 'Choose an answer to continue.'}

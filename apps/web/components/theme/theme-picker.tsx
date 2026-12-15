@@ -29,7 +29,7 @@ function Card({ id, wide }: { id: ThemeId; wide?: boolean }) {
       value={id}
       className={cn(
         'group relative h-full overflow-hidden rounded-card border border-ctl bg-tint text-left',
-        'transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[0_8px_16px_rgba(0,0,0,0.08)]',
+        'transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98]',
         'focus-visible:outline-2 focus-visible:outline-offset-2',
         'data-[state=checked]:-translate-y-1 data-[state=checked]:border-2 data-[state=checked]:border-accent data-[state=checked]:shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_20%,transparent),0_12px_24px_rgba(0,0,0,0.12)]',
         wide ? 'grid grid-cols-2' : 'flex flex-col',

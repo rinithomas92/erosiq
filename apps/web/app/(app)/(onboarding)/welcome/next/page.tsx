@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Where would you like to start?' };
 
-const card = 'group flex h-full flex-col gap-3 rounded-card border border-line bg-surface p-7 text-left transition-colors hover:bg-tint';
+const card = 'group flex h-full flex-col gap-3 rounded-card border border-line bg-surface p-7 text-left transition-transform duration-150 ease-out active:scale-[0.99] hover:bg-tint';
 
 // 04 · First step  /welcome/next (Branding wireframe 04): assessment first (recommended) or invite first.
 export default async function NextStepPage() {

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { CircleCheck, Clock, Info, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { startAssessment } from '@/server/actions/assessment';
 import { isPartComplete, PARTS } from '@/lib/assessment/flow';
 import { useOptionalEditor } from './editor-provider';
@@ -51,11 +52,11 @@ export function AssessmentIntro({ hasDraft }: { hasDraft: boolean }) {
           <Info aria-hidden className="mt-0.5 size-5 shrink-0" strokeWidth={1.8} />
           <span>One section is more personal (Intimacy &amp; Affection). We’ll tell you before it starts.</span>
         </div>
-        <div>
-          <Button onClick={begin} disabled={busy}>
+        <StickyActions>
+          <Button onClick={begin} disabled={busy} className="w-full md:w-auto">
             {hasDraft ? 'Continue where you left off' : busy ? 'Starting…' : 'Begin'}
           </Button>
-        </div>
+        </StickyActions>
       </div>
       <section aria-labelledby="parts" className="min-w-0 flex-[1_1_340px] rounded-card border border-line bg-surface p-6 sm:p-8">
         <h2 id="parts" className="mb-2 text-lg font-semibold">

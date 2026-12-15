@@ -20,7 +20,7 @@ export function ErosIdChip({ erosId }: { erosId: string }) {
       type="button"
       onClick={copy}
       aria-label={`Copy your ErosIQ ID, ${erosId.split('').join(' ')}`}
-      className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-ctl bg-surface px-4 font-semibold tracking-wide text-fg transition-colors duration-200 hover:bg-tint"
+      className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-ctl bg-surface px-4 font-semibold tracking-wide text-fg transition-transform duration-150 ease-out active:scale-[0.97] hover:bg-tint"
     >
       <span className="tabular select-all">{erosId}</span>
       {copied ? <Check aria-hidden className="size-4 animate-pop" strokeWidth={2.5} /> : <Copy aria-hidden className="size-4 text-muted" strokeWidth={2} />}

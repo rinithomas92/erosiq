@@ -6,6 +6,7 @@ import { Check, Clock, Compass, Heart, Info, Lightbulb, MessagesSquare, ShieldCh
 import { MomentPage, PairBanner, ThemeMoment } from '@/components/theme/theme-slots';
 import { useVibe } from '@/components/theme/use-vibe';
 import { Button } from '@/components/ui/button';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { isOptional, isPartComplete, isTouched, PARTS, part, partIndex, partQuestions, resumeIndex, type PartSlug } from '@/lib/assessment/flow';
 import { LineArt } from '@/components/art/line-art';
 import type { ArtName } from '@/components/art/art-markup';
@@ -62,11 +63,11 @@ export function SectionIntro({ slug }: { slug: PartSlug }) {
           {` · about ${Math.max(1, Math.round(qs.length * 0.3))} min`}
           {slug === 'needs' ? ', then one page on qualities and boundaries' : ''}
         </p>
-        <div>
-          <Button asChild>
+        <StickyActions>
+          <Button asChild className="w-full md:w-auto">
             <Link href={href}>{started ? 'Continue section' : 'Start section'}</Link>
           </Button>
-        </div>
+        </StickyActions>
       </div>
       {SPOT[slug] && <LineArt name={SPOT[slug]} size={220} draw title={p.title} className="min-w-0 flex-[0_1_220px]" />}
       </div>
@@ -97,8 +98,8 @@ export function SensitiveNotice() {
           <li>Only a combined, derived result for this area appears on your shared map.</li>
           <li>Every question here can be skipped, and you can stop and come back. Your place is saved.</li>
         </ul>
-        <div className="flex flex-wrap gap-3">
-          <Button asChild>
+        <StickyActions className="flex flex-wrap gap-3">
+          <Button asChild className="flex-1 md:flex-none">
             <Link href={`/assessment/${slug}/${started ? resumeIndex(slug, ctx) : 1}`}>I’m ready</Link>
           </Button>
           <Button
@@ -110,7 +111,7 @@ export function SensitiveNotice() {
           >
             Take a break
           </Button>
-        </div>
+        </StickyActions>
       </section>
     </AssessmentFrame>
   );
@@ -165,9 +166,9 @@ export function SectionComplete({ slug }: { slug: PartSlug }) {
             Next: <b className="text-fg">{next.title}</b> — {next.nextUp}
           </p>
         )}
-        <div className="flex flex-wrap gap-3">
+        <StickyActions className="flex flex-wrap gap-3">
           {next && (
-            <Button asChild>
+            <Button asChild className="flex-1 md:flex-none">
               <Link href={`/assessment/${next.slug}`}>Continue</Link>
             </Button>
           )}
@@ -180,7 +181,7 @@ export function SectionComplete({ slug }: { slug: PartSlug }) {
           >
             Pause here
           </Button>
-        </div>
+        </StickyActions>
       </div>
     </AssessmentFrame>
   );

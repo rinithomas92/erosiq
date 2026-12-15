@@ -8,26 +8,35 @@ import { isPartComplete, PARTS, partIndex, type PartSlug } from '@/lib/assessmen
 import { cn } from '@/lib/utils';
 import { useOptionalEditor } from './editor-provider';
 import { SavedIndicator } from './progress';
+import { useQuestionPosition } from './question-progress-store';
 
 /** Assessment bar under the site header (wireframes 08–15; D-092): autosave state and Save & exit. */
 export function AssessmentHeader({ exitLabel = 'Save & exit' }: { exitLabel?: string }) {
   const editor = useOptionalEditor();
   const router = useRouter();
+  const pos = useQuestionPosition();
   async function exit() {
     if (editor) await editor.flush();
     router.push('/home');
   }
   return (
     <div data-subheader className="sticky top-[calc(var(--header-h)+var(--sat))] z-20 border-b border-line bg-surface">
-      <div className="mx-auto flex h-14 max-w-app items-center justify-between gap-4 px-4 sm:px-8">
-        <p className="ui-label">Your assessment</p>
+      <div className="mx-auto flex h-12 max-w-app lg:h-14 items-center justify-between gap-4 px-4 sm:px-8">
+        <p className="ui-label hidden lg:block">Your assessment</p>
+        {/* Phones: "Question n of N" lives here, with a slim progress line along the bar's bottom edge. */}
+        <p className="tabular text-label font-semibold text-fg lg:hidden">{pos ? `Question ${pos.current} of ${pos.total}` : 'Your assessment'}</p>
         <div className="flex items-center gap-5">
           {editor && <SavedIndicator state={editor.status} />}
-          <button type="button" onClick={exit} className="min-h-11 rounded-full px-2 font-semibold underline underline-offset-4 hover:bg-tint">
+          <button type="button" onClick={exit} className="min-h-12 rounded-full px-2 font-semibold transition-transform duration-150 ease-out underline underline-offset-4 active:scale-[0.97] hover:bg-tint">
             {exitLabel}
           </button>
         </div>
       </div>
+      {pos && (
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] overflow-hidden bg-line lg:hidden">
+          <div className="h-full origin-left bg-accent transition-transform duration-300 ease-out-soft" style={{ transform: `scaleX(${Math.min(1, pos.current / pos.total)})` }} />
+        </div>
+      )}
     </div>
   );
 }

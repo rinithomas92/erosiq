@@ -48,7 +48,7 @@ export function ResultsReveal({ sessionId }: { sessionId: string }) {
     return () => clearTimeout(t);
   }, [key]);
   return (
-    <div className={cn('flex justify-center overflow-hidden transition-[height,width] duration-500 ease-out', small ? 'h-16 w-[86px] shrink-0' : 'h-[240px] w-full')}>
+    <div className={cn('flex justify-center overflow-hidden', small ? 'h-16 w-[86px] shrink-0' : 'h-[240px] w-full')}>
       {small ? <LineArt name={BADGE[id]} size={86} title="Your results are ready" /> : <ThemeMoment name="results" className="h-full w-full [&>div]:h-full [&>div]:max-w-none" />}
     </div>
   );

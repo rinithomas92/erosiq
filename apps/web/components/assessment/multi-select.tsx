@@ -51,7 +51,7 @@ export function MultiSelect({
               onClick={() => toggle(o.code, Boolean(o.exclusive))}
               className={cn(
                 'group flex min-h-14 w-full items-center gap-4 rounded-control border border-ctl bg-surface px-[19px] py-3 text-left text-base text-fg',
-                'transition-[background-color,border-color,transform] duration-200 ease-out-soft hover:bg-tint active:scale-[0.99]',
+                'transition-transform duration-150 ease-out hover:bg-tint active:scale-[0.98]',
                 on && 'border-2 border-sel-border bg-sel px-[18px] font-semibold text-on-sel hover:bg-sel',
               )}
             >

@@ -35,7 +35,7 @@ function Toggle({ label, initial, save }: { label: string; initial: boolean; sav
           if (!r.ok) setOn(!v);
         });
       }}
-      className={`relative h-6 w-10 shrink-0 rounded-full border transition-colors disabled:opacity-60 ${on ? 'border-accent bg-accent' : 'border-ctl bg-tint'}`}
+      className={`relative h-6 w-10 shrink-0 rounded-full border disabled:opacity-60 ${on ? 'border-accent bg-accent' : 'border-ctl bg-tint'}`}
     >
       <span aria-hidden className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-(--surface) shadow transition-transform ${on ? 'translate-x-4' : ''}`} />
     </button>

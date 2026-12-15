@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { submitAssessment } from '@/server/actions/assessment';
 import { hasNonNegotiable, item, KEY_FACT_ITEMS, NON_NEGOTIABLE, PARTS, partQuestions, type FlowCtx, type Missing, type PartSlug } from '@/lib/assessment/flow';
 import { AssessmentFrame } from './assessment-shell';
@@ -152,14 +153,16 @@ export function PrioritiesPage() {
         </p>
       )}
 
-      <div className="flex flex-wrap justify-between gap-3">
-        <Button asChild variant="secondary" className="btn-back">
-          <Link href={`/assessment/priorities/${PRIORITY_PAGES}`}>Back</Link>
-        </Button>
-        <Button onClick={finish} disabled={busy}>
-          {busy ? 'Finishing…' : 'Finish assessment'}
-        </Button>
-      </div>
+      <StickyActions>
+        <div className="flex items-center justify-between gap-3">
+          <Button asChild variant="secondary" className="btn-back">
+            <Link href={`/assessment/priorities/${PRIORITY_PAGES}`}>Back</Link>
+          </Button>
+          <Button onClick={finish} disabled={busy} className="flex-1 md:flex-none">
+            {busy ? 'Finishing…' : 'Finish assessment'}
+          </Button>
+        </div>
+      </StickyActions>
     </AssessmentFrame>
   );
 }

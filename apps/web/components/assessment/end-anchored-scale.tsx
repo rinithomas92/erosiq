@@ -71,12 +71,12 @@ export function EndAnchoredScale({
                 value={code}
                 aria-label={name(i)}
                 className={cn(
-                  'group relative flex min-h-14 items-center justify-center rounded-control transition-colors duration-200 ease-out-soft hover:bg-tint',
+                  'group relative flex min-h-14 items-center justify-center rounded-control transition-transform duration-150 ease-out hover:bg-tint active:scale-[0.97]',
                 )}
               >
                 <span
                   aria-hidden
-                  className="grid size-11 place-items-center rounded-full border border-ctl bg-surface transition-[background-color,border-color,transform] duration-200 ease-out-soft group-active:scale-95 group-data-[state=checked]:border-2 group-data-[state=checked]:border-sel-border group-data-[state=checked]:bg-sel"
+                  className="grid size-11 place-items-center rounded-full border border-ctl bg-surface transition-transform duration-150 ease-out group-active:scale-95 group-data-[state=checked]:border-2 group-data-[state=checked]:border-sel-border group-data-[state=checked]:bg-sel"
                 >
                   <RadioGroup.Indicator className="animate-pop">
                     <Check className="size-5 text-on-sel" strokeWidth={3} />

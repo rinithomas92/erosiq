@@ -270,7 +270,7 @@ export function BillPanel({ sessionId, meName, partnerName, initial, startConfir
           <RadioGroup.Item
             key={o.v}
             value={o.v}
-            className="group relative flex min-h-[140px] items-start gap-4 rounded-card border border-line bg-surface p-5 pl-12 text-left transition-colors hover:bg-tint data-[state=checked]:border-2 data-[state=checked]:border-accent data-[state=checked]:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)]"
+            className="group relative flex min-h-[140px] items-start gap-4 rounded-card border border-line bg-surface p-5 pl-12 text-left transition-transform duration-150 ease-out active:scale-[0.99] hover:bg-tint data-[state=checked]:border-2 data-[state=checked]:border-accent data-[state=checked]:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)]"
           >
             <span aria-hidden className="absolute top-5 left-5 grid size-5 place-items-center rounded-full border-[1.5px] border-ctl group-data-[state=checked]:border-accent">
               <RadioGroup.Indicator>

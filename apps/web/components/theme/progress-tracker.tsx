@@ -19,13 +19,11 @@ export function ProgressTracker({ current, total, label, valueText }: { current:
       {config.progressStyle === 'line' ? (
         <div className="relative h-6" aria-hidden>
           <div className="absolute top-1/2 right-0 left-0 h-px bg-line" />
-          <div className="absolute top-1/2 left-0 h-px bg-action transition-[width] duration-500 ease-out-soft" style={{ width: `${pct * 100}%` }} />
-          <ThemeIcon
-            name="diamond"
-            className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 text-action transition-[left] duration-500 ease-out-soft"
-            // The diamond rides the line; at 0% it sits on the start.
-            style={{ left: `${pct * 100}%` }}
-          />
+          <div className="absolute top-1/2 right-0 left-0 h-px origin-left bg-action transition-transform duration-500 ease-out-soft" style={{ transform: `scaleX(${pct})` }} />
+          {/* The diamond rides the line (transform only); at 0% it sits on the start. */}
+          <div className="absolute inset-0 transition-transform duration-500 ease-out-soft" style={{ transform: `translateX(${pct * 100}%)` }}>
+            <ThemeIcon name="diamond" className="absolute top-1/2 left-0 size-3.5 -translate-x-1/2 -translate-y-1/2 text-action" />
+          </div>
         </div>
       ) : (
         <div className="flex items-center justify-between gap-1" aria-hidden>
@@ -35,7 +33,7 @@ export function ProgressTracker({ current, total, label, valueText }: { current:
             const answered = i < done || current > total;
             const isCurrent = !answered && i === done;
             return (
-              <span key={i} className={cn('relative block size-[22px] shrink-0 transition-transform duration-200', isCurrent && 'scale-[1.2]')}>
+              <span key={i} className={cn('relative block size-[22px] shrink-0 transition-transform duration-200 ease-out', isCurrent && 'scale-[1.2]')}>
                 <ThemeIcon
                   name={config.progressIcon}
                   filled={answered || isCurrent}

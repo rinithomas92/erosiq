@@ -132,7 +132,7 @@ export function ProfileForm({ defaults, mode }: { defaults: ProfileDefaults; mod
                   aria-checked={on}
                   aria-label={`Colour ${i + 1}`}
                   onClick={() => set('avatarKey', k)}
-                  className={cn('relative grid size-16 place-items-center rounded-full border-2 transition-colors', on ? 'border-sel-border' : 'border-transparent hover:border-line')}
+                  className={cn('relative grid size-16 place-items-center rounded-full border-2', on ? 'border-sel-border' : 'border-transparent hover:border-line')}
                 >
                   <Avatar avatarKey={k} name={v.firstName} size={56} />
                   {on && (

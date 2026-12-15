@@ -38,7 +38,7 @@ export function DecorSetting({ initial }: { initial: Decor }) {
           <RadioGroup.Item
             key={o.code}
             value={o.code}
-            className={cn('rounded-full text-[15px] font-semibold text-muted transition-colors', 'data-[state=checked]:bg-(--surface) data-[state=checked]:text-fg data-[state=checked]:shadow-[0_1px_3px_rgba(0,0,0,0.1)]')}
+            className={cn('rounded-full text-[15px] font-semibold text-muted active:scale-[0.97]', 'data-[state=checked]:bg-(--surface) data-[state=checked]:text-fg data-[state=checked]:shadow-[0_1px_3px_rgba(0,0,0,0.1)]')}
           >
             {o.label}
           </RadioGroup.Item>

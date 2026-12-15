@@ -1,6 +1,7 @@
 'use client';
 
 import { RadioGroup } from 'radix-ui';
+import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -16,7 +17,7 @@ export function AnswerOption({ value, children, hotkey }: { value: string; child
       value={value}
       className={cn(
         'group flex min-h-14 w-full items-center gap-4 rounded-control border border-ctl bg-surface px-[19px] py-3 text-left text-base text-fg',
-        'transition-[background-color,border-color,transform] duration-200 ease-out-soft hover:bg-tint active:scale-[0.99]',
+        'transition-transform duration-150 ease-out hover:bg-tint active:scale-[0.98]',
         'data-[state=checked]:border-2 data-[state=checked]:border-accent data-[state=checked]:bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] data-[state=checked]:px-[18px] data-[state=checked]:font-semibold data-[state=checked]:hover:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)]',
       )}
     >
@@ -26,6 +27,10 @@ export function AnswerOption({ value, children, hotkey }: { value: string; child
         </RadioGroup.Indicator>
       </span>
       <span className="flex-1">{children}</span>
+      {/* Selected = fill + 2px border + this check, always all three. */}
+      <span aria-hidden className="hidden size-6 shrink-0 place-items-center rounded-full bg-accent text-on-action group-data-[state=checked]:grid">
+        <Check className="size-3.5" strokeWidth={3} />
+      </span>
       {hotkey !== undefined && (
         <kbd
           aria-hidden

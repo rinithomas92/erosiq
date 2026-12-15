@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { item, partQuestions } from '@/lib/assessment/flow';
 import { AssessmentFrame } from './assessment-shell';
 import { useEditor } from './editor-provider';
@@ -93,14 +94,16 @@ export function NeedsPage({ customQuestions }: { customQuestions: Parameters<typ
 
       <CustomQuestionsCard initial={customQuestions} />
 
-      <div className="flex flex-wrap justify-between gap-3">
-        <Button asChild variant="secondary">
-          <Link href={lastQ ? `/assessment/needs/${lastQ}` : '/assessment/needs'}>Back</Link>
-        </Button>
-        <Button asChild>
-          <Link href="/assessment/priorities">Save and continue</Link>
-        </Button>
-      </div>
+      <StickyActions>
+        <div className="flex items-center justify-between gap-3">
+          <Button asChild variant="secondary">
+            <Link href={lastQ ? `/assessment/needs/${lastQ}` : '/assessment/needs'}>Back</Link>
+          </Button>
+          <Button asChild className="flex-1 md:flex-none">
+            <Link href="/assessment/priorities">Save and continue</Link>
+          </Button>
+        </div>
+      </StickyActions>
     </AssessmentFrame>
   );
 }

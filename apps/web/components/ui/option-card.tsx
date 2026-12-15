@@ -8,7 +8,7 @@ export function OptionCard({ selected, className, ...props }: ComponentProps<'bu
       type="button"
       aria-pressed={selected}
       className={cn(
-        'rounded-card border p-5 text-left transition-colors duration-150',
+        'rounded-card border p-5 text-left transition-transform duration-150 ease-out active:scale-[0.99]',
         selected ? 'border-2 border-accent bg-[color-mix(in_srgb,var(--accent)_10%,transparent)]' : 'border-line bg-surface hover:bg-tint',
         className,
       )}

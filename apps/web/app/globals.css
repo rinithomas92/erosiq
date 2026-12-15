@@ -271,14 +271,13 @@
 }
 
 
-/* Line-art draw-on (UI brief, Phase 4): strokes draw in over 1.2s, then accent fills fade in. Transform-free, opacity and dash only. */
-@keyframes art-stroke { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* Line-art entrance: strokes fade in, then accent fills (opacity only, per the mobile polish brief: no dash or layout animation). */
+@keyframes art-stroke { from { opacity: 0; } to { opacity: 1; } }
 @keyframes art-fill { from { opacity: 0; } to { opacity: 1; } }
 .art-draw :where(path, circle, rect, ellipse, line, polyline)[pathLength] {
-  stroke-dasharray: 1;
-  animation: art-stroke 1.2s ease-out both;
+  animation: art-stroke 0.6s ease-out both;
 }
-.art-draw [fill*='accent'] { animation: art-fill 0.4s ease-out 1.1s both; stroke-dasharray: none; }
+.art-draw [fill*='accent'] { animation: art-fill 0.4s ease-out 0.5s both; }
 /* The draw-on is switched off for Decorations: Off and reduced motion in styles/theme-motion.css. */
 
 /* Inputs are never smaller than 16px, so iOS Safari doesn't zoom on focus (zoom itself stays enabled).

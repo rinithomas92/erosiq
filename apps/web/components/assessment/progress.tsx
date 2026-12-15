@@ -19,7 +19,7 @@ export function QuestionProgress({
     <div className={cn('flex flex-col gap-2', className)}>
       <div className="flex items-baseline justify-between gap-4 text-label font-semibold">
         <span className="ui-label">{section}</span>
-        <span className="tabular text-muted">{text}</span>
+        <span className="tabular hidden text-muted lg:inline">{text}</span>
       </div>
       <ProgressTracker label={`${section} progress`} current={current} total={total} valueText={text} />
     </div>
