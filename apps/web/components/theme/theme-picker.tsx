@@ -94,10 +94,10 @@ export function ThemePicker({ signedIn, hasChoice, next }: { signedIn: boolean; 
       </RadioGroup.Root>
 
       {/* Sticky to the viewport bottom whenever the panel's own bottom is off-screen. */}
-      <div className="sticky bottom-0 -mx-4 flex flex-col items-center gap-3 bg-linear-to-t from-(--surface) via-(--surface) to-transparent px-4 pt-6 pb-4 sm:-mx-6">
+      <div className="sticky bottom-0 -mx-4 flex flex-col items-center gap-3 bg-linear-to-t from-(--surface) via-(--surface) to-transparent px-4 pt-6 pb-[calc(1rem+var(--sab))] sm:-mx-6">
         <Button
           disabled={busy}
-          className="h-14 min-w-[320px] text-[18px]"
+          className="h-14 w-full max-w-[420px] text-[18px] sm:min-w-[320px] sm:w-auto"
           onClick={async () => {
             setBusy(true);
             await choose(id, signedIn);
@@ -106,7 +106,7 @@ export function ThemePicker({ signedIn, hasChoice, next }: { signedIn: boolean; 
         >
           Continue with {THEMES[id].name}
         </Button>
-        <p className="text-[14px] text-muted">Change it anytime from the palette icon. Your partner picks their own.</p>
+        <p className="text-center text-[14px] text-muted">Change it anytime from the palette icon. Your partner picks their own.</p>
       </div>
     </div>
   );
