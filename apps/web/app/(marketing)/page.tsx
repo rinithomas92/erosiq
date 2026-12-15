@@ -70,7 +70,7 @@ export default function LandingPage() {
       {/* Hero */}
       <MomentPage />
       <PairBanner className="pt-6" />
-      <section className="mx-auto grid max-w-app items-center gap-12 px-4 pt-12 pb-20 sm:px-8 lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)] lg:gap-10 lg:pt-24 lg:pb-28">
+      <section className="mx-auto grid max-w-app items-center gap-8 px-4 pt-6 pb-12 sm:gap-12 sm:px-8 sm:pt-12 sm:pb-20 lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)] lg:gap-10 lg:pt-24 lg:pb-28">
         <div className="flex min-w-0 flex-col gap-6">
           <p className="animate-fade-up text-small font-bold ui-label" style={fade(0)}>
             Private compatibility for two people who know each other
@@ -98,13 +98,13 @@ export default function LandingPage() {
             Your answers are never shown to the other person. ErosIQ doesn’t predict whether a relationship will work.
           </p>
         </div>
-        <div className="animate-fade-up min-w-0" style={fade(200)}>
+        <div className="animate-fade-up mx-auto w-full min-w-0 max-w-[460px] lg:max-w-none" style={fade(200)}>
           <CafeDate title="Two people on a café date under string lights" />
         </div>
       </section>
 
       {/* How it works */}
-      <section id="how" className="scroll-mt-20 border-y border-line bg-surface py-20 lg:py-24">
+      <section id="how" className="scroll-mt-[calc(var(--header-h)+1rem)] border-y border-line bg-surface py-14 sm:py-20 lg:py-24">
         <div className="mx-auto flex max-w-app flex-col gap-10 px-4 sm:px-8">
           <h2 className="font-display text-h1 font-normal tracking-[-0.01em]">How it works</h2>
           <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -122,7 +122,7 @@ export default function LandingPage() {
       </section>
 
       {/* Six dimensions */}
-      <section className="mx-auto flex max-w-app flex-col gap-8 px-4 py-20 sm:px-8 lg:py-24">
+      <section className="mx-auto flex max-w-app flex-col gap-8 px-4 py-14 sm:px-8 sm:py-20 lg:py-24">
         <h2 className="font-display text-h1 font-normal tracking-[-0.01em]">Six dimensions, equally weighted on screen</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {DIMENSIONS.map((d, i) => (
@@ -141,7 +141,7 @@ export default function LandingPage() {
       </section>
 
       {/* Privacy */}
-      <section id="privacy" className="scroll-mt-20 bg-tint py-20 lg:py-24">
+      <section id="privacy" className="scroll-mt-[calc(var(--header-h)+1rem)] bg-tint py-14 sm:py-20 lg:py-24">
         <div className="mx-auto grid max-w-app gap-10 px-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
           <div className="flex flex-col gap-4">
             <h2 className="font-display text-h1 font-normal tracking-[-0.01em]">Private by design</h2>
@@ -161,7 +161,7 @@ export default function LandingPage() {
       </section>
 
       {/* Pricing + FAQ */}
-      <section id="pricing" className="mx-auto flex max-w-app scroll-mt-20 flex-col gap-12 px-4 py-20 sm:px-8 lg:py-24">
+      <section id="pricing" className="mx-auto flex max-w-app scroll-mt-[calc(var(--header-h)+1rem)] flex-col gap-12 px-4 py-14 sm:px-8 sm:py-20 lg:py-24">
         <div className="grid gap-5 md:grid-cols-2">
           <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-7">
             <p className="text-small font-bold ui-label">Free</p>
