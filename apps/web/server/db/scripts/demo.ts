@@ -26,6 +26,7 @@ const { upsertOwnProfile } = await import('@/server/db/queries/profiles');
 const { submitAssessment } = await import('@/server/domain/assessment');
 const { deleteAccount } = await import('@/server/domain/account');
 const sessions = await import('@/server/domain/sessions');
+const { devSeedPassed } = await import('@/server/domain/shield');
 const { savePersonalQuestion } = await import('@/server/db/queries/custom-questions');
 const { toWrite } = await import('@/server/assessment/custom');
 
@@ -92,6 +93,9 @@ const alex = await person(PEOPLE[0]);
 const jamie = await person(PEOPLE[1]);
 const riley = await person(PEOPLE[2]);
 const sam = await person(PEOPLE[3]);
+// ErosShield: Alex, Jamie and Riley are seeded as Passed (dev seed, refused in production). Sam is left unverified on purpose,
+// so the whole verification flow can be tried from /shield/verify.
+for (const p of [alex, jamie, riley]) await devSeedPassed(p.id);
 await savePersonalQuestion(alex.id, toWrite({ format: 'yes_no', text: 'Would you be happy living in a big city?', acceptable: 'yes', importance: 'important', isLimit: false }));
 await Promise.all([assess(alex.id, 1), assess(jamie.id, 2), assess(riley.id, 5)]);
 
@@ -109,7 +113,7 @@ Demo data ready (local only). Sign in at http://localhost:3000/sign-in with pass
   ${alex.email}   admin · map ready with Jamie (unlock + report) · request from Riley · /admin
   ${jamie.email}  map ready with Alex (or phone ${PHONES.jamie})
   ${riley.email}  waiting for Alex to answer a request
-  ${sam.email}    new: take the assessment from the start
+  ${sam.email}    new: not yet verified; ErosShield (/shield/verify) comes first, then the assessment
 An unused invite link from Alex (try it signed out, or as Sam): ${spare.ok ? spare.url : '(not created)'}
 `);
 process.exit(0);

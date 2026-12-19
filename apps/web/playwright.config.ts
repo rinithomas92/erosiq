@@ -9,6 +9,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: 2,
   timeout: 120_000,
+  // A cold production server answers the first requests slowly.
+  expect: { timeout: 30_000 },
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['html', { open: 'never' }], ['list']] : 'list',
   use: {
@@ -28,7 +30,7 @@ export default defineConfig({
     command: 'pnpm exec next start -p 3100',
     url: 'http://localhost:3100',
     reuseExistingServer: !process.env.CI,
-    env: { ENABLE_DESIGN_PAGE: 'true', E2E_TESTING: '1', PAYMENTS_MODE: 'mock', MOCK_PAYMENT_DELAY_MS: '3000', BETTER_AUTH_URL: 'http://localhost:3100', NEXT_PUBLIC_APP_URL: 'http://localhost:3100' },
+    env: { ENABLE_DESIGN_PAGE: 'true', E2E_TESTING: '1', SHIELD_HASH_KEY: 'e2e-only-shield-hash-key',  PAYMENTS_MODE: 'mock', MOCK_PAYMENT_DELAY_MS: '3000', BETTER_AUTH_URL: 'http://localhost:3100', NEXT_PUBLIC_APP_URL: 'http://localhost:3100' },
     timeout: 120_000,
   },
 });

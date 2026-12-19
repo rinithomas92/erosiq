@@ -2,3 +2,4 @@ pnpm-lock.yaml
 packages/content/item-bank.v2.1.csv
 packages/content/generated/
 apps/web/server/db/migrations/
+apps/web/public/shield

@@ -13,7 +13,8 @@
     "db:reset": "tsx server/db/scripts/reset.ts",
     "jobs:daily": "tsx --conditions=react-server --tsconfig tsconfig.json server/db/scripts/jobs-daily.ts",
     "db:demo": "tsx --conditions=react-server --tsconfig tsconfig.json server/db/scripts/demo.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "postinstall": "node scripts/copy-shield-assets.mjs"
   },
   "dependencies": {
     "@erosiq/content": "workspace:*",
@@ -21,6 +22,7 @@
     "@fontsource/newsreader": "5.3.0",
     "@fontsource/noto-sans-devanagari": "5.3.0",
     "@fontsource/plus-jakarta-sans": "5.3.0",
+    "@mediapipe/tasks-vision": "0.10.21",
     "@react-email/components": "1.0.12",
     "@react-pdf/renderer": "4.9.0",
     "@sentry/nextjs": "11.8.0",

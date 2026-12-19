@@ -1,7 +1,8 @@
 import type { NextConfig } from 'next';
 
 // Static security headers for everything (Controls "Headers"). Pages also get the strict nonce-based
-// Content-Security-Policy from proxy.ts; this one covers files and API responses.
+// Content-Security-Policy and Permissions-Policy from proxy.ts (the camera is allowed on the ErosShield selfie step
+// only); this one covers files and API responses.
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Content-Security-Policy', value: "default-src 'none'; frame-ancestors 'none'" },
@@ -33,7 +34,7 @@ const config: NextConfig = {
     return [
       { source: '/api/:path*', headers: securityHeaders },
       { source: '/brand/:path*', headers: securityHeaders },
-      { source: '/:path*', headers: securityHeaders.filter((h) => h.key !== 'Content-Security-Policy') },
+      { source: '/:path*', headers: securityHeaders.filter((h) => h.key !== 'Content-Security-Policy' && h.key !== 'Permissions-Policy') },
     ];
   },
 };

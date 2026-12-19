@@ -13,18 +13,23 @@ import { NextResponse, type NextRequest } from 'next/server';
 const THEME_COOKIE = 'erosiq-theme';
 const NO_GATE = ['/vibe', '/design', '/admin'];
 
-const PROTECTED = ['/home', '/welcome', '/assessment', '/c/', '/settings', '/admin'];
+const PROTECTED = ['/home', '/welcome', '/assessment', '/c/', '/settings', '/admin', '/shield/verify', '/shield/status'];
 
-export function csp(nonce: string, dev: boolean): string {
+// ErosShield: a random, httpOnly id on /shield pages only. Used solely as a keyed hash to notice many sign-ups from one browser.
+const DEVICE_COOKIE = 'erosiq-did';
+
+export function csp(nonce: string, dev: boolean, path = ''): string {
+  const selfie = path === '/shield/verify/selfie';
   return [
     `default-src 'self'`,
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? ` 'unsafe-eval'` : ''}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${selfie ? ` 'wasm-unsafe-eval'` : ''}${dev ? ` 'unsafe-eval'` : ''}`,
     // Radix and Tailwind set style attributes at runtime; styles can't run code.
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self' data: blob: https://*.razorpay.com https://*.r2.cloudflarestorage.com`,
     `font-src 'self'`,
     `connect-src 'self' https://*.r2.cloudflarestorage.com https://*.razorpay.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io${dev ? ' ws:' : ''}`,
     `frame-src https://api.razorpay.com https://checkout.razorpay.com`,
+    ...(selfie ? [`worker-src 'self' blob:`, `media-src 'self' blob:`] : []),
     `form-action 'self'`,
     `base-uri 'self'`,
     `object-src 'none'`,
@@ -49,13 +54,18 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
-  const policy = csp(nonce, process.env.NODE_ENV !== 'production');
+  const policy = csp(nonce, process.env.NODE_ENV !== 'production', path);
   const headers = new Headers(req.headers);
   headers.set('x-nonce', nonce);
   headers.set('x-next-path', path + req.nextUrl.search);
   headers.set('content-security-policy', policy);
   const res = NextResponse.next({ request: { headers } });
   res.headers.set('content-security-policy', policy);
+  if (path.startsWith('/shield') && !req.cookies.has(DEVICE_COOKIE)) {
+    res.cookies.set(DEVICE_COOKIE, crypto.randomUUID(), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 60 * 24 * 365 });
+  }
+  // The camera is allowed on the selfie step only, never site-wide. The face model runs in a worker from our own origin.
+  res.headers.set('permissions-policy', path === '/shield/verify/selfie' ? 'camera=(self), microphone=(), geolocation=()' : 'camera=(), microphone=(), geolocation=()');
   return res;
 }
 

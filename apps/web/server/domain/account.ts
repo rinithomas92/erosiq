@@ -1,6 +1,8 @@
 import 'server-only';
 import { withSystem } from '@/server/db/system';
 import { connectionsOf, deleteUserCascade, erasureNoticeAt, inactiveUsers } from '@/server/db/mutations/accounts';
+import { keepReportedRecord, wipeNotesBy } from '@/server/db/mutations/shield';
+import { shieldPolicy } from '@/server/shield/policy';
 import { refundHalfPaidBill } from './bills';
 import { notify } from './notify';
 import { flushRefunds } from './refunds';
@@ -15,6 +17,11 @@ export async function deleteAccount(userId: string, reason: 'user' | 'inactivity
     { action: reason === 'user' ? 'account.deleted' : 'account.erased_inactive', actorId: reason === 'user' ? userId : null, targetType: 'user', targetId: userId },
     async (tx) => {
       const conns = await connectionsOf(tx, userId);
+      // ErosShield retention: a reported person's minimal record (category, dates, keyed phone/email hashes) outlives the account for
+      // the policy's retention period, so a re-registration is flagged for review. Notes on reports go with the account they were about,
+      // or were written by.
+      await keepReportedRecord(tx, userId, new Date(Date.now() + shieldPolicy().retention.reportedUserRecordDays * 86_400_000));
+      await wipeNotesBy(tx, userId);
       // A half that is in on a bill nobody finished goes back at once, before the connection disappears.
       for (const c of conns) await refundHalfPaidBill(tx, c.sessionId);
       await deleteUserCascade(tx, userId);

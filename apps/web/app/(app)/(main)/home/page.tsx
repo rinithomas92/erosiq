@@ -18,13 +18,16 @@ import { Updates } from '@/components/connection/updates';
 import { CafeChat, Envelope } from '@/components/art/line-art';
 import { MomentPage } from '@/components/theme/theme-slots';
 import { homeUpdates } from '@/server/loaders/account';
+import { ShieldHomeCard } from '@/components/shield/home-card';
+import { ownBadges, ownShield } from '@/server/loaders/shield';
 import { isPartComplete, PARTS } from '@/lib/assessment/flow';
 
 export const metadata: Metadata = { title: 'Home' };
 
 // 17 · Home / Connections  /home (Branding wireframe 17), empty state until sessions exist.
 export default async function HomePage() {
-  const [{ profile }, s, connections, updates] = await Promise.all([requireProfile(), getEditorState(), listConnections(), homeUpdates()]);
+  const [{ user, profile }, s, connections, updates] = await Promise.all([requireProfile(), getEditorState(), listConnections(), homeUpdates()]);
+  const [shield, badges] = await Promise.all([ownShield(user.id), ownBadges(user.id)]);
   const ctx = { answers: s.answers, intention: s.intention, branches: s.branches };
   const partsDone = PARTS.filter((p) => isPartComplete(p.slug, ctx)).length;
   const card = s.draft
@@ -114,6 +117,7 @@ export default async function HomePage() {
 
       <aside className="flex min-w-0 flex-col gap-5">
         <Updates items={updates} />
+        <ShieldHomeCard level={shield?.level ?? 'NOT_STARTED'} badges={badges} />
         <section aria-labelledby="my-assessment" className="flex flex-col gap-3 rounded-card border border-line bg-surface p-6">
           <Eyebrow className="mb-0">My assessment</Eyebrow>
           <h2 id="my-assessment" className="flex items-center gap-2 font-display text-title font-medium">

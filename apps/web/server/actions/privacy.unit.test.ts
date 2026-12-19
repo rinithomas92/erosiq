@@ -17,6 +17,20 @@ import type {
 import type { BillStatusResult, CreatePaymentOrderResult, HalfBackResult, MockPayResult, NudgeActionResult, TestPaymentResult } from './payments';
 import type { AccountCheckResult } from './auth';
 import type { AccountActionResult } from './account';
+import type {
+  AppealActionResult,
+  BlockActionResult,
+  ChallengeResult,
+  CheckIdResult,
+  IntroAnswerResult,
+  IntroRequestResult,
+  LivenessActionResult,
+  ReportActionResult,
+  ReviewActionResult,
+  SendCodeResult,
+  SimpleShieldResult,
+  VerifyCodeResult,
+} from './shield';
 
 /** Field names that must never appear in any action payload. */
 const FORBIDDEN = [
@@ -59,6 +73,19 @@ const ACTIONS: {
   getHalfBack: AssertClean<HalfBackResult>;
   checkAccount: AssertClean<AccountCheckResult>;
   account: AssertClean<AccountActionResult>;
+  // ErosShield: results carry only the caller's own outcome; nothing about who reported whom.
+  shieldSendCode: AssertClean<SendCodeResult>;
+  shieldVerifyCode: AssertClean<VerifyCodeResult>;
+  shieldSimple: AssertClean<SimpleShieldResult>;
+  shieldChallenge: AssertClean<ChallengeResult>;
+  shieldLiveness: AssertClean<LivenessActionResult>;
+  shieldId: AssertClean<CheckIdResult>;
+  shieldAppeal: AssertClean<AppealActionResult>;
+  shieldReport: AssertClean<ReportActionResult>;
+  shieldBlock: AssertClean<BlockActionResult>;
+  shieldReview: AssertClean<ReviewActionResult>;
+  shieldIntroRequest: AssertClean<IntroRequestResult>;
+  shieldIntroAnswer: AssertClean<IntroAnswerResult>;
 } = {
   saveProfile: true,
   saveAnswers: true,
@@ -80,6 +107,18 @@ const ACTIONS: {
   getHalfBack: true,
   checkAccount: true,
   account: true,
+  shieldSendCode: true,
+  shieldVerifyCode: true,
+  shieldSimple: true,
+  shieldChallenge: true,
+  shieldLiveness: true,
+  shieldId: true,
+  shieldAppeal: true,
+  shieldReport: true,
+  shieldBlock: true,
+  shieldReview: true,
+  shieldIntroRequest: true,
+  shieldIntroAnswer: true,
 };
 
 vi.mock('server-only', () => ({}));

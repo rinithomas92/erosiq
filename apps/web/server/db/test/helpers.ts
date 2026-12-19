@@ -84,8 +84,11 @@ function erosId() {
   return `ER-${s}`;
 }
 
-/** A signed-up adult with a profile and an assessment with one in-progress version. */
-export async function makeUser(name: string) {
+/**
+ * A signed-up adult with a profile and an assessment with one in-progress version. ErosShield is the gate in front of the
+ * assessment, so by default the person is already Passed (as the dev seed does). Pass { shield: false } to start unverified.
+ */
+export async function makeUser(name: string, opts: { shield?: boolean } = {}) {
   const id = `${run}-${name}`;
   await asAuth(`insert into "user" (id, name, email) values ($1, $2, $3)`, [id, name, `${id}@test.erosiq.local`]);
   await asUser(id, `insert into profiles (user_id, first_name, date_of_birth, orientation, eros_id) values ($1, $2, '1995-04-01', 'private-detail', $3)`, [
@@ -93,6 +96,12 @@ export async function makeUser(name: string) {
     name,
     erosId(),
   ]);
+  if (opts.shield !== false) {
+    await asSystem(
+      `insert into shield_profiles (user_id, level, phone_verified_at, email_verified_at, liveness_passed_at, liveness_method, passed_at) values ($1, 'PASSED', now(), now(), now(), 'db_test_seed', now())`,
+      [id],
+    );
+  }
   const a = await asUser<{ id: string }>(id, `insert into assessments (user_id, status) values ($1, 'IN_PROGRESS') returning id`, [id]);
   const v = await asUser<{ id: string }>(
     id,

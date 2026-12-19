@@ -7,6 +7,7 @@ const LINKS = [
   { href: '/about', label: 'Who we are' },
   { href: '/#pricing', label: 'Pricing' },
   { href: '/method', label: 'Our method' },
+  { href: '/shield', label: 'ErosShield' },
   { href: '/privacy', label: 'Privacy policy' },
   { href: '/privacy#terms', label: 'Terms' },
   { href: '/privacy#contact', label: 'Contact' },

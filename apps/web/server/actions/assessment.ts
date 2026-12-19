@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import { getCurrentUser } from '@/server/auth/session';
+import { isShieldPassed } from '@/server/domain/shield-gate';
 import { InvalidAnswer } from '@/server/assessment/answers';
 import { DraftClosedError } from '@/server/db/queries/assessment';
 import { saveDraftAnswers, startAssessment as start, submitAssessment as submit } from '@/server/domain/assessment';
@@ -21,12 +22,13 @@ const answerInput = z
   .strict();
 const saveInput = z.object({ versionId: z.uuid(), answers: z.array(answerInput).min(1).max(60) }).strict();
 
-export type SaveAnswersResult = { ok: true } | { ok: false; reason: 'signed-out' | 'invalid' | 'closed' | 'failed' };
+export type SaveAnswersResult = { ok: true } | { ok: false; reason: 'signed-out' | 'invalid' | 'closed' | 'failed' | 'shield' };
 
 /** Batch autosave into the caller's open draft. */
 export async function saveAnswers(input: z.input<typeof saveInput>): Promise<SaveAnswersResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, reason: 'signed-out' };
+  if (!(await isShieldPassed(user.id))) return { ok: false, reason: 'shield' };
   const parsed = saveInput.safeParse(input);
   if (!parsed.success) return { ok: false, reason: 'invalid' };
   try {
@@ -40,24 +42,26 @@ export async function saveAnswers(input: z.input<typeof saveInput>): Promise<Sav
   }
 }
 
-export type StartAssessmentResult = { ok: true } | { ok: false; reason: 'signed-out' };
+export type StartAssessmentResult = { ok: true } | { ok: false; reason: 'signed-out' | 'shield' };
 
 /** Opens the caller's draft: the first version, or a new version copied from the current one (startNewVersion). */
 export async function startAssessment(): Promise<StartAssessmentResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, reason: 'signed-out' };
+  if (!(await isShieldPassed(user.id))) return { ok: false, reason: 'shield' };
   await start(user.id);
   return { ok: true };
 }
 
 export type SubmitAssessmentResult =
   | { ok: true; versionNo: number }
-  | { ok: false; reason: 'signed-out' | 'no-draft' }
+  | { ok: false; reason: 'signed-out' | 'no-draft' | 'shield' }
   | { ok: false; reason: 'incomplete'; missing: Missing[] };
 
 /** Freezes the draft as a new version (architecture: "Submit creates a frozen version"). */
 export async function submitAssessment(): Promise<SubmitAssessmentResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, reason: 'signed-out' };
+  if (!(await isShieldPassed(user.id))) return { ok: false, reason: 'shield' };
   return submit(user.id);
 }

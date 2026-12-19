@@ -1,4 +1,5 @@
 // Shared end-to-end helpers: sign in through the local mail sink and set up a profile.
+import { execFileSync } from 'node:child_process';
 import { readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
@@ -30,7 +31,24 @@ export async function typeCode(page: Page, code: string) {
   for (let i = 1; i < 6; i++) await page.getByLabel(`Digit ${i + 1}`).fill(code[i]!);
 }
 
+const emailOf = new WeakMap<Page, string>();
+
+/** Local database as the owner (docker exec), for end-to-end set-up only. */
+export const psql = (sql: string) => execFileSync('docker', ['exec', 'erosiq-app-postgres-1', 'psql', '-U', 'erosiq_owner', '-d', 'erosiq', '-tA', '-c', sql], { encoding: 'utf8' });
+
+/**
+ * ErosShield is the gate in front of the assessment. Journeys that are about something else mark their new person as Passed
+ * (method e2e_seed), exactly as the dev seed does. The ErosShield flow itself is covered by shield.spec.ts.
+ */
+export function markShieldPassed(email: string) {
+  const e = email.replace(/'/g, "''");
+  psql(`insert into shield_profiles (user_id, level, phone_verified_at, email_verified_at, liveness_passed_at, liveness_method, passed_at)
+    select id, 'PASSED', now(), now(), now(), 'e2e_seed', now() from "user" where email = '${e}'
+    on conflict (user_id) do update set level = 'PASSED', phone_verified_at = now(), email_verified_at = now(), liveness_passed_at = now(), liveness_method = 'e2e_seed', passed_at = now()`);
+}
+
 export async function signIn(page: Page, email: string) {
+  emailOf.set(page, email);
   // Accounts use email + password now (D-090); a new address signs up, which also signs in.
   await page.goto('/sign-up');
   await page.getByLabel('Email').fill(email);
@@ -38,7 +56,7 @@ export async function signIn(page: Page, email: string) {
   await page.getByRole('button', { name: 'Create account' }).click();
 }
 
-export async function fillProfile(page: Page, dob: [string, string, string], intention = 'Not sure yet') {
+export async function fillProfile(page: Page, dob: [string, string, string], intention = 'Not sure yet', opts: { shield?: boolean } = {}) {
   await expect(page.getByRole('heading', { name: 'Tell us a little about you' })).toBeVisible();
   await page.getByLabel('First name').fill('Alex');
   await page.getByLabel('Day').fill(dob[0]);
@@ -48,6 +66,9 @@ export async function fillProfile(page: Page, dob: [string, string, string], int
   await page.getByLabel('What are you hoping for?').selectOption({ label: intention });
   await page.getByRole('radio', { name: 'Colour 3' }).click();
   await page.getByRole('button', { name: 'Save and continue' }).click();
+  // A person whose profile was accepted is marked as having passed ErosShield (under-18 attempts never get this far).
+  const email = emailOf.get(page);
+  if (email && opts.shield !== false && (await page.waitForURL(/\/welcome\/next|\/home|\/i\//, { timeout: 15_000 }).then(() => true, () => false))) markShieldPassed(email);
 }
 
 /** Fails on any WCAG 2.2 AA violation on the current page. */

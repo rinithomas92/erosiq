@@ -47,6 +47,8 @@ import { mapPayloadFromResult } from './map';
 import { notify } from './notify';
 import { sendStatusEmail } from '@/server/notify/email';
 import { liveScoring } from './scoring';
+import { bothPassedInSession } from './shield-gate';
+import { allPassed, isBlockedEitherWay } from '@/server/db/mutations/shield';
 
 // Sessions, invites and the mutual-completion gate (technical architecture - mvp.md: "Session, report
 // and payment lifecycle", "The mutual-completion gate", "Invite context survives login"). Only this
@@ -141,6 +143,7 @@ export async function acceptInvite(userId: string, token: string): Promise<Accep
       const inv = await invitationByHash(tx, hashToken(token), true);
       if (!inv || inv.status !== 'PENDING' || inv.expiresAt < new Date()) return { ok: false, reason: 'unavailable' };
       if (inv.createdBy === userId) return { ok: false, reason: 'own-invite' };
+      if (await isBlockedEitherWay(tx, inv.createdBy, userId)) return { ok: false, reason: 'unavailable' };
       const s = await lockSession(tx, inv.sessionId);
       if (!s || s.state !== 'WAITING_FOR_JOIN') return { ok: false, reason: 'unavailable' };
       if (!(await claimInvitation(tx, inv.id, userId))) return { ok: false, reason: 'unavailable' };
@@ -182,7 +185,8 @@ export async function requestById(userId: string, erosId: string): Promise<{ ok:
   const out = await withSystem({ action: 'session.id_lookup', actorId: userId, targetType: 'profile' }, async (tx): Promise<{ ok: true } | { ok: false; reason: 'rate-limited' }> => {
     if ((await countRecentAudit(tx, userId, 'session.id_lookup', HOUR)) > ID_LOOKUP_LIMIT_PER_HOUR) return { ok: false, reason: 'rate-limited' };
     const other = await userIdByErosId(tx, erosId);
-    if (other && other !== userId) {
+    // A block in either direction gives the same answer as an unknown ID: nothing is revealed (ErosShield, Layer 6).
+    if (other && other !== userId && !(await isBlockedEitherWay(tx, userId, other))) {
       try {
         await tx.transaction(async (sp) => {
           const id = await insertSession(sp, userId, other);
@@ -293,6 +297,8 @@ export type SaveSessionAnswersOutcome = { ok: true; results: boolean } | { ok: f
 export async function saveSessionAnswers(userId: string, sessionId: string, inputs: readonly SessionAnswerInput[]): Promise<SaveSessionAnswersOutcome> {
   const qs = await questionsFor(userId, sessionId);
   if (!qs || qs.state !== 'WAITING_FOR_ASSESSMENT') return { ok: false, reason: 'closed' };
+  // ErosShield: both people must be Passed before either can answer for this connection.
+  if (!(await bothPassedInSession(userId, sessionId))) return { ok: false, reason: 'closed' };
   // Once confirmed, this person's part for the connection is frozen.
   if ((await progressOf(userId, sessionId))?.me.confirmed) return { ok: false, reason: 'closed' };
   const rows: SessionAnswerWrite[] = [];
@@ -340,6 +346,7 @@ export async function runCompletionGate(sessionId: string): Promise<GateOutcome>
     if (!s || !s.participantBId) return 'not-ready';
     if (s.state !== 'WAITING_FOR_ASSESSMENT') return s.state === 'READY_FOR_ANALYSIS' || s.state === 'FAILED' ? 'frozen' : 'already';
     const people = [s.participantAId, s.participantBId];
+    if (!(await allPassed(tx, people))) return 'not-ready';
     // Both people must have confirmed their summary; each snapshot is frozen from the version they confirmed.
     const confirmed = await confirmationsOf(tx, sessionId);
     const versions = people.map((p) => {
@@ -517,6 +524,7 @@ export async function confirmAssessment(userId: string, sessionId: string): Prom
     const s = await lockSession(tx, sessionId);
     if (!s || !s.participantBId || (s.participantAId !== userId && s.participantBId !== userId)) return { ok: false, reason: 'closed' };
     if (s.state !== 'WAITING_FOR_ASSESSMENT') return { ok: false, reason: 'closed' };
+    if (!(await allPassed(tx, [s.participantAId, s.participantBId]))) return { ok: false, reason: 'closed' };
     const v = await currentSubmittedVersion(tx, userId);
     if (!v) return { ok: false, reason: 'incomplete' };
     const other = s.participantAId === userId ? s.participantBId : s.participantAId;

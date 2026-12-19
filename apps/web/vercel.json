@@ -8,6 +8,7 @@
     { "path": "/api/cron/inactivity-erasure", "schedule": "40 0 * * *" },
     { "path": "/api/cron/funnel-metrics", "schedule": "50 0 * * *" },
     { "path": "/api/cron/data-quality", "schedule": "0 1 * * 1" },
-    { "path": "/api/cron/reminders", "schedule": "30 4 * * *" }
+    { "path": "/api/cron/reminders", "schedule": "30 4 * * *" },
+    { "path": "/api/cron/shield-retention", "schedule": "45 0 * * *" }
   ]
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { OnboardingHeader } from '@/components/onboarding/onboarding-header';
 import { adminPage } from '@/server/loaders/admin';
@@ -21,7 +22,12 @@ export default async function AdminPage() {
     <>
       <OnboardingHeader right={<span className="text-label text-muted">Admin · {v.role}</span>} />
       <main id="main" className="mx-auto flex max-w-app flex-col gap-8 px-4 py-10 sm:px-8">
-        <h1 className="font-display text-h1 font-normal">Admin</h1>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h1 className="font-display text-h1 font-normal">Admin</h1>
+          <Link href="/admin/safety" className="font-semibold underline">
+            Safety review (ErosShield)
+          </Link>
+        </div>
 
         <section aria-labelledby="beta" className="flex flex-col gap-3">
           <h2 id="beta" className="font-display text-title font-medium">

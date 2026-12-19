@@ -119,3 +119,59 @@ html[data-decor='off'] .x { animation: none !important; opacity: 0; }
   .x { animation: none !important; opacity: 0; }
 }
 html[data-hidden] :is(.amb, .rc, .cd, .x, .moment *) { animation-play-state: paused !important; }
+
+/* ---- ErosShield ------------------------------------------------------------------------------------------------------
+   The themed shield emblem (themes/<id>/shield.tsx), the badge seals, the step transitions and the success state.
+   Opacity and transform only. Full = everything. Calm = only the slow shield glow. Off and prefers-reduced-motion = still:
+   the check is simply drawn, the seal simply shown. */
+@keyframes sh-glow-k { 0%, 100% { opacity: 0.55; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.03); } }
+@keyframes sh-float-k { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes sh-twinkle-k { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+@keyframes sh-steam-k { 0% { transform: translateY(4px); opacity: 0; } 30%, 70% { opacity: 0.9; } 100% { transform: translateY(-8px); opacity: 0; } }
+@keyframes sh-rain-k { 0% { transform: translateY(0); opacity: 0; } 20%, 70% { opacity: 0.9; } 100% { transform: translateY(26px); opacity: 0; } }
+@keyframes sh-wheel-k { to { transform: rotate(360deg); } }
+@keyframes sh-check-k { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes sh-unlock-k { 0% { transform: scale(0.6) rotate(-10deg); opacity: 0; } 60% { transform: scale(1.1) rotate(2deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes sh-step-k { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes sh-ring-k { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 100% { box-shadow: 0 0 0 22px transparent; } }
+
+.sh-glow, .sh-float, .sh-twinkle, .sh-steam, .sh-rain, .sh-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-duration: var(--d, 5s);
+  animation-delay: var(--delay, 0s);
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.sh-glow { animation-name: sh-glow-k; --d: 4.5s; }
+.sh-float { animation-name: sh-float-k; --d: 5s; }
+.sh-twinkle { animation-name: sh-twinkle-k; --d: 3.2s; }
+.sh-steam { animation-name: sh-steam-k; --d: 3.4s; }
+.sh-rain { animation-name: sh-rain-k; --d: 3s; animation-timing-function: linear; }
+.sh-wheel { animation-name: sh-wheel-k; --d: 60s; animation-timing-function: linear; }
+.sh-check { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sh-check-k 700ms 200ms ease-out forwards; }
+.sh-seal-on { animation: sh-unlock-k 520ms var(--ease-spring, ease-out) both; }
+.sh-step { animation: sh-step-k 260ms ease-out both; }
+.sh-success { animation: sh-ring-k 1.4s ease-out 1; }
+
+html[data-decor='calm'] :is(.sh-float, .sh-twinkle, .sh-steam, .sh-rain, .sh-wheel) { animation: none !important; }
+html[data-decor='off'] :is(.sh-glow, .sh-float, .sh-twinkle, .sh-steam, .sh-rain, .sh-wheel, .sh-seal-on, .sh-step, .sh-success) { animation: none !important; }
+html[data-decor='off'] .sh-check { animation: none !important; stroke-dashoffset: 0; }
+html[data-decor='off'] .sh-rain { opacity: 0.8; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.sh-glow, .sh-float, .sh-twinkle, .sh-steam, .sh-rain, .sh-wheel, .sh-seal-on, .sh-step, .sh-success) { animation: none !important; }
+  .sh-check { animation: none !important; stroke-dashoffset: 0; }
+  .sh-rain { opacity: 0.8; }
+}
+html[data-hidden] :is(.sh-glow, .sh-float, .sh-twinkle, .sh-steam, .sh-rain, .sh-wheel) { animation-play-state: paused !important; }
+
+/* Badge seals take their shape from the theme: round by default, a stitched patch, a ticket, a cloud-soft tile, a gold-hairline square. */
+.sh-seal { border: 2px solid var(--art-line); border-radius: var(--seal-radius, 999px); background: var(--tint); color: var(--text); }
+.sh-seal[data-earned='false'] { border-style: dashed; background: transparent; color: var(--muted); }
+[data-theme='plush-picnic'] .sh-seal { border-style: dashed; --seal-radius: 50%; }
+[data-theme='plush-picnic'] .sh-seal[data-earned='false'] { border-style: dotted; }
+[data-theme='rainy-cafe'] .sh-seal { --seal-radius: 50%; }
+[data-theme='golden-boardwalk'] .sh-seal { --seal-radius: 14px; }
+[data-theme='cloud-nine'] .sh-seal { --seal-radius: 30px; }
+[data-theme='velvet-rose'] .sh-seal { --seal-radius: 2px; border-width: 1.25px; border-color: var(--primary); }
+[data-theme='velvet-rose'] .sh-seal[data-earned='false'] { border-color: var(--control-border); }

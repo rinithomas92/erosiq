@@ -75,6 +75,16 @@ docs/decisions.md    every ambiguity we resolved, with doc refs
 - Engine implements Math v5 exactly (Layers 1–5 from v4, plus Layer 6); never simplify to a weighted average. Once v5 is green the maths is frozen: golden pair 68 (60–76), 57 (46–68), 79 (71–86), Conflict 74 and 45. Parity with Python oracle to 1e-9.
 - Zod strict schema on every action input. Secrets never in git; `.env.example` documents every variable.
 
+## ErosShield (verification and safety; docs/decisions.md D-099 to D-113)
+A gate in front of the assessment, never part of the maths, scoring, questionnaire or reports. Phone + email one-time codes (proof of possession, **not** a login), a live selfie, risk rules, optional or risk-triggered ID, reports/blocks and a reviewer queue.
+- One policy object decides strictness: `apps/web/server/shield/policy.ts` (mandatory / tiered / premium_only). Free dev adapters sit behind `OtpSender`, `IdVerificationProvider`, `VideoIntroProvider` (`server/shield/providers/`); they refuse to run on a Vercel production deployment.
+- Never store a selfie, frame or ID image. Only results, keyed hashes (`SHIELD_HASH_KEY`) and a 64-bit selfie fingerprint. Rate limits and OTP counters live in Postgres, never memory.
+- Client-side liveness is a DEV PLACEHOLDER (D-099): replace it with a server-side provider before launch.
+- All `shield_*` tables are written by `server/domain/shield*.ts` only. A reported person can never read who reported them (no grant to the app role). `shield_audit_log` is append-only.
+- Gate: own PASSED for `/assessment`; both people PASSED for session answers, review/confirm and the completion gate. `devSeedPassed` and the demo/e2e seeds are dev and end-to-end only.
+- Camera allowed on `/shield/verify/selfie` only (proxy.ts). The face model loads only there.
+- Every ErosShield screen works in all seven themes: themed emblem `themes/<id>/shield.tsx` via `<ThemedShield />`, badge seals shaped by `.sh-seal` tokens, motion classes `.sh-*` in `styles/theme-motion.css` (off under Calm/Off and reduced motion). Verify with `e2e/shield.spec.ts` (`pnpm exec playwright test e2e/shield.spec.ts --workers=1`).
+
 ## Design rules (Branding Specifics)
 - Themes (spec: `important documents/ErosIQ — Theme System Spec.pdf`): seven `[data-theme]` blocks in `apps/web/styles/themes/*.css` (Sweetheart, Plush picnic, Rainy café, Golden boardwalk, Cloud nine, Moonlit, Velvet Rose). There is no light/dark mode. Never eyeball hexes; every colour comes from a theme token. First visit goes to `/vibe` (Choose your vibe) before anything else; the choice is saved in the `erosiq-theme` cookie and localStorage, and in `user.theme` once signed in (the account wins). Screens use only the slots in `components/theme/theme-slots.tsx`; theme art lives in `apps/web/themes/<id>/`. Reports follow Sweetheart (`data-theme="sweetheart"` scope); PDFs are Sweetheart too.
 - Fonts via next/font (D-082): Newsreader (display 40–64px, questions 28–32px, card/section titles 500 at 24px; optical

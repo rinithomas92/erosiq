@@ -11,6 +11,7 @@ import {
   sessionsNeedingReports,
   sessionStateCounts,
 } from '@/server/db/mutations/ops';
+import { purgeShieldData } from './shield-safety';
 import { runInactivityErasure } from './account';
 import { generateReports, regenerateReports } from './report';
 import { analyseSession, runReminders } from './sessions';
@@ -37,6 +38,7 @@ export const JOBS = {
     return { reports: ready, analysed };
   },
   'reconcile-payments': () => reconcilePayments(),
+  'shield-retention': () => purgeShieldData(new Date()),
   'bill-sweep': () => sweepBills(),
   'data-quality': () => dataQuality(),
   'inactivity-erasure': () => runInactivityErasure(),

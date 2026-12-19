@@ -29,7 +29,7 @@ const userRef = (name: string) => text(name).references(() => user.id, { onDelet
 const created = () => ts('created_at').notNull().defaultNow();
 
 // ---------------------------------------------------------------- enums
-export const consentKind = pgEnum('consent_kind', ['privacy_notice', 'terms', 'assessment_notice', 'research']);
+export const consentKind = pgEnum('consent_kind', ['privacy_notice', 'terms', 'assessment_notice', 'research', 'shield_selfie', 'shield_id']);
 export const scoringStatus = pgEnum('scoring_status', ['draft', 'approved', 'live', 'retired']);
 export const assessmentStatus = pgEnum('assessment_status', ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED']);
 export const versionStatus = pgEnum('assessment_version_status', ['IN_PROGRESS', 'SUBMITTED']);

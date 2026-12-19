@@ -59,9 +59,11 @@ export function DeleteAccount() {
   return (
     <div className="flex w-full max-w-[460px] flex-col gap-3 rounded-panel bg-tint p-4">
       <p className="text-label">
-        This permanently deletes your profile, assessment answers, your questions and notifications. Every connection you’re in ends, and its shared map and
-        reports are removed for the other person too — they’ll see only that the connection is no longer available. Payment records are kept for one year
-        without your details, as the law requires.
+        This permanently deletes your profile, assessment answers, your questions, your ErosShield verification records and notifications. Every connection
+        you’re in ends, and its shared map and reports are removed for the other person too — they’ll see only that the connection is no longer available.
+        Payment records are kept for one year without your details, as the law requires. If a safety report was made about you, a minimal record (the
+        category, the dates and a coded fingerprint of your phone and email, never the details themselves) is kept for a limited time so a safety review
+        can recognise a return.
       </p>
       <label htmlFor={id} className="text-label font-semibold">
         Type DELETE to confirm

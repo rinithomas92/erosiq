@@ -111,6 +111,7 @@ export default tseslint.config(
       `${WEB}/playwright-report/**`,
       `${WEB}/test-results/**`,
       '.scratch/**',
+      `${WEB}/public/shield/**`, // generated MediaPipe WebAssembly loaders (scripts/copy-shield-assets.mjs)
     ],
   },
   js.configs.recommended,

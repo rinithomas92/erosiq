@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 import { CompatibilityMap } from '@/components/connection/compatibility-map';
 import { FreeResultView } from '@/components/results/free-result';
@@ -17,6 +17,8 @@ import { BillCard } from '@/components/connection/bill-card';
 import { MomentPage, PairBanner, ThemeMoment } from '@/components/theme/theme-slots';
 import { getConnection, photoUrlFor } from '@/server/loaders/connections';
 import { billFor } from '@/server/loaders/payments';
+import { ConnectionSafety, WaitingForVerification } from '@/components/shield/connection-safety';
+import { connectionShield } from '@/server/loaders/shield';
 
 export const metadata: Metadata = { title: 'Connection' };
 export const dynamic = 'force-dynamic';
@@ -36,8 +38,14 @@ const TRACKED = ['invite-sent', 'answering', 'review', 'waiting-partner', 'analy
 export default async function ConnectionPage({ params }: Props) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const [{ profile }, c] = await Promise.all([requireProfile(), getConnection(id)]);
+  const [{ user, profile }, c] = await Promise.all([requireProfile(), getConnection(id)]);
   if (!c) notFound();
+  // ErosShield: the assessment steps of a connection need both people Passed. An unverified person goes to verification first
+  // (this is where an accepted invitee lands); a verified person whose partner is still verifying sees a waiting card.
+  const shield = await connectionShield(user.id, id);
+  const needsShield = ['answering', 'review', 'waiting-partner'].includes(c.status);
+  if (needsShield && shield && !shield.mine.passed) redirect('/shield/verify');
+  const partnerPending = needsShield && shield !== null && !shield.theirs.passed;
   const name = c.name ?? (c.erosId ? c.erosId : 'the person you invited');
   const bill = c.status === 'map-ready' && c.free ? await billFor(id) : null;
   const title = c.status === 'request-sent' ? `Request sent to ${c.erosId}` : c.name ? `You & ${c.name}` : 'Your invitation';
@@ -94,7 +102,7 @@ export default async function ConnectionPage({ params }: Props) {
       {(c.status === 'answering' || c.status === 'review') && c.part && (
         <div className="flex flex-wrap items-start gap-7">
           <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
-            {c.status === 'review' && (
+            {c.status === 'review' && !partnerPending && (
               <section aria-labelledby="rv" className="flex flex-col items-start gap-3 rounded-card border border-l-4 border-line border-l-accent bg-surface p-6">
                 <h2 id="rv" className="font-display text-[24px] heading-weight">
                   Your part is done
@@ -105,7 +113,7 @@ export default async function ConnectionPage({ params }: Props) {
                 </Button>
               </section>
             )}
-            <YourPart detail={c} name={name} />
+            {partnerPending ? <WaitingForVerification meDone partnerName={name} /> : <YourPart detail={c} name={name} />}
           </div>
           <WhatsNext name={name} />
         </div>
@@ -127,6 +135,9 @@ export default async function ConnectionPage({ params }: Props) {
           <p className="text-muted">Nothing either of you answered was shared. Your assessment stays yours for other connections.</p>
           <TwoCups size={180} />
         </section>
+      )}
+      {shield && ['answering', 'review', 'waiting-partner', 'analyzing', 'failed', 'map-ready'].includes(c.status) && (
+        <ConnectionSafety sessionId={c.id} partnerName={c.name ?? 'Your partner'} mine={shield.mine} theirs={shield.theirs} blocked={shield.blocked} intro={shield.intro} canReport />
       )}
       {['invite-sent', 'answering', 'review', 'waiting-partner'].includes(c.status) && (
         <div className="mt-4 border-t border-line pt-6">

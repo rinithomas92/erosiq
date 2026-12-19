@@ -134,3 +134,12 @@ export async function writeOwnSessionAnswers(userId: string, sessionId: string, 
     }
   });
 }
+
+/** The other participant of a session the caller is in (RLS: nobody else's sessions are visible). */
+export async function getSessionParticipants(userId: string, sessionId: string): Promise<{ partnerId: string | null } | null> {
+  return withUser(userId, async (tx) => {
+    const [s] = await tx.select({ a: sessions.participantAId, b: sessions.participantBId }).from(sessions).where(eq(sessions.id, sessionId)).limit(1);
+    if (!s) return null;
+    return { partnerId: s.a === userId ? s.b : s.a };
+  });
+}
